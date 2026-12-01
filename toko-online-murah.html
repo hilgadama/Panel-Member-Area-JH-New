@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toko Online Murah – Website Toko Online Mulai 500rb | Jagoan Hosting</title>
+<meta name="description" content="Bikin website toko online murah di WordPress Hosting Jagoan Hosting. Domain & Elementor PRO gratis, PageSpeed 90++, aman, support 24/7. Mulai Rp500rb/tahun.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --orange:#EB652A; --orange-600:#CB6008; --orange-50:#FFF4EC; --orange-100:#FDE3D3;
+  --ink:#282828; --ink-2:#4A4A4A; --muted:#6B6B6B; --line:#E7E2DD;
+  --soft:#F4F4F4; --yellow:#F1B62D; --wa:#25D366; --green:#2F8F47;
+  --radius:16px; --shadow:0 1px 2px rgba(40,40,40,.06),0 8px 24px rgba(40,40,40,.08);
+  --note:#2563EB;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Karla",system-ui,sans-serif;color:var(--ink);line-height:1.6;font-size:16px;background:#fff;-webkit-font-smoothing:antialiased}
+img,svg{display:block}
+a{color:inherit}
+h1,h2,h3,h4{margin:0;line-height:1.15;letter-spacing:-.02em;font-weight:800}
+p{margin:0}
+.container{max-width:1180px;margin:0 auto;padding:0 24px}
+.section{padding:96px 0}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--orange)}
+.eyebrow::before{content:"";width:18px;height:2px;background:currentColor;border-radius:2px}
+.h2{font-size:clamp(28px,3.4vw,42px)}
+.lead{font-size:18px;color:var(--ink-2);max-width:620px}
+.center{text-align:center}.center .lead{margin-left:auto;margin-right:auto}
+.sec-head{margin-bottom:48px;display:grid;gap:14px}
+.ico{width:20px;height:20px;flex:none}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:12px;font-weight:700;font-size:16px;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:background .15s,transform .15s,border-color .15s;font-family:inherit}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--orange);color:#fff}
+.btn-primary:hover{background:var(--orange-600)}
+.btn-ghost{border-color:var(--ink);color:var(--ink);background:transparent}
+.btn-ghost:hover{background:var(--ink);color:#fff}
+.btn-wa{background:var(--wa);color:#0b3d1f}
+.btn-wa:hover{background:#1fbf5a}
+.btn-block{width:100%}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:6px}
+
+/* header */
+.topbar{background:var(--ink);color:#fff;font-size:14px;text-align:center;padding:9px 16px}
+.topbar b{color:var(--yellow)}
+header.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:68px;gap:24px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none;letter-spacing:-.02em}
+.logo-mark{width:30px;height:30px;border-radius:8px;background:var(--orange);display:grid;place-items:center;color:#fff;font-size:16px}
+.logo span{color:var(--orange)}
+.nav-links{display:flex;gap:26px;font-weight:500;font-size:15px}
+.nav-links a{text-decoration:none;color:var(--ink-2)}
+.nav-links a:hover{color:var(--orange)}
+.nav-cta{display:flex;gap:10px;align-items:center}
+.nav-cta .btn{padding:10px 16px;font-size:15px}
+
+/* hero */
+.hero{background:radial-gradient(1200px 500px at 85% -10%,var(--orange-100),transparent 60%),linear-gradient(180deg,var(--orange-50),#fff 85%);padding:72px 0 88px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;font-size:14px;font-weight:700;box-shadow:var(--shadow)}
+.pill i{font-style:normal;background:var(--orange);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;letter-spacing:.04em}
+.hero h1{font-size:clamp(40px,5.4vw,66px);margin:22px 0 18px}
+.hero h1 em{font-style:normal;color:var(--orange);position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.04em;height:.16em;background:var(--yellow);opacity:.55;z-index:-1;border-radius:4px}
+.hero .lead{font-size:19px}
+.checks{list-style:none;padding:0;margin:26px 0 30px;display:grid;gap:10px}
+.checks li{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.checks .ico{color:var(--green);margin-top:2px}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px}
+.micro{margin-top:14px;font-size:14px;color:var(--muted)}
+.micro b{color:var(--ink)}
+
+/* hero visual */
+.stage{position:relative;padding:24px 10px 40px}
+.browser{background:#fff;border-radius:18px;box-shadow:0 30px 60px -20px rgba(40,40,40,.28),0 0 0 1px rgba(40,40,40,.06);overflow:hidden;transform:rotate(-1deg)}
+.b-bar{display:flex;align-items:center;gap:6px;padding:12px 14px;background:#FAF8F6;border-bottom:1px solid var(--line)}
+.b-bar i{width:10px;height:10px;border-radius:50%;background:#E3DCD5}
+.b-url{margin-left:10px;flex:1;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--muted);padding:5px 10px;display:flex;gap:6px;align-items:center}
+.b-url svg{width:12px;height:12px;color:var(--green)}
+.store-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px}
+.store-name{font-weight:800;font-size:17px}
+.store-name b{color:#B3261E}
+.cart{position:relative;width:34px;height:34px;border-radius:10px;background:var(--soft);display:grid;place-items:center}
+.cart em{position:absolute;top:-5px;right:-5px;background:var(--orange);color:#fff;font-size:11px;font-style:normal;font-weight:800;border-radius:999px;min-width:18px;height:18px;display:grid;place-items:center}
+.banner{margin:0 18px;border-radius:12px;padding:18px;color:#fff;background:linear-gradient(120deg,#B3261E,#EB652A 60%,#F1B62D)}
+.banner small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.banner div{font-size:22px;font-weight:800;line-height:1.1;margin-top:2px}
+.products{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px 18px 20px}
+.prod{border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12px}
+.prod .ph{height:64px}
+.prod p{padding:7px 8px 0;font-weight:700;line-height:1.25}
+.prod span{display:block;padding:2px 8px 8px;color:var(--orange);font-weight:800}
+.ph1{background:linear-gradient(135deg,#7A1F14,#C0392B)}
+.ph2{background:linear-gradient(135deg,#3B5323,#7FA35A)}
+.ph3{background:linear-gradient(135deg,#8A5A1A,#E0A848)}
+.float{position:absolute;background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:12px 14px;display:flex;align-items:center;gap:12px;font-size:13px;line-height:1.3}
+.float b{display:block;font-size:14px}
+.f-speed{left:-18px;bottom:-22px}
+.gauge{--v:94;width:52px;height:52px;border-radius:50%;background:conic-gradient(var(--green) calc(var(--v)*1%),#E8F3EB 0);display:grid;place-items:center}
+.gauge span{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;color:var(--green);font-size:15px}
+.f-wa{right:-14px;top:-4px}
+.wa-dot{width:36px;height:36px;border-radius:50%;background:var(--wa);display:grid;place-items:center;color:#fff}
+.f-sec{right:6px;bottom:-6px}
+.sec-dot{width:36px;height:36px;border-radius:10px;background:var(--ink);display:grid;place-items:center;color:var(--yellow)}
+
+/* pricing */
+.pricing{background:var(--soft)}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.plan{background:#fff;border-radius:20px;padding:30px 26px;border:1px solid var(--line);display:flex;flex-direction:column;position:relative}
+.plan.hot{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 30px 60px -24px rgba(40,40,40,.5);transform:translateY(-10px)}
+.badge{position:absolute;top:-13px;left:26px;background:var(--orange);color:#fff;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:999px}
+.plan-name{font-size:14px;font-weight:800;letter-spacing:.1em;color:var(--orange)}
+.plan.hot .plan-name{color:var(--yellow)}
+.plan-for{font-size:20px;font-weight:800;margin:6px 0 4px;line-height:1.25}
+.plan-desc{font-size:15px;color:var(--muted)}
+.plan.hot .plan-desc{color:#BDBDBD}
+.price{margin:22px 0 4px;display:flex;align-items:baseline;gap:6px}
+.price .rp{font-size:18px;font-weight:700}
+.price .num{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.price .per{font-size:15px;color:var(--muted)}
+.plan.hot .per{color:#BDBDBD}
+.monthly{font-size:14px;font-weight:700;color:var(--green);background:#E9F5EC;display:inline-block;padding:3px 10px;border-radius:999px;margin-bottom:22px;align-self:flex-start}
+.plan.hot .monthly{background:rgba(255,255,255,.1);color:#8FE3A6}
+.feats{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:11px;font-size:15px}
+.feats li{display:flex;gap:10px;align-items:flex-start}
+.feats .ico{color:var(--orange);width:18px;height:18px;margin-top:2px}
+.plan.hot .feats .ico{color:var(--yellow)}
+.feats .key{font-weight:800}
+.feats small{color:var(--muted)}
+.plan.hot .feats small{color:#BDBDBD}
+.plan .btn{margin-top:auto}
+.plan .spacer{flex:1;min-height:24px}
+.fine{margin-top:22px;font-size:14px;color:var(--muted);text-align:center}
+.shopkit{margin-top:40px;background:#fff;border-radius:20px;border:1px dashed #D9CFC6;padding:22px 26px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.shopkit h3{font-size:17px;flex:0 0 auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--orange-50);border:1px solid var(--orange-100);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700}
+.chip .ico{width:16px;height:16px;color:var(--orange)}
+
+/* split blocks */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.split.rev .split-media{order:-1}
+.split h2{margin:12px 0 16px}
+.split .lead{margin-bottom:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+.stat{background:var(--soft);border-radius:14px;padding:16px}
+.stat b{display:block;font-size:26px;font-weight:800;color:var(--orange);letter-spacing:-.02em}
+.stat span{font-size:14px;color:var(--muted)}
+.steps{display:grid;gap:14px;counter-reset:s}
+.step{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.step::before{counter-increment:s;content:counter(s);flex:none;width:36px;height:36px;border-radius:10px;background:var(--ink);color:#fff;font-weight:800;display:grid;place-items:center}
+.step h3{font-size:18px;margin-bottom:4px}
+.step p{font-size:15px;color:var(--muted)}
+.media-card{background:linear-gradient(160deg,var(--orange-50),#fff);border-radius:24px;padding:28px;border:1px solid var(--line)}
+
+/* jasa box */
+.jasa{margin-top:24px;background:var(--ink);color:#fff;border-radius:16px;padding:20px 22px;display:grid;gap:10px}
+.jasa h3{font-size:19px}
+.jasa p{color:#CFCFCF;font-size:15px}
+.jasa a{color:var(--yellow);font-weight:700;text-decoration:none}
+.jasa a:hover{text-decoration:underline}
+
+/* template mini mock */
+.tpl-stack{position:relative;height:340px}
+.mini{position:absolute;width:66%;background:#fff;border-radius:14px;box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--line)}
+.mini .mb{height:10px;background:#F2EEEA}
+.mini .mh{height:96px}
+.mini .ml{padding:12px;display:grid;gap:7px}
+.mini .ml i{display:block;height:8px;border-radius:4px;background:#EEE9E4}
+.mini .ml i:nth-child(2){width:70%}
+.mini .mg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px 12px}
+.mini .mg i{height:38px;border-radius:6px;background:#F2EEEA}
+.m1{left:0;top:0;transform:rotate(-3deg)}
+.m2{right:0;top:40px;transform:rotate(2deg);z-index:2}
+.m3{left:14%;bottom:0;transform:rotate(-1deg);z-index:3}
+
+/* phone */
+.phone{width:280px;margin:0 auto;background:var(--ink);border-radius:36px;padding:12px;box-shadow:0 30px 60px -20px rgba(40,40,40,.4)}
+.screen{background:#ECE5DD;border-radius:26px;overflow:hidden}
+.wa-head{background:#075E54;color:#fff;padding:14px 16px;display:flex;gap:10px;align-items:center;font-size:14px}
+.wa-head .av{width:32px;height:32px;border-radius:50%;background:var(--orange);display:grid;place-items:center;font-weight:800}
+.wa-head small{display:block;opacity:.8;font-size:11px}
+.chat{padding:14px 12px 18px;display:grid;gap:8px;font-size:13px;line-height:1.4}
+.bub{max-width:82%;padding:8px 10px;border-radius:10px;background:#fff;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.bub.me{justify-self:end;background:#DCF8C6}
+.bub small{display:block;text-align:right;font-size:10px;color:#7a7a7a;margin-top:2px}
+.bub.card{padding:0;overflow:hidden}
+.bub.card .ph{height:70px}
+.bub.card div{padding:8px 10px}
+
+/* tabs */
+.features{background:var(--soft)}
+.tabs{display:grid;grid-template-columns:320px 1fr;gap:28px;align-items:start}
+.tablist{display:grid;gap:10px}
+.tab{display:flex;gap:16px;align-items:center;text-align:left;width:100%;background:#fff;border:2px solid transparent;border-radius:16px;padding:16px 18px;font:inherit;cursor:pointer;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.tab .n{font-size:26px;font-weight:800;color:#CFC7C0;letter-spacing:-.03em;min-width:38px}
+.tab b{font-size:17px;display:block}
+.tab small{color:var(--muted);font-size:14px}
+.tab:hover{border-color:var(--orange-100)}
+.tab[aria-selected="true"]{border-color:var(--orange);box-shadow:var(--shadow)}
+.tab[aria-selected="true"] .n{color:var(--orange)}
+.panel{background:#fff;border-radius:24px;padding:36px;box-shadow:var(--shadow);display:grid;grid-template-columns:1.25fr .75fr;gap:32px;align-items:center;min-height:360px}
+.panel[hidden]{display:none}
+.panel h3{font-size:clamp(24px,2.6vw,32px);margin:10px 0 14px}
+.panel p{color:var(--ink-2);font-size:17px}
+.panel .chips{margin-top:22px}
+.big-stat{border-radius:20px;padding:28px 22px;text-align:center;color:#fff;background:var(--ink);position:relative;overflow:hidden}
+.big-stat::after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:var(--orange);opacity:.25;right:-60px;top:-60px}
+.big-stat b{display:block;font-size:56px;line-height:1;letter-spacing:-.04em;color:var(--yellow);position:relative}
+.big-stat span{display:block;margin-top:10px;font-size:15px;color:#E5E5E5;position:relative}
+
+/* templates grid */
+.tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.tpl{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;transition:transform .15s,box-shadow .15s}
+.tpl:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.tpl .shot{height:190px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;position:relative}
+.tpl .shot::before{content:"";position:absolute;inset:12px 12px auto;height:8px;border-radius:4px;background:rgba(255,255,255,.35);width:40%}
+.tpl .shot b{font-size:22px;line-height:1.1}
+.tpl .shot small{opacity:.9;font-weight:700;font-size:13px}
+.tpl-body{display:flex;justify-content:space-between;align-items:center;padding:16px 18px}
+.tpl-body h3{font-size:17px}
+.tpl-body span{font-size:14px;color:var(--muted)}
+.tpl-body a{font-weight:800;color:var(--orange);text-decoration:none;font-size:15px;white-space:nowrap}
+.tpl-body a:hover{text-decoration:underline}
+.s1{background:linear-gradient(135deg,#E8A3A0,#B9576A)}
+.s2{background:linear-gradient(135deg,#F1B62D,#EB652A)}
+.s3{background:linear-gradient(135deg,#2F4858,#33658A)}
+.s4{background:linear-gradient(135deg,#C79A6B,#7B4B2A)}
+.s5{background:linear-gradient(135deg,#3A6B35,#9BBF5A)}
+.s6{background:linear-gradient(135deg,#3D3D3D,#7A7A7A)}
+
+/* proof */
+.proof{background:var(--ink);color:#fff}
+.proof .lead{color:#CFCFCF}
+.mega{font-size:clamp(56px,9vw,112px);font-weight:800;letter-spacing:-.05em;color:var(--orange);line-height:.95}
+.logo-groups{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:44px}
+.lg{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px}
+.lg h4{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--yellow);margin-bottom:12px}
+.lg i{display:block;height:30px;border-radius:8px;background:rgba(255,255,255,.1);margin-top:8px}
+.testi{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.t-ph{border:1.5px dashed rgba(255,255,255,.25);border-radius:16px;padding:20px;color:#A8A8A8;font-size:14px;min-height:120px;display:flex;align-items:center;justify-content:center;text-align:center}
+
+/* trust */
+.trust{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.tr{border:1px solid var(--line);border-radius:18px;padding:22px 18px;background:#fff}
+.tr .ti{width:44px;height:44px;border-radius:12px;background:var(--orange-50);color:var(--orange);display:grid;place-items:center;margin-bottom:14px}
+.tr h3{font-size:17px;margin-bottom:6px}
+.tr p{font-size:14px;color:var(--muted)}
+
+/* faq */
+.faq{max-width:840px;margin:0 auto;display:grid;gap:12px}
+details{border:1px solid var(--line);border-radius:14px;background:#fff;padding:0 22px}
+details[open]{box-shadow:var(--shadow);border-color:var(--orange-100)}
+summary{list-style:none;cursor:pointer;padding:20px 0;font-weight:800;font-size:17px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;color:var(--orange);font-weight:500;line-height:1;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 0 20px;color:var(--ink-2)}
+.proposed{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#E8EEFF;color:var(--note);border-radius:999px;padding:4px 10px}
+
+/* cta */
+.cta{padding:0 0 96px}
+.cta-box{border-radius:28px;padding:56px;background:linear-gradient(120deg,var(--orange),#F08A3C 55%,var(--yellow));color:#fff;display:grid;grid-template-columns:1.4fr 1fr;gap:32px;align-items:center;position:relative;overflow:hidden}
+.cta-box::after{content:"";position:absolute;right:-80px;bottom:-120px;width:340px;height:340px;border-radius:50%;border:40px solid rgba(255,255,255,.14)}
+.cta-box h2{font-size:clamp(30px,3.6vw,44px)}
+.cta-box p{font-size:18px;margin-top:12px;opacity:.95}
+.cta-actions{display:grid;gap:12px;position:relative;z-index:1}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{background:#000}
+.btn-light{background:#fff;color:var(--ink)}
+.btn-light:hover{background:var(--orange-50)}
+
+footer{background:#1E1E1E;color:#BDBDBD;padding:56px 0 32px;font-size:14px}
+.f-grid{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:28px}
+footer h4{color:#fff;font-size:15px;margin-bottom:12px}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+footer a{text-decoration:none}
+footer a:hover{color:#fff}
+.f-bottom{border-top:1px solid #333;margin-top:40px;padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+/* mobile sticky */
+.mbar{display:none}
+
+/* SEO annotations */
+.seo-toggle{position:fixed;left:16px;bottom:16px;z-index:80;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:999px;padding:9px 14px;font:700 13px "Karla",sans-serif;cursor:pointer;display:flex;gap:8px;align-items:center;color:var(--ink)}
+.seo-toggle i{width:30px;height:18px;border-radius:999px;background:#D6D6D6;position:relative;transition:background .15s}
+.seo-toggle i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.seo-on .seo-toggle i{background:var(--note)}
+.seo-on .seo-toggle i::after{left:14px}
+.seo-on [data-seo]{outline:2px dashed rgba(37,99,235,.55);outline-offset:6px;position:relative}
+.seo-on [data-seo]::before{content:attr(data-seo);position:absolute;top:-30px;left:0;background:var(--note);color:#fff;font:700 11px/1 "Karla",sans-serif;letter-spacing:.02em;padding:5px 8px;border-radius:6px;white-space:nowrap;z-index:5;text-transform:none}
+
+@media (max-width:1024px){
+  .hero-grid,.split{grid-template-columns:1fr;gap:44px}
+  .split.rev .split-media{order:0}
+  .plans{grid-template-columns:1fr;max-width:520px;margin:0 auto}
+  .plan.hot{transform:none}
+  .tabs{grid-template-columns:1fr}
+  .tablist{grid-template-columns:repeat(2,1fr)}
+  .panel{grid-template-columns:1fr}
+  .tpls{grid-template-columns:repeat(2,1fr)}
+  .logo-groups{grid-template-columns:repeat(3,1fr)}
+  .trust{grid-template-columns:repeat(2,1fr)}
+  .cta-box{grid-template-columns:1fr;padding:40px}
+  .f-grid{grid-template-columns:1fr 1fr}
+  .nav-links{display:none}
+}
+@media (max-width:640px){
+  .section{padding:68px 0}
+  .hero{padding:44px 0 64px}
+  .stage{padding:10px 0 40px}
+  .f-speed{left:-4px}.f-wa{right:-4px}
+  .tablist{grid-template-columns:1fr}
+  .tpls,.testi,.stats{grid-template-columns:1fr}
+  .logo-groups{grid-template-columns:repeat(2,1fr)}
+  .trust{grid-template-columns:1fr}
+  .panel{padding:24px}
+  .cta-box{padding:30px 22px}
+  .nav-cta .btn-ghost{display:none}
+  .nav-cta .btn{white-space:nowrap;padding:9px 14px;font-size:14px}
+  .logo{font-size:18px}
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;border-top:1px solid var(--line);padding:10px 14px;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 -8px 24px rgba(0,0,0,.08)}
+  .mbar span{font-size:13px;color:var(--muted);line-height:1.2}
+  .mbar b{display:block;color:var(--ink);font-size:16px}
+  .mbar .btn{padding:11px 16px}
+  body{padding-bottom:70px}
+  .seo-toggle{bottom:84px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4" stroke-linecap="round"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3zm4.6 12.4c-.2.6-1.1 1.1-1.6 1.2-.4.1-1 .1-1.6-.1a14 14 0 0 1-1.5-.6 11.6 11.6 0 0 1-4.4-3.9c-.5-.7-1-1.6-1-2.6s.5-1.5.7-1.7c.2-.2.4-.3.6-.3h.4c.1 0 .3 0 .5.4l.7 1.7c.1.1.1.3 0 .4l-.3.4-.3.3c-.1.1-.2.3-.1.5.2.3.7 1.1 1.4 1.8.9.8 1.7 1.1 2 1.2.2.1.4.1.5-.1l.7-.9c.2-.2.3-.2.5-.1l1.6.8c.2.1.4.2.4.3.1.1.1.6-.1 1.3z"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21 8H6"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/></symbol>
+  <symbol id="i-net" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"/></symbol>
+  <symbol id="i-headset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2.5-5 2.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<div class="topbar">Domain gratis + <b>Elementor PRO gratis</b> di semua paket toko online. Gak pake syarat ribet.</div>
+
+<header class="nav">
+  <div class="container nav-in">
+    <a class="logo" href="#" aria-label="Jagoan Hosting"><span class="logo-mark">J</span>Jagoan<span>Hosting</span></a>
+    <nav class="nav-links" aria-label="Menu utama">
+      <a href="#">Hosting</a><a href="#">Domain</a><a href="#">VPS</a><a href="#">Email</a><a href="#">Add-On</a><a href="#">Solution</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="#">Login</a>
+      <a class="btn btn-primary" href="#paket-harga">Lihat Paket</a>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+
+<!-- ============ 1. HERO ============ -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="pill"><i>BARU</i>Toko online powered by Hosting for WordPress</span>
+      <h1 data-seo="H1 · keyword utama: toko online murah">Toko Online Murah, <em>Performa</em> Gak Murahan.</h1>
+      <p class="lead">Bikin website toko online sendiri di Hosting for WordPress Jagoan: ngebut, aman, dan siap terima order dari WhatsApp. Domain &amp; Elementor PRO udah gratis, kamu tinggal jualan.</p>
+      <ul class="checks">
+        <li><svg class="ico"><use href="#i-check"/></svg>Jaminan skor Google PageSpeed 90++, dioptimasi gratis sama Tim Expert</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>Keamanan berlapis Imunify360 + Patchstack buat jaga data pembeli</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>Udah punya toko di tempat lain? Migrasi gratis, kami yang kerjain</li>
+      </ul>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#paket-harga">Lihat Paket Toko Online <svg class="ico"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="#">Konsultasi Gratis</a>
+      </div>
+      <p class="micro">Mulai <b>Rp500rb/tahun</b>, setara Rp41 ribuan per bulan. Belum termasuk PPN 11%.</p>
+    </div>
+
+    <div class="stage" aria-hidden="true">
+      <div class="browser">
+        <div class="b-bar"><i></i><i></i><i></i><div class="b-url"><svg><use href="#i-lock"/></svg>sambalnusa.com</div></div>
+        <div class="store-head">
+          <div class="store-name">Sambal<b>Nusa</b></div>
+          <div class="cart"><svg class="ico"><use href="#i-cart"/></svg><em>3</em></div>
+        </div>
+        <div class="banner"><small>Promo Gajian</small><div>Diskon 20% pakai kode GAJIAN</div></div>
+        <div class="products">
+          <div class="prod"><div class="ph ph1"></div><p>Sambal Bawang</p><span>Rp28.000</span></div>
+          <div class="prod"><div class="ph ph2"></div><p>Sambal Ijo</p><span>Rp30.000</span></div>
+          <div class="prod"><div class="ph ph3"></div><p>Sambal Roa</p><span>Rp45.000</span></div>
+        </div>
+      </div>
+      <div class="float f-speed"><div class="gauge"><span>94</span></div><div><b>PageSpeed 94</b>Halaman produk ngebut</div></div>
+      <div class="float f-wa"><div class="wa-dot"><svg class="ico"><use href="#i-chat"/></svg></div><div><b>Pesanan baru masuk</b>2x Sambal Roa via WhatsApp</div></div>
+      <div class="float f-sec"><div class="sec-dot"><svg class="ico"><use href="#i-shield"/></svg></div><div><b>Patchstack aktif</b>0 plugin rentan</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. PAKET HARGA ============ -->
+<section class="section pricing" id="paket-harga">
+  <div class="container">
+    <div class="sec-head center">
+      <span class="eyebrow">Paket Hosting for WordPress</span>
+      <h2 class="h2" data-seo="H2 · keyword: website toko online murah">Paket Website Toko Online Murah,<br>Domain Gratis Tanpa Janji Manis</h2>
+      <p class="lead">Semua paket udah dibekali teknologi optimasi WordPress. Tinggal pilih sesuai skala jualanmu, upgrade kapan aja kalau order makin rame.</p>
+    </div>
+
+    <div class="plans">
+      <article class="plan">
+        <div class="plan-name">WP SPARK</div>
+        <h3 class="plan-for">Buat kamu yang baru mulai jualan online</h3>
+        <p class="plan-desc">Fitur penting buat buka toko pertama, tanpa bikin dompet kaget.</p>
+        <div class="price"><span class="rp">Rp</span><span class="num">500rb</span><span class="per">/tahun</span></div>
+        <span class="monthly">Setara Rp41 ribuan/bulan</span>
+        <a class="btn btn-ghost btn-block" href="#">Mulai Jualan</a>
+        <ul class="feats">
+          <li><svg class="ico"><use href="#i-check"/></svg><span><span class="key">1</span> website toko online</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>Kapasitas <span class="key">30.000</span> pengunjung/bulan</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>Storage <span class="key">10 GB</span></span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>1 staging website</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>Gratis domain <span class="key">.my.id</span>*</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>Gratis <span class="key">Elementor PRO</span> <small>(senilai &gt;Rp3,5 juta)</small></span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>Gratis migrasi website</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>AI Website Builder</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>CDN Performance + Object Cache</span></li>
+        </ul>
+      </article>
+
+      <article class="plan hot">
+        <span class="badge">Paling Pas Buat Toko</span>
+        <div class="plan-name">WP BOOST</div>
+        <h3 class="plan-for">Buat toko yang order-nya lagi naik</h3>
+        <p class="plan-desc">Kapasitas lebih lega, siap nampung lonjakan pengunjung pas promo.</p>
+        <div class="price"><span class="rp">Rp</span><span class="num">1jt</span><span class="per">/tahun</span></div>
+        <span class="monthly">Setara Rp83 ribuan/bulan</span>
+        <a class="btn btn-primary btn-block" href="#">Gas Pilih WP Boost</a>
+        <ul class="feats">
+          <li><svg class="ico"><use href="#i-check"/></svg><span><span class="key">1</span> website toko online</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>Kapasitas <span class="key">75.000</span> pengunjung/bulan</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>Storage <span class="key">25 GB</span></span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>1 staging website</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>Gratis domain <span class="key">.com</span>*</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>Gratis <span class="key">Elementor PRO</span> <small>(senilai &gt;Rp3,5 juta)</small></span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>Gratis migrasi website</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>AI Website Builder</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>CDN Performance + Object Cache</span></li>
+        </ul>
+      </article>
+
+      <article class="plan">
+        <div class="plan-name">WP POWER</div>
+        <h3 class="plan-for">Buat yang kelola beberapa brand atau cabang</h3>
+        <p class="plan-desc">Tiga toko dalam satu paket, resource paling lega.</p>
+        <div class="price"><span class="rp">Rp</span><span class="num">1,5jt</span><span class="per">/tahun</span></div>
+        <span class="monthly">Setara Rp125 ribu/bulan</span>
+        <a class="btn btn-ghost btn-block" href="#">Pilih WP Power</a>
+        <ul class="feats">
+          <li><svg class="ico"><use href="#i-check"/></svg><span><span class="key">3</span> website toko online</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>Kapasitas <span class="key">150.000</span> pengunjung/bulan</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>Storage <span class="key">50 GB</span></span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>3 staging website</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>Gratis domain <span class="key">.com</span>*</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>Gratis <span class="key">Elementor PRO</span> <small>(senilai &gt;Rp3,5 juta)</small></span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>Gratis migrasi website</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>AI Website Builder</span></li>
+          <li><svg class="ico"><use href="#i-check"/></svg><span>CDN Performance + Object Cache</span></li>
+        </ul>
+      </article>
+    </div>
+    <p class="fine">Harga belum termasuk PPN 11%. *Domain gratis untuk tahun pertama.</p>
+
+    <div class="shopkit">
+      <h3>Fitur toko yang bisa langsung kamu pasang:</h3>
+      <div class="chips">
+        <span class="chip"><svg class="ico"><use href="#i-cart"/></svg>Keranjang &amp; invoice</span>
+        <span class="chip"><svg class="ico"><use href="#i-truck"/></svg>Hitung ongkir otomatis</span>
+        <span class="chip"><svg class="ico"><use href="#i-card"/></svg>Payment gateway</span>
+        <span class="chip"><svg class="ico"><use href="#i-tag"/></svg>Kode kupon &amp; promo</span>
+        <span class="chip"><svg class="ico"><use href="#i-chat"/></svg>Tombol order WhatsApp</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. INTRO / DONGKRAK PENJUALAN ============ -->
+<section class="section">
+  <div class="container split">
+    <div>
+      <span class="eyebrow">Sejak 2007</span>
+      <h2 class="h2" data-seo="H2 · keyword: membuat website toko online murah">Membuat Website Toko Online Murah, Penjualan Tetap Naik Kelas</h2>
+      <p class="lead">Sejak 2007, kami tumbuh bareng pebisnis online Indonesia. Dari situ kami paham: toko yang lemot bikin pembeli kabur sebelum checkout. Makanya tokomu jalan di server yang dioptimasi khusus WordPress. Pembeli betah, Google pun suka.</p>
+      <div class="stats">
+        <div class="stat"><b>2007</b><span>Mulai melayani</span></div>
+        <div class="stat"><b>160rb++</b><span>Pengguna percaya</span></div>
+        <div class="stat"><b>24/7</b><span>Support WhatsApp</span></div>
+      </div>
+    </div>
+    <div class="split-media">
+      <div class="media-card">
+        <div class="steps">
+          <div class="step"><div><h3>Pilih paket &amp; domain</h3><p>Domain gratis tahun pertama, langsung aktif bareng hostingnya.</p></div></div>
+          <div class="step"><div><h3>Pilih template atau pakai AI Builder</h3><p>Ganti logo, warna, dan foto produk pakai Elementor PRO. Tanpa coding.</p></div></div>
+          <div class="step"><div><h3>Upload produk, mulai terima order</h3><p>Pasang ongkir, pembayaran, dan tombol WhatsApp. Toko siap cuan.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. TEMPLATE SIAP PAKAI ============ -->
+<section class="section" style="padding-top:0">
+  <div class="container split rev">
+    <div>
+      <span class="eyebrow">Template siap pakai</span>
+      <h2 class="h2" data-seo="H2 · keyword pendukung: toko online">Banyak Template Toko Online, Tinggal Ganti Produkmu</h2>
+      <p class="lead">Gak perlu mulai dari halaman kosong. Pilih template sesuai jenis bisnismu, dari skincare sampai kuliner, lalu sesuaikan pakai Elementor PRO. Mau lebih cepat? AI Website Builder bantu susun draft tampilan tokomu.</p>
+      <div class="jasa">
+        <h3 data-seo="H3 · keyword: jasa pembuatan toko online murah">Butuh Jasa Pembuatan Toko Online Murah? Tim Jagoan Siap Bantu</h3>
+        <p>Gak sempat setup sendiri? Ceritain kebutuhan tokomu ke tim kami. Kami bantu dari pilih template sampai toko siap jualan.</p>
+        <a href="#">Konsultasi via WhatsApp →</a>
+      </div>
+    </div>
+    <div class="split-media" aria-hidden="true">
+      <div class="tpl-stack">
+        <div class="mini m1"><div class="mb"></div><div class="mh s1"></div><div class="ml"><i></i><i></i></div><div class="mg"><i></i><i></i><i></i></div></div>
+        <div class="mini m2"><div class="mb"></div><div class="mh s2"></div><div class="ml"><i></i><i></i></div><div class="mg"><i></i><i></i><i></i></div></div>
+        <div class="mini m3"><div class="mb"></div><div class="mh s5"></div><div class="ml"><i></i><i></i></div><div class="mg"><i></i><i></i><i></i></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. INTEGRASI WHATSAPP ============ -->
+<section class="section" style="padding-top:0">
+  <div class="container split">
+    <div>
+      <span class="eyebrow">Integrasi WhatsApp</span>
+      <h2 class="h2" data-seo="H2">Order Masuk, Langsung ke WhatsApp</h2>
+      <p class="lead">Pembeli Indonesia suka nanya dulu sebelum bayar. Pasang tombol WhatsApp di tiap halaman produk, jadi calon pembeli tinggal klik dan chat admin. Bisa pakai lebih dari satu nomor, warnanya pun bisa disamain sama brand kamu.</p>
+      <ul class="checks">
+        <li><svg class="ico"><use href="#i-check"/></svg>Detail produk otomatis ikut di pesan pertama</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>Bagi chat ke beberapa admin sales</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>Pasang tinggal klik, tanpa coding</li>
+      </ul>
+    </div>
+    <div class="split-media" aria-hidden="true">
+      <div class="phone"><div class="screen">
+        <div class="wa-head"><div class="av">S</div><div>Admin SambalNusa<small>online</small></div></div>
+        <div class="chat">
+          <div class="bub me card"><div class="ph ph3"></div><div>Halo kak, mau pesan <b>Sambal Roa</b> (Rp45.000) 2 botol ya<small>10.02 ✓✓</small></div></div>
+          <div class="bub">Siap kak! Total Rp90.000 + ongkir. Kirim ke mana kak? 🙌<small>10.03</small></div>
+          <div class="bub me">Ke Malang ya kak<small>10.03 ✓✓</small></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. SEMUA SUDAH TERSEDIA (TABS) ============ -->
+<section class="section features" id="fitur">
+  <div class="container">
+    <div class="sec-head center">
+      <span class="eyebrow">Semua sudah tersedia</span>
+      <h2 class="h2" data-seo="H2">Semua Udah Siap, Kamu Tinggal Fokus Cuan</h2>
+      <p class="lead">Urusan teknis website biar kami yang pegang. Energi kamu simpan buat produk dan pelanggan.</p>
+    </div>
+
+    <div class="tabs">
+      <div class="tablist" role="tablist" aria-label="Fitur unggulan">
+        <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true"><span class="n">01</span><span><b>Jaminan PageSpeed 90++</b><small>Toko ngebut, gratis optimasi</small></span></button>
+        <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1"><span class="n">02</span><span><b>Keamanan Berlapis</b><small>Imunify360 + Patchstack</small></span></button>
+        <button class="tab" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1"><span class="n">03</span><span><b>Elementor PRO Gratis</b><small>Desain toko tanpa coding</small></span></button>
+        <button class="tab" role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1"><span class="n">04</span><span><b>Support WordPress 24/7</b><small>Plus migrasi gratis</small></span></button>
+      </div>
+
+      <div>
+        <div class="panel" role="tabpanel" id="p1" aria-labelledby="t1">
+          <div>
+            <span class="eyebrow">01 · Performa</span>
+            <h3 data-seo="H3">Toko Ngebut, Keranjang Gak Ditinggal</h3>
+            <p>Pembeli online gak sabaran: telat beberapa detik, mereka pindah ke toko sebelah. Tim Expert kami optimasi website WordPress-mu sampai skor Google PageSpeed 90++, gratis di semua paket. Ditambah CDN dan object cache, halaman produk tetap kebuka cepat dari kota mana pun.</p>
+            <div class="chips"><span class="chip"><svg class="ico"><use href="#i-bolt"/></svg>CDN Performance</span><span class="chip"><svg class="ico"><use href="#i-bolt"/></svg>Redis Object Cache</span><span class="chip"><svg class="ico"><use href="#i-bolt"/></svg>Optimasi oleh Tim Expert</span></div>
+          </div>
+          <div class="big-stat"><b>90++</b><span>Skor Google PageSpeed yang kami jamin</span></div>
+        </div>
+
+        <div class="panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+          <div>
+            <span class="eyebrow">02 · Keamanan</span>
+            <h3>Data Pembeli Aman, Kamu Tidur Nyenyak</h3>
+            <p>Toko online nyimpen data pelanggan dan transaksi, jadi keamanannya gak boleh setengah-setengah. Imunify360 jaga server dan jaringan, Patchstack pantau celah di plugin WordPress. Ada plugin rentan yang belum punya update? Virtual patching langsung pasang pelindung sementara.</p>
+            <div class="chips"><span class="chip"><svg class="ico"><use href="#i-shield"/></svg>Imunify360</span><span class="chip"><svg class="ico"><use href="#i-shield"/></svg>Vulnerability Monitoring</span><span class="chip"><svg class="ico"><use href="#i-shield"/></svg>Virtual Patching</span><span class="chip"><svg class="ico"><use href="#i-shield"/></svg>Plugin Risk Detection</span></div>
+          </div>
+          <div class="big-stat"><b>3 lapis</b><span>Proteksi di level aplikasi, server, dan jaringan</span></div>
+        </div>
+
+        <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+          <div>
+            <span class="eyebrow">03 · Desain</span>
+            <h3>Desain Toko Sendiri, Tanpa Coding</h3>
+            <p>Elementor PRO dengan update seumur hidup udah termasuk di semua paket. Drag, drop, publish. Atur banner promo, halaman produk, sampai landing page flash sale sesukamu. Mau cepat? Biar AI Website Builder yang bikin draft awalnya.</p>
+            <div class="chips"><span class="chip"><svg class="ico"><use href="#i-check"/></svg>Elementor PRO lifetime update</span><span class="chip"><svg class="ico"><use href="#i-check"/></svg>AI Website Builder</span><span class="chip"><svg class="ico"><use href="#i-check"/></svg>Template premium</span></div>
+          </div>
+          <div class="big-stat"><b>Rp3,5jt+</b><span>Nilai Elementor PRO yang kamu dapat gratis</span></div>
+        </div>
+
+        <div class="panel" role="tabpanel" id="p4" aria-labelledby="t4" hidden>
+          <div>
+            <span class="eyebrow">04 · Support</span>
+            <h3>CS yang Ngerti WordPress, Siap 24/7</h3>
+            <p>Tim support kami bersertifikat internasional dan siap bantu via WhatsApp kapan aja, termasuk tengah malam pas toko lagi rame. Pindah dari hosting lain? Migrasi gratis, kami yang kerjain. Mau ganti tampilan jelang Harbolnas? Coba dulu di staging, baru live. Backup juga bisa kamu jalankan sendiri kapan pun.</p>
+            <div class="chips"><span class="chip"><svg class="ico"><use href="#i-headset"/></svg>WhatsApp 24/7</span><span class="chip"><svg class="ico"><use href="#i-check"/></svg>Migrasi gratis</span><span class="chip"><svg class="ico"><use href="#i-check"/></svg>Staging website</span><span class="chip"><svg class="ico"><use href="#i-check"/></svg>Backup mandiri</span></div>
+          </div>
+          <div class="big-stat"><b>24/7</b><span>Support via WhatsApp &amp; Aplikasi Chat Jagoan</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. PILIHAN TEMPLATE ============ -->
+<section class="section" id="template">
+  <div class="container">
+    <div class="sec-head center">
+      <span class="eyebrow">Showcase</span>
+      <h2 class="h2" data-seo="H2 · keyword: website toko online">Pilihan Template Website Toko Online Premium</h2>
+      <p class="lead">Cek demonya dulu, bayangin produkmu di sana. Semua bisa diedit pakai Elementor PRO.</p>
+    </div>
+    <div class="tpls">
+      <article class="tpl"><div class="shot s1"><small>Skincare</small><b>Glow Me</b></div><div class="tpl-body"><div><h3>Glow Me</h3><span>Skincare &amp; kosmetik</span></div><a href="#">Lihat Demo →</a></div></article>
+      <article class="tpl"><div class="shot s2"><small>Kuliner</small><b>Yum Yum Snacks</b></div><div class="tpl-body"><div><h3>Yum Yum Snacks</h3><span>Makanan &amp; camilan</span></div><a href="#">Lihat Demo →</a></div></article>
+      <article class="tpl"><div class="shot s4"><small>Beauty Product</small><b>Beauty Store</b></div><div class="tpl-body"><div><h3>Beauty Store</h3><span>Produk kecantikan</span></div><a href="#">Lihat Demo →</a></div></article>
+      <article class="tpl"><div class="shot s6"><small>Hardware Store</small><b>Toko Perkakas</b></div><div class="tpl-body"><div><h3>Toko Perkakas</h3><span>Bangunan &amp; perkakas</span></div><a href="#">Lihat Demo →</a></div></article>
+      <article class="tpl"><div class="shot s5"><small>Restaurant</small><b>Resto &amp; Kafe</b></div><div class="tpl-body"><div><h3>Resto &amp; Kafe</h3><span>Pesan antar &amp; menu online</span></div><a href="#">Lihat Demo →</a></div></article>
+      <article class="tpl"><div class="shot s3"><small>Jasa &amp; Rental</small><b>Tripmen Rent Car</b></div><div class="tpl-body"><div><h3>Tripmen Rent Car</h3><span>Sewa &amp; booking jasa</span></div><a href="#">Lihat Demo →</a></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. SOCIAL PROOF ============ -->
+<section class="section proof">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">Jagoan Online</span>
+      <div class="mega">160.000++</div>
+      <h2 class="h2" data-seo="H2">Jagoan Online Udah Buktiin Sendiri</h2>
+      <p class="lead">Dari influencer, UMKM, kampus, sampai instansi pemerintah. Sejak 2007 kami tumbuh bareng mereka, sekarang giliran tokomu.</p>
+    </div>
+    <div class="logo-groups" aria-label="Logo klien (placeholder)">
+      <div class="lg"><h4>Influencer</h4><i></i><i></i><i></i></div>
+      <div class="lg"><h4>Bisnis</h4><i></i><i></i><i></i></div>
+      <div class="lg"><h4>Pendidikan</h4><i></i><i></i><i></i></div>
+      <div class="lg"><h4>Pemerintahan</h4><i></i><i></i><i></i></div>
+      <div class="lg"><h4>Media</h4><i></i><i></i><i></i></div>
+    </div>
+    <div class="testi">
+      <div class="t-ph">[Placeholder] Testimoni pemilik toko online, pakai aset testimoni yang sudah ada</div>
+      <div class="t-ph">[Placeholder] Testimoni pemilik toko online, pakai aset testimoni yang sudah ada</div>
+      <div class="t-ph">[Placeholder] Testimoni pemilik toko online, pakai aset testimoni yang sudah ada</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. TRUST ============ -->
+<section class="section">
+  <div class="container">
+    <div class="sec-head center">
+      <span class="eyebrow">Kenapa Jagoan</span>
+      <h2 class="h2" data-seo="H2">Percayakan Toko Onlinemu pada Jagoan Hosting</h2>
+      <p class="lead">Spek hosting boleh diadu, tapi buktinya yang bikin tenang.</p>
+    </div>
+    <div class="trust">
+      <div class="tr"><div class="ti"><svg class="ico"><use href="#i-award"/></svg></div><h3>Pelayanan ISO Certified</h3><p>Bukti layanan kami beneran terbaik, bukan klaim doang.</p></div>
+      <div class="tr"><div class="ti"><svg class="ico"><use href="#i-net"/></svg></div><h3>Tervalidasi MANRS</h3><p>Jalur network tokomu terjaga aman.</p></div>
+      <div class="tr"><div class="ti"><svg class="ico"><use href="#i-lock"/></svg></div><h3>Keamanan ISO Certified</h3><p>Soal keamanan data, kami gak main-main.</p></div>
+      <div class="tr"><div class="ti"><svg class="ico"><use href="#i-users"/></svg></div><h3>Kredibilitas Terjaga</h3><p>Dipercaya 160.000++ pengguna sejak 2007.</p></div>
+      <div class="tr"><div class="ti"><svg class="ico"><use href="#i-headset"/></svg></div><h3>Support WhatsApp 24/7</h3><p>Tim expert bersertifikat internasional, siap kapan aja.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. FAQ (usulan tambahan) ============ -->
+<section class="section" style="padding-top:0" id="faq">
+  <div class="container">
+    <div class="sec-head center">
+      <span><span class="proposed">Usulan section baru · SEO</span></span>
+      <h2 class="h2" data-seo="H2 · keyword: toko online murah">FAQ Toko Online Murah</h2>
+    </div>
+    <div class="faq">
+      <details open>
+        <summary>Berapa biaya membuat website toko online murah di Jagoan Hosting?</summary>
+        <p>Mulai Rp500 ribu per tahun lewat paket WP Spark, atau setara Rp41 ribuan per bulan. Harga sudah termasuk domain gratis tahun pertama dan Elementor PRO, belum termasuk PPN 11%.</p>
+      </details>
+      <details>
+        <summary>Apa bedanya punya website toko online sendiri dengan jualan di marketplace?</summary>
+        <p>Di website sendiri, tampilan, data pelanggan, dan promo sepenuhnya kamu yang atur. Gak ada potongan komisi per transaksi dan brand kamu gak tenggelam di antara ribuan toko lain. Marketplace tetap bisa jalan bareng sebagai kanal tambahan.</p>
+      </details>
+      <details>
+        <summary>Saya gak bisa coding, bisa bikin toko online sendiri?</summary>
+        <p>Bisa banget. Pilih template, lalu edit pakai Elementor PRO yang tinggal drag and drop. Mau lebih cepat lagi, pakai AI Website Builder untuk menyusun draft tampilan tokomu.</p>
+      </details>
+      <details>
+        <summary>Apakah Jagoan Hosting menyediakan jasa toko online murah?</summary>
+        <p>Kamu bisa bikin sendiri dengan tools yang sudah tersedia di paket, atau konsultasi dulu ke tim kami via WhatsApp untuk opsi bantuan pembuatan toko online sesuai kebutuhanmu.</p>
+      </details>
+      <details>
+        <summary>Bisa pasang ongkir otomatis, payment gateway, dan kode kupon?</summary>
+        <p>Bisa. Karena berbasis WordPress, kamu bebas pasang plugin toko online seperti WooCommerce beserta integrasi ongkir, payment gateway, dan kupon promo yang kamu butuhkan.</p>
+      </details>
+      <details>
+        <summary>Toko saya sudah ada di hosting lain, bisa pindah ke Jagoan Hosting?</summary>
+        <p>Bisa, dan gratis. Tim kami bantu migrasi website WordPress-mu, jadi kamu gak perlu repot pindahin file dan database sendiri.</p>
+      </details>
+      <details>
+        <summary>Paket mana yang paling cocok untuk toko online saya?</summary>
+        <p>Baru mulai jualan? WP Spark sudah cukup. Toko yang trafiknya mulai ramai cocok di WP Boost (75.000 pengunjung/bulan). Punya beberapa brand atau cabang, pilih WP Power yang bisa dipakai untuk 3 website.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11. CLOSING CTA ============ -->
+<section class="cta">
+  <div class="container">
+    <div class="cta-box">
+      <div>
+        <h2 data-seo="H2">#LebihBebas Bikin Toko Online Sekarang</h2>
+        <p>Domain gratis, Elementor PRO gratis, optimasi gratis. Kamu tinggal pilih paket, upload produk, dan mulai terima order.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-dark" href="#paket-harga">Lihat Paket Toko Online <svg class="ico"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-light" href="#">Konsultasi Toko Online</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <div class="f-grid">
+      <div>
+        <a class="logo" href="#" style="color:#fff;margin-bottom:14px"><span class="logo-mark">J</span>Jagoan<span>Hosting</span></a>
+        <p>Melayani ratusan ribu pengguna sejak 2007 dengan hosting, domain, cloud, dan VPS.</p>
+        <p style="margin-top:10px">Jl. MT Haryono I, Komp. Ruko Istana Dinoyo Blk. C No. 5, Malang 65144 · (0341) 565353</p>
+      </div>
+      <div><h4>Produk</h4><ul><li><a href="#">Hosting for WordPress</a></li><li><a href="#">Hosting Murah</a></li><li><a href="#">Domain</a></li><li><a href="#">Cloud VPS</a></li></ul></div>
+      <div><h4>Support</h4><ul><li><a href="#">Tutorial Website</a></li><li><a href="#">Artikel Bisnis Online</a></li><li><a href="#">FAQ</a></li></ul></div>
+      <div><h4>Informasi</h4><ul><li><a href="#">Promo</a></li><li><a href="#">Service Level Agreement</a></li><li><a href="#">Term of Service</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#">Profil Perusahaan</a></li><li><a href="#">Karir</a></li><li><a href="#">Afiliasi</a></li></ul></div>
+    </div>
+    <div class="f-bottom"><span>Copyright © 2026 Jagoanhosting.com. All Rights Reserved.</span><span>Mockup LP /toko-online-murah · draft copy &amp; UI</span></div>
+  </div>
+</footer>
+
+<div class="mbar"><span>Toko online mulai<b>Rp500rb/tahun</b></span><a class="btn btn-primary" href="#paket-harga">Lihat Paket</a></div>
+
+<button class="seo-toggle" type="button" aria-pressed="false" id="seoToggle"><i></i>Anotasi SEO</button>
+
+<script>
+// Tabs
+const tabs=[...document.querySelectorAll('[role="tab"]')];
+function selectTab(t){
+  tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on;});
+}
+tabs.forEach((t,i)=>{
+  t.addEventListener('click',()=>selectTab(t));
+  t.addEventListener('keydown',e=>{
+    const k={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];
+    if(!k)return;e.preventDefault();const n=tabs[(i+k+tabs.length)%tabs.length];n.focus();selectTab(n);
+  });
+});
+// SEO annotation toggle
+const st=document.getElementById('seoToggle');
+st.addEventListener('click',()=>{const on=document.body.classList.toggle('seo-on');st.setAttribute('aria-pressed',on);});
+</script>
+</body>
+</html>
