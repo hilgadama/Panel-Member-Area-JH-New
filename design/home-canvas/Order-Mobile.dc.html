@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Form order mobile · atur pesanan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.jh{--canvas:#F4F2EF;--surface:#FFFFFF;--surface-2:#FAF8F6;--hover:#1f1d1b0d;--line:#ECE8E4;--line-2:#DED8D2;--line-strong:#8C847D;
+--ink:#1F1D1B;--ink-2:#4A4541;--muted:#6B6560;--brand:#EC652A;--brand-hover:#DD5A20;--brand-tint:#FDF0E8;--peach:#FADFD0;--brand-dash:#F5C8B0;--brand-ink:#B8461A;--on-brand:#FFFFFF;
+--ok:#18723F;--ok-bg:#E8F5ED;--warn:#9A5C00;--warn-bg:#FFF4E0;--warn-line:#F5D79A;--crit:#C42020;--crit-bg:#FDECEC;--info:#2F5FB3;--info-bg:#EAF0FB;--online:#1F9D55;
+--ring:#B8461A;--shadow-pop:0 16px 40px -16px #1f1d1b40,0 2px 6px #1f1d1b14;--shadow-btn:0 1px 2px #1f1d1b26,inset 0 1px 0 #ffffff33;--shadow-item:0 1px 2px #1f1d1b0f;color-scheme:light; font-family:Karla,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:20px;color:var(--ink);background:var(--canvas);-webkit-font-smoothing:antialiased}
+.jh[data-mode="dark"]{--canvas:#0F0E0D;--surface:#171615;--surface-2:#1E1C1B;--hover:#fff0e60f;--line:#2A2725;--line-2:#36322F;--line-strong:#736B65;
+--ink:#EDEAE6;--ink-2:#CFC9C3;--muted:#A39C96;--brand:#F07A45;--brand-hover:#F38A5B;--brand-tint:#2A1A12;--peach:#3D2416;--brand-dash:#6A3A20;--brand-ink:#F59368;--on-brand:#1A120D;
+--ok:#5BC98A;--ok-bg:#15291D;--warn:#F2B451;--warn-bg:#2E2412;--warn-line:#5C4520;--crit:#F07272;--crit-bg:#331818;--info:#86A8E8;--info-bg:#1A2235;--online:#4ADE80;
+--ring:#F07A45;--shadow-pop:0 16px 40px -16px #000000cc,0 2px 6px #00000080;--shadow-btn:0 1px 2px #00000080,inset 0 1px 0 #ffffff1f;--shadow-item:0 1px 2px #00000066;color-scheme:dark;}
+.jh *{box-sizing:border-box}
+.jh a{color:var(--brand-ink)} .jh a:hover{color:var(--brand)}
+.jh :focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.jh h1,.jh h2,.jh h3,.jh p{margin:0}
+.jh .num{font-variant-numeric:tabular-nums}
+.jh .muted{color:var(--muted)}
+.jh .logo-dark{display:none}
+.jh[data-mode="dark"] .logo-light{display:none}
+.jh[data-mode="dark"] .logo-dark{display:block}
+/* sidebar */
+.jh .sidebar{width:240px;flex:none;display:flex;flex-direction:column;gap:2px;padding:12px 10px 12px;transition:width .2s ease}
+.jh .sb-top{display:flex;align-items:center;justify-content:space-between;gap:8px;height:40px;padding:0 4px 0 6px;margin-bottom:6px}
+.jh .sb-logo{display:flex;align-items:center;text-decoration:none}
+.jh .logo-full{height:26px;width:auto}
+.jh .logo-mark{display:none;width:28px;height:28px;border-radius:8px}
+.jh .icon-btn{width:32px;height:32px;flex:none;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.jh .icon-btn:hover{background:var(--hover);color:var(--ink)}
+.jh .sb-search{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;cursor:pointer;text-align:left;margin-bottom:6px}
+.jh .sb-search:hover{border-color:var(--line-2)}
+.jh .kbd{margin-left:auto;font-size:12px;line-height:16px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px;background:var(--surface-2)}
+.jh .sb-cta{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:10px;background:var(--brand-tint);color:var(--brand-ink);font-weight:700;text-decoration:none;margin-bottom:10px}
+.jh .sb-cta:hover{color:var(--brand-ink);filter:brightness(.98)}
+.jh .grp{font-size:12px;line-height:16px;font-weight:600;color:var(--muted);padding:14px 10px 6px}
+.jh .nav-item{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:10px;color:var(--ink-2);text-decoration:none;font-weight:500;border:1px solid transparent;white-space:nowrap}
+.jh .nav-item:hover{background:var(--hover);color:var(--ink)}
+.jh .nav-item svg{flex:none;color:var(--muted)}
+.jh .nav-item[aria-current="page"]{background:var(--surface);border-color:var(--line);color:var(--ink);font-weight:600;box-shadow:var(--shadow-item)}
+.jh .nav-item[aria-current="page"] svg{color:var(--brand)}
+.jh .count{margin-left:auto;font-size:12px;line-height:16px;color:var(--muted)}
+.jh .count-alert{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--brand);color:var(--on-brand);font-size:12px;line-height:18px;font-weight:700;text-align:center}
+.jh .sb-bottom{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 4px 0 6px;border-top:1px solid var(--line)}
+.jh .seg{display:flex;gap:2px;padding:2px;border-radius:999px;background:var(--hover)}
+.jh .seg button{width:30px;height:26px;border:0;border-radius:999px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.jh .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-item)}
+.jh .theme-cycle{display:none}
+.jh[data-nav="collapsed"] .sidebar{width:56px;padding-inline:8px}
+.jh[data-nav="collapsed"] .lbl{display:none}
+.jh[data-nav="collapsed"] .logo-full{display:none!important}
+.jh[data-nav="collapsed"] .logo-mark{display:block}
+.jh[data-nav="collapsed"] .sb-top{flex-direction:column;height:auto;gap:6px;padding:0}
+.jh[data-nav="collapsed"] .nav-item,.jh[data-nav="collapsed"] .sb-search,.jh[data-nav="collapsed"] .sb-cta{justify-content:center;padding:0;width:40px}
+.jh[data-nav="collapsed"] .grp{height:1px;padding:0;margin:10px 6px;background:var(--line);overflow:hidden}
+.jh[data-nav="collapsed"] .sb-bottom{flex-direction:column;padding:10px 0 0}
+.jh[data-nav="collapsed"] .seg{display:none}
+.jh[data-nav="collapsed"] .theme-cycle{display:grid}
+/* subnav */
+.jh .subnav{width:232px;flex:none;display:flex;flex-direction:column;gap:2px;padding:12px 10px;border-left:1px solid var(--line)}
+.jh .switcher{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font:inherit;color:var(--ink);cursor:pointer;text-align:left;margin-bottom:8px}
+.jh .switcher small{display:block;font-size:12px;line-height:16px;color:var(--muted)}
+/* panel */
+.jh .panel{flex:1;min-width:0;margin:8px 8px 8px 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column}
+.jh .topbar{height:52px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px 0 20px;border-bottom:1px solid var(--line)}
+.jh .crumb{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--ink)}
+.jh .crumb span{color:var(--muted);font-weight:500}
+.jh .avatar{width:28px;height:28px;border-radius:999px;background:var(--brand-tint);color:var(--brand-ink);display:grid;place-items:center;font-size:12px;font-weight:700}
+.jh .main{width:100%;max-width:1120px;margin:0 auto;padding:28px 32px 112px;display:flex;flex-direction:column;gap:24px}
+/* type */
+.jh .h-page{font-size:20px;line-height:28px;font-weight:700;letter-spacing:-.01em}
+.jh .h-sec{font-size:16px;line-height:24px;font-weight:600}
+.jh .cap{font-size:12px;line-height:16px}
+/* buttons */
+.jh .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;border:1px solid transparent;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease}
+.jh .btn-sm{height:32px;padding:0 12px;border-radius:8px}
+.jh .btn-primary{background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow-btn)}
+.jh .btn-primary:hover{background:var(--brand-hover);color:var(--on-brand)}
+.jh .btn-secondary{background:var(--surface);color:var(--ink);border-color:var(--line-2);box-shadow:var(--shadow-item)}
+.jh .btn-secondary:hover{background:var(--surface-2);color:var(--ink);border-color:var(--line-strong)}
+.jh .btn-ghost{background:transparent;color:var(--ink-2)}
+.jh .btn-ghost:hover{background:var(--hover);color:var(--ink)}
+.jh .link{color:var(--brand-ink);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+/* inputs */
+.jh .field{display:flex;align-items:center;gap:8px;height:40px;padding:0 4px 0 12px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+.jh .field:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-tint)}
+.jh .field input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;color:var(--ink)}
+.jh .field input::placeholder{color:var(--muted)}
+/* card */
+.jh .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;min-width:0}
+.jh .well{margin:8px 8px 0;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);height:164px;display:grid;place-items:center;overflow:hidden}
+.jh .well svg{width:100%;height:100%}
+.jh .card-body{padding:16px 20px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.jh .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px}
+.jh .row{display:flex;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.jh a.row:hover{background:var(--surface-2);color:var(--ink)}
+.jh .tile{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--brand-tint);color:var(--brand)}
+.jh .tile-neutral{background:var(--hover);color:var(--muted)}
+/* badges */
+.jh .badge{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;line-height:16px;font-weight:700;white-space:nowrap}
+.jh .badge i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.jh .b-ok{background:var(--ok-bg);color:var(--ok)}.jh .b-warn{background:var(--warn-bg);color:var(--warn)}.jh .b-crit{background:var(--crit-bg);color:var(--crit)}.jh .b-info{background:var(--info-bg);color:var(--info)}.jh .b-brand{background:var(--brand-tint);color:var(--brand-ink)}.jh .b-neutral{background:var(--hover);color:var(--ink-2)}
+/* tabs */
+.jh .tabs{display:flex;gap:2px;padding:2px;border-radius:10px;background:var(--hover);flex-wrap:wrap}
+.jh .tabs button{height:28px;padding:0 10px;border:0;border-radius:8px;background:transparent;font:inherit;font-weight:500;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.jh .tabs button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:var(--shadow-item)}
+/* progress */
+.jh .bar{height:6px;border-radius:999px;background:var(--hover);overflow:hidden}
+.jh .bar i{display:block;height:100%;border-radius:999px;background:var(--brand)}
+/* illustration */
+.jh .i-surf{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5}
+.jh .i-dash{fill:none;stroke:var(--line-2);stroke-width:1.5;stroke-dasharray:5 5}
+.jh .i-bdash{fill:var(--surface);stroke:var(--brand-dash);stroke-width:1.5;stroke-dasharray:5 5}
+.jh .i-skel{fill:var(--line)}
+.jh .i-peach{fill:var(--peach)}
+.jh .i-brand{fill:var(--brand)}
+.jh .i-white{stroke:var(--surface);stroke-width:2;stroke-linecap:round;fill:none}
+.jh .i-bstroke{stroke:var(--brand);stroke-width:2;stroke-linecap:round;fill:none}
+/* chat */
+.jh .fab{position:fixed;right:24px;bottom:24px;width:52px;height:52px;border-radius:999px;border:0;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;cursor:pointer;z-index:30;box-shadow:0 12px 28px -10px #ec652a99,0 2px 6px #1f1d1b26}
+.jh .fab:hover{background:var(--brand-hover)}
+.jh .fab .online{position:absolute;top:3px;right:3px;width:12px;height:12px;border-radius:50%;background:var(--online);border:2px solid var(--surface)}
+.jh .chat{position:fixed;right:24px;bottom:88px;width:360px;max-width:calc(100% - 32px);height:500px;max-height:calc(100vh - 120px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-pop);display:flex;flex-direction:column;overflow:hidden}
+.jh .chat-head{display:flex;align-items:center;gap:10px;padding:14px 12px 14px 16px;border-bottom:1px solid var(--line)}
+.jh .chat-body{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--surface-2)}
+.jh .msg{max-width:84%;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.jh .msg-me{align-self:flex-end;background:var(--brand-tint);border-color:transparent;color:var(--ink)}
+.jh .chip{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);font:inherit;font-size:12px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.jh .chat-foot{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;border-top:1px solid var(--line)}
+.jh .chat-foot input{flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;font:inherit;color:var(--ink)}
+@media (max-width:760px){.jh .sidebar,.jh .subnav{display:none}.jh .panel{margin:0;border-radius:0;border:0}.jh .main{padding:20px 16px 112px}.jh .fab{right:16px;bottom:16px}.jh .chat{right:16px;left:16px;width:auto;max-width:none}}
+@media (prefers-reduced-motion:reduce){.jh *{transition:none!important}}
+
+.jh .o-head{height:64px;display:flex;align-items:center;gap:16px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.jh .steps{display:flex;align-items:center;gap:8px;margin:0 auto;list-style:none;padding:0}
+.jh .steps li{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:500}
+.jh .steps .n{width:24px;height:24px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;border:1px solid var(--line-2);background:var(--surface);color:var(--muted)}
+.jh .steps li[aria-current="step"]{color:var(--ink);font-weight:700}
+.jh .steps li[aria-current="step"] .n{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.jh .steps .done .n{background:var(--brand-tint);border-color:transparent;color:var(--brand-ink)}
+.jh .steps .sep{width:32px;height:1px;background:var(--line-2)}
+.jh .o-wrap{width:100%;max-width:1120px;margin:0 auto;padding:28px 24px 96px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.jh .o-main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.jh .o-side{flex:1 1 340px;min-width:0;position:sticky;top:24px;display:flex;flex-direction:column;gap:12px}
+.jh .sec{padding:20px 24px 24px;display:flex;flex-direction:column;gap:16px}
+.jh .sec-h{display:flex;align-items:flex-start;gap:12px}
+.jh .sec-n{width:24px;height:24px;flex:none;border-radius:999px;background:var(--hover);color:var(--ink-2);display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:0}
+.jh .opt{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);font:inherit;color:var(--ink);text-align:left;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
+.jh .opt:hover{border-color:var(--line-strong)}
+.jh .opt[aria-checked="true"]{border-color:var(--brand);background:var(--brand-tint);box-shadow:0 0 0 1px var(--brand) inset}
+.jh .radio{width:18px;height:18px;flex:none;border-radius:999px;border:1.5px solid var(--line-strong);display:grid;place-items:center;background:var(--surface)}
+.jh .opt[aria-checked="true"] .radio{border-color:var(--brand)}
+.jh .opt[aria-checked="true"] .radio::after{content:"";width:8px;height:8px;border-radius:999px;background:var(--brand)}
+.jh .dseg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
+.jh .dseg .opt{flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;min-height:88px}
+.jh .dseg .opt svg{color:var(--muted)}
+.jh .dseg .opt[aria-checked="true"] svg{color:var(--brand)}
+.jh .note{display:flex;gap:10px;padding:12px 14px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2)}
+.jh .note svg{flex:none;color:var(--brand);margin-top:2px}
+.jh .switch{width:36px;height:20px;flex:none;border-radius:999px;background:var(--line-2);position:relative;transition:background-color .15s ease}
+.jh .switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:999px;background:var(--surface);box-shadow:0 1px 2px #1f1d1b33;transition:transform .15s ease}
+.jh .opt[aria-checked="true"] .switch{background:var(--brand)}
+.jh .opt[aria-checked="true"] .switch::after{transform:translateX(16px)}
+.jh .sum-line{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.jh .strike{text-decoration:line-through;color:var(--muted);font-size:12px}
+.jh .lbl-f{font-weight:600;font-size:14px}
+.jh .inp{height:40px;width:100%;padding:0 12px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);font:inherit;color:var(--ink)}
+.jh .inp:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-tint)}
+.jh .inp::placeholder{color:var(--muted)}
+.jh .dtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.jh .dtabs button{height:40px;padding:0 12px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;font:inherit;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer}
+.jh .dtabs button:hover{color:var(--ink)}
+.jh .dtabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--brand)}
+.jh .sel{height:40px;width:100%;padding:0 36px 0 12px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);font:inherit;color:var(--ink);appearance:none;-webkit-appearance:none;cursor:pointer}
+.jh .sel-wrap{position:relative}
+.jh .sel-wrap svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
+.jh .feat b{font-weight:700;color:var(--ink)}
+.jh .m-bar{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 16px;background:var(--surface);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;z-index:20}
+@media (max-width:760px){.jh .steps .t{display:none}.jh .o-side{position:static}}
+</style>
+</helmet>
+<div class="jh" data-mode="{{ effMode }}" style="width:390px;height:2640px;position:relative;overflow:hidden">
+  <header class="o-head" style="height:56px;padding:0 8px 0 16px;gap:8px">
+    <img src="/_blob/0f58592d6cf288fe621911ccb559083b" alt="Jagoan Hosting" style="height:24px;width:auto">
+    <div style="flex:1"></div>
+    <button type="button" class="icon-btn" style="width:44px;height:44px" onClick="{{ toggleChat }}" aria-label="Tanya CS"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg></button>
+  </header>
+  <main style="padding:16px 16px 200px;display:flex;flex-direction:column;gap:12px">
+    <h1 class="h-page">Atur pesananmu</h1>
+    <section class="card sec" aria-labelledby="h-pkt" style="padding:16px">
+      <div style="display:flex;gap:12px;align-items:center"><span class="tile" style="width:40px;height:40px;border-radius:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span><div><p class="cap muted" style="font-weight:600">Web Hosting</p><h2 id="h-pkt" style="font-size:20px;line-height:28px;font-weight:700">Superstar</h2></div></div>
+      <p class="muted">Website tetap cepat walau dihajar traffic padat.</p>
+      <ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px 20px"><li class="feat" style="display:flex;align-items:flex-start;gap:8px;color:var(--ink-2)"><span style="color:var(--brand);display:grid;margin-top:2px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span><b>15 GB</b> SSD Storage, unlimited inode</span></li><li class="feat" style="display:flex;align-items:flex-start;gap:8px;color:var(--ink-2)"><span style="color:var(--brand);display:grid;margin-top:2px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span><b>2 Core</b> CPU</span></li><li class="feat" style="display:flex;align-items:flex-start;gap:8px;color:var(--ink-2)"><span style="color:var(--brand);display:grid;margin-top:2px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span><b>1 GB</b> RAM</span></li><li class="feat" style="display:flex;align-items:flex-start;gap:8px;color:var(--ink-2)"><span style="color:var(--brand);display:grid;margin-top:2px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span><b>GRATIS</b> domain <b>.com / .cloud</b> <span class="muted">senilai Rp 145.000 / Rp 110.000</span></span></li><li class="feat" style="display:flex;align-items:flex-start;gap:8px;color:var(--ink-2)"><span style="color:var(--brand);display:grid;margin-top:2px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span><b>GRATIS</b> Elementor Pro / Divi</span></li><li class="feat" style="display:flex;align-items:flex-start;gap:8px;color:var(--ink-2)"><span style="color:var(--brand);display:grid;margin-top:2px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span><b>GRATIS</b> backup harian</span></li></ul>
+    </section>
+    <section class="card sec" aria-labelledby="h-dur" style="padding:16px">
+      <div class="sec-h"><div><h2 id="h-dur" class="h-sec">Durasi langganan</h2><p class="muted">Makin panjang, makin hemat per bulan.</p></div></div>
+      <div role="radiogroup" aria-labelledby="h-dur" style="display:flex;flex-direction:column;gap:8px">
+          <sc-for list="{{ durations }}" as="dd" hint-placeholder-count="4">
+            <button type="button" role="radio" class="opt" aria-checked="{{ dd.on }}" onClick="{{ dd.pick }}">
+              <span class="radio"></span>
+              <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b>{{ dd.label }}</b><sc-if value="{{ dd.hasSave }}" hint-placeholder-val="{{ true }}"><span class="badge b-ok" style="height:20px">{{ dd.save }}</span></sc-if><sc-if value="{{ dd.best }}" hint-placeholder-val="{{ false }}"><span class="badge b-brand" style="height:20px">Paling hemat</span></sc-if></span>
+                <span class="cap muted"><span class="num">{{ dd.pmText }}</span><sc-if value="{{ dd.hasPerk }}" hint-placeholder-val="{{ true }}"> · <span style="color:var(--brand-ink);font-weight:600">{{ dd.perk }}</span></sc-if></span>
+              </span>
+              <b class="num">{{ dd.total }}</b>
+            </button>
+          </sc-for>
+        </div>
+      <p class="cap muted">Setelah periode ini berakhir, langganan diperpanjang dengan harga normal. Bisa dibatalkan kapan saja.</p>
+    </section>
+    <section class="card sec" style="padding:16px" aria-labelledby="mh-dom">
+      <div class="sec-h"><div><h2 id="mh-dom" class="h-sec">Domain</h2></div></div>
+      <div class="dtabs" role="tablist" aria-label="Pilihan domain">
+          <sc-for list="{{ modes }}" as="m" hint-placeholder-count="4">
+            <button type="button" role="tab" aria-selected="{{ m.on }}" onClick="{{ m.pick }}">{{ m.label }}</button>
+          </sc-for>
+        </div>
+      <sc-if value="{{ isNew }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <label for="dnamem" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Nama domain</label>
+              <div class="field" style="flex:1 1 240px;height:48px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="dnamem" type="text" value="tokobatiksekar" style="font-size:16px;"><span class="muted" style="padding-right:8px">.com</span></div>
+              <button type="button" class="btn btn-secondary" style="height:48px" onClick="{{ doCheck }}">Cek</button>
+            </div>
+            <sc-if value="{{ checked }}" hint-placeholder-val="{{ true }}">
+              <div class="card" style="border-radius:12px;overflow:hidden">
+                <div class="row" style="border-top:0;padding:12px 14px;background:var(--brand-tint)"><span style="color:var(--brand);display:grid"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><div style="flex:1;min-width:0"><b>tokobatiksekar.com</b> <span class="badge b-ok" style="height:20px;margin-left:4px">Tersedia</span><p class="cap muted">Gratis 1 tahun dari paket Superstar</p></div><span style="text-align:right"><span class="strike num">Rp 145.000</span><br><b style="color:var(--ok)">Gratis</b></span></div>
+                <div class="row" style="padding:12px 14px"><div style="flex:1;min-width:0"><b style="font-weight:600">tokobatiksekar.cloud</b><p class="cap muted">Termasuk gratis di paket ini</p></div><span style="color:var(--ok);font-weight:600">Gratis</span><button type="button" class="btn btn-secondary btn-sm">Tambah</button></div>
+                <div class="row" style="padding:12px 14px"><div style="flex:1;min-width:0"><b style="font-weight:600">tokobatiksekar.id</b><p class="cap muted">Domain Indonesia, butuh KTP setelah bayar</p></div><span class="num muted">Rp 210.000/thn</span><button type="button" class="btn btn-secondary btn-sm">Tambah</button></div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isOwn }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label class="lbl-f" for="ownm">Nama domain yang sudah kamu punya</label>
+            <input class="inp" id="ownm" type="text" placeholder="contoh: tokobatiksekar.com" style="height:48px;font-size:16px;">
+            <div class="note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><p>Setelah hosting aktif, arahkan nameserver domainmu ke <b style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">ns1.jagoanhosting.id</b> dan <b style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">ns2.jagoanhosting.id</b>. Panduannya ada di panel dan kami kirim lewat email.</p></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isTransfer }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px">
+            <div style="display:flex;flex-direction:column;gap:8px"><label class="lbl-f" for="trdm">Nama domain</label><input class="inp" id="trdm" type="text" placeholder="contoh: tokobatiksekar.com" style="height:48px;font-size:16px;"></div>
+            <div style="display:flex;flex-direction:column;gap:8px"><label class="lbl-f" for="trem">Kode transfer (EPP)</label><input class="inp" id="trem" type="text" placeholder="Dari registrar lama" style="height:48px;font-size:16px;"></div>
+          </div>
+          <p class="cap muted" style="margin-top:8px">Pastikan kunci transfer sudah dibuka di registrar lama. Transfer menambah masa aktif 1 tahun.</p>
+        </sc-if>
+        <sc-if value="{{ isLater }}" hint-placeholder-val="{{ false }}">
+          <div class="note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><div style="display:flex;flex-direction:column;gap:4px"><p><b>Hosting bisa langsung dipakai tanpa domain.</b> Website-mu bisa diakses lewat alamat sementara <b style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">tokobatik.jagoanhost.id</b>, dan domain bisa dihubungkan kapan saja dari panel.</p><p style="color:var(--ok);font-weight:600">Domain .com atau .cloud gratis dari paket ini tetap bisa kamu klaim dari panel.</p></div></div>
+        </sc-if>
+    </section>
+    <section class="card sec" style="padding:16px" aria-labelledby="mh-add">
+      <div class="sec-h"><h2 id="mh-add" class="h-sec">Tambahan <span class="muted" style="font-weight:500;font-size:14px">· opsional</span></h2></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:8px">
+          <sc-for list="{{ addons }}" as="ad" hint-placeholder-count="2">
+            <button type="button" role="switch" class="opt" aria-checked="{{ ad.on }}" onClick="{{ ad.toggle }}" style="align-items:flex-start">
+              <span class="switch" style="margin-top:2px"></span>
+              <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">{{ ad.label }}</b><span class="cap muted">{{ ad.sub }}</span></span>
+              <span class="cap num" style="font-weight:700;white-space:nowrap">{{ ad.priceText }}</span>
+            </button>
+          </sc-for>
+        </div>
+    </section>
+    <a href="#" class="link" style="align-self:center">Punya kode promo?</a>
+  </main>
+  <div class="m-bar">
+    <sc-if value="{{ sumOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line)">
+        <div class="sum-line"><span>Web Hosting Superstar · {{ durLabel }}</span><b class="num">{{ hostText }}</b></div>
+        <div class="sum-line"><span style="color:var(--ink-2)">{{ domLine }}</span><b class="num">{{ domPriceText }}</b></div>
+        <sc-for list="{{ addLines }}" as="a" hint-placeholder-count="0"><div class="sum-line"><span style="color:var(--ink-2)">{{ a.label }}</span><b class="num">{{ a.lineText }}</b></div></sc-for>
+        <div class="sum-line muted"><span>PPN 11%</span><span class="num">{{ taxText }}</span></div>
+      </div>
+    </sc-if>
+    <button type="button" onClick="{{ toggleSum }}" aria-expanded="{{ sumOpen }}" style="display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;border:0;background:transparent;font:inherit;color:var(--ink);padding:0;cursor:pointer">
+      <span style="display:flex;flex-direction:column;align-items:flex-start"><span class="cap muted">Total termasuk PPN</span><b class="num" style="font-size:20px;line-height:28px">{{ totalText }}</b></span>
+      <span class="link" style="font-size:14px">Rincian<span style="display:grid"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></span>
+    </button>
+    <a href="Order-Akun.dc.html" class="btn btn-primary" style="height:48px;font-size:16px;line-height:24px;width:100%">Lanjutkan<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+  </div>
+  <sc-if value="{{ chatOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="m-scrim" style="position:absolute;inset:0;background:#0f0e0d73;z-index:35" onClick="{{ closeChat }}"></div>
+    <section role="dialog" aria-label="Chat dengan CS" style="position:absolute;left:0;right:0;bottom:0;height:560px;z-index:40;background:var(--surface);border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden">
+      <div class="chat-head"><img src="/_blob/d14c7292716c8834d0b06cbbbdf61414" alt="" style="width:36px;height:36px;border-radius:10px"><div style="flex:1"><div style="font-weight:700">Tim CS Jagoan</div><div class="cap muted">Online · bantu pilih paket</div></div><button type="button" class="icon-btn" style="width:44px;height:44px" onClick="{{ closeChat }}" aria-label="Tutup chat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="chat-body"><div class="msg">Halo! Lagi pilih paket? Ceritakan website yang mau kamu buat, nanti kami bantu pilihkan.</div></div>
+      <div class="chat-foot"><input type="text" aria-label="Tulis pesan" placeholder="Tulis pesan…" style="font-size:16px"><button type="button" class="btn btn-primary" aria-label="Kirim pesan" style="width:44px;height:44px;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7z"/></svg></button></div>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 2640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    
+    const s = this.state || {};
+    const rp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+    const normalPm = 65000;
+    const durs = [ { id: 1, label: '1 bulan', pm: 65000 }, { id: 12, label: '12 bulan', pm: 55000 }, { id: 24, label: '24 bulan', pm: 50000 }, { id: 36, label: '36 bulan', pm: 45000 } ];
+    const dur = s.dur || 12;
+    const cur = durs.find((x) => x.id === dur);
+    const pm = cur.pm;
+    const durLabel = cur.label;
+    const durations = durs.map((x) => ({ ...x, on: x.id === dur, pmText: rp(x.pm) + '/bln', total: rp(x.pm * x.id),
+      hasSave: x.id > 1, save: 'Hemat ' + Math.round((1 - x.pm / normalPm) * 100) + '%', best: x.id === 36, hasPerk: false, perk: '',
+      pick: () => this.setState({ dur: x.id }) }));
+    const dmode = s.dmode || 'new';
+    const modes = [
+      { id: 'new', label: 'Daftar domain baru' },
+      { id: 'own', label: 'Pakai domain sendiri' },
+      { id: 'transfer', label: 'Pindahkan domain' },
+      { id: 'later', label: 'Tanpa domain' },
+    ].map((m) => ({ ...m, on: m.id === dmode, pick: () => this.setState({ dmode: m.id }) }));
+    const checked = s.checked !== false;
+    const domPrice = 145000;
+    let domLine = '', domPriceText = '', domStrike = '', domCost = 0, saving = normalPm * dur - pm * dur;
+    if (dmode === 'new') { domLine = 'tokobatiksekar.com · 1 tahun'; domPriceText = 'Gratis'; domStrike = rp(domPrice); saving += domPrice; }
+    if (dmode === 'own') { domLine = 'Pakai domain sendiri'; domPriceText = 'Rp 0'; }
+    if (dmode === 'transfer') { domLine = 'Transfer domain · +1 tahun'; domCost = domPrice; domPriceText = rp(domPrice); }
+    if (dmode === 'later') { domLine = 'Domain gratis, klaim nanti dari panel'; domPriceText = 'Rp 0'; }
+    const adds = [ { id: 'mail', label: 'Email Bisnis', sub: 'Email dengan nama domainmu sendiri', pm: 20000 } ];
+    const addOn = s.adds || {};
+    const addons = adds.map((a) => ({ ...a, on: !!addOn[a.id], priceText: '+' + rp(a.pm) + '/bln', lineText: rp(a.pm * dur),
+      toggle: () => this.setState({ adds: { ...addOn, [a.id]: !addOn[a.id] } }) }));
+    const addCost = adds.reduce((t, a) => t + (addOn[a.id] ? a.pm * dur : 0), 0);
+    const hostCost = pm * dur;
+    const sub = hostCost + domCost + addCost;
+    const tax = Math.round(sub * 0.11);
+
+    const eff = 'light';
+    
+    return {
+      effMode: eff,
+      chatOpen: !!s.chat, toggleChat: () => this.setState({ chat: !s.chat }), closeChat: () => this.setState({ chat: false }),
+      
+      modes, addons,
+      dur, durLabel, durations,
+      hostText: rp(hostCost), hasHostStrike: dur > 1, hostStrike: rp(normalPm * dur),
+      isNew: dmode === 'new', isOwn: dmode === 'own', isTransfer: dmode === 'transfer', isLater: dmode === 'later',
+      freeDomain: true, notFreeDomain: false, laterFree: dmode === 'later',
+      domLine, domPriceText, domStrike, hasDomStrike: !!domStrike,
+      checked, doCheck: () => this.setState({ checked: true }),
+      addLines: addons.filter((a) => a.on), hasAdds: addons.some((a) => a.on),
+      subText: rp(sub), taxText: rp(tax), totalText: rp(sub + tax), savingText: rp(saving), hasSaving: saving > 0,
+sumOpen: !!s.sum, toggleSum: () => this.setState({ sum: !s.sum }),
+    };
+  }
+}
+</script>
+</body>
+</html>

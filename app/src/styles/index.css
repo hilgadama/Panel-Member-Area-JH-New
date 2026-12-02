@@ -1,0 +1,11 @@
+@import "@fontsource-variable/karla";
+@import "./theme.css";
+
+@theme {
+  --font-sans: "Karla Variable", Karla, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html, body, #root { min-height: 100%; }
+  body { -webkit-font-smoothing: antialiased; }
+}

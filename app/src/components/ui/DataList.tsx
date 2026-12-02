@@ -1,0 +1,31 @@
+import type { CSSProperties, ReactNode } from 'react'
+import { cn } from './cn'
+
+export type Col<T> = { header: string; width?: string; primary?: boolean; cell: (row: T) => ReactNode; className?: string }
+
+/** Tabel di layar lebar; di HP tiap baris menjadi kartu dengan label di samping nilai. */
+export function DataList<T extends { id: string }>({ rows, columns, actions, label, actionsWidth = '13rem' }: { rows: T[]; columns: Col<T>[]; actions?: (row: T) => ReactNode; label: string; actionsWidth?: string }) {
+  // Lebar kolom aksi tetap supaya semua baris memakai kolom yang sama (tiap baris adalah grid sendiri).
+  const vars = { '--cols': '' } as CSSProperties & Record<string, string>
+  const template = columns.map((c) => c.width ?? 'minmax(0,1fr)').join(' ') + (actions ? ` ${actionsWidth}` : '')
+  vars['--cols'] = template
+  return (
+    <div role="table" aria-label={label} className="overflow-hidden rounded-lg border border-line">
+      <div role="row" style={vars} className="hidden gap-4 bg-surface-subtle px-5 py-2.5 text-overline font-bold uppercase text-ink-muted md:grid md:[grid-template-columns:var(--cols)]">
+        {columns.map((c) => <div key={c.header} role="columnheader">{c.header}</div>)}
+        {actions && <div role="columnheader" className="sr-only">Aksi</div>}
+      </div>
+      {rows.map((r) => (
+        <div key={r.id} role="row" style={vars} className="grid grid-cols-1 gap-x-4 gap-y-1.5 border-t border-line px-4 py-3.5 md:items-center md:px-5 md:[grid-template-columns:var(--cols)]">
+          {columns.map((c) => (
+            <div key={c.header} role="cell" className={cn('flex min-w-0 items-center justify-between gap-3 md:block', c.primary && 'max-md:flex-col max-md:items-start max-md:justify-start', c.className)}>
+              {!c.primary && <span className="text-caption text-ink-muted md:hidden">{c.header}</span>}
+              <div className={cn('min-w-0', c.primary && 'font-semibold')}>{c.cell(r)}</div>
+            </div>
+          ))}
+          {actions && <div role="cell" className="flex justify-end gap-1.5 max-md:mt-1.5">{actions(r)}</div>}
+        </div>
+      ))}
+    </div>
+  )
+}

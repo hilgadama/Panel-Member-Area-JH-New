@@ -1,0 +1,56 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Jagoan UI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;700&display=swap">
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--canvas); color:var(--ink); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; height:288px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .brand { fill:var(--brand-500); }
+  .deep { fill:var(--brand-700); }
+  .ink { fill:var(--ink); }
+  .pill { fill:var(--brand-500); }
+  .pill.cut { fill:var(--canvas); }
+  .blk { rx:var(--radius-md); }
+  .words { position:absolute; left:var(--space-6); right:var(--space-6); bottom:var(--space-6); max-width:440px; }
+  .name { margin:0; font-size:104px; line-height:.95; font-weight:700; letter-spacing:-.02em; color:var(--ink); }
+  .tag { margin:var(--space-2) 0 0 4px; font-size:14px; line-height:20px; color:var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      brand-500 160×264 bled off the top (identitas utama, blok terbesar) · brand-700 128×152 · ink 152×200 bled off the right edge — ±32% dari 960×288
+  arrangement satu slab oranye tinggi dengan dua satelit, alas sejajar space-6 di atas tepi bawah, gutter space-4
+  pattern     pill, dari tombol pill jagoanhosting.com (radius-pill): pill setinggi space-2 dengan pitch space-6, terpotong ke slab oranye dan berbaris di ground antara blok
+  scales      sisi kelipatan space-2; gutter space-4; pitch space-6; sudut blok radius-md (10); pill rx = setengah tinggi (4)
+-->
+<rect class="brand blk" x="16" y="-24" width="160" height="288" rx="10"/>
+<rect class="deep blk" x="192" y="112" width="128" height="152" rx="10"/>
+<rect class="ink blk" x="336" y="64" width="160" height="200" rx="10"/>
+<rect class="pill cut" x="40" y="216" width="72" height="8" rx="4"/>
+<rect class="pill cut" x="40" y="192" width="48" height="8" rx="4"/>
+<rect class="pill cut" x="40" y="168" width="96" height="8" rx="4"/>
+<rect class="pill cut" x="40" y="144" width="32" height="8" rx="4"/>
+<rect class="pill" x="192" y="88" width="56" height="8" rx="4"/>
+<rect class="pill" x="256" y="88" width="32" height="8" rx="4"/>
+<rect class="pill" x="192" y="64" width="40" height="8" rx="4"/>
+<rect class="pill" x="240" y="64" width="64" height="8" rx="4"/>
+<rect class="pill" x="192" y="40" width="80" height="8" rx="4"/>
+<rect class="pill" x="208" y="16" width="32" height="8" rx="4"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Jagoan<br>UI</h1>
+<p class="tag">Fondasi visual Jagoan Panel, member area Jagoan Hosting.</p>
+</div>
+</div>
+</body>
+</html>

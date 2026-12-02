@@ -1,0 +1,246 @@
+/* Jagoan UI — tema Tailwind CSS v4, dibuat dari tokens.json oleh build-tailwind.py. Jangan edit manual. */
+@import "tailwindcss";
+
+/* Tiga mode tema: data-theme="light", data-theme="dark", atau tanpa atribut = ikut sistem (auto). */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+:root, [data-theme="light"] {
+  --jh-brand-50: #FDF0E8;
+  --jh-brand-100: #FADFD0;
+  --jh-brand-200: #F5C8B0;
+  --jh-brand-500: #EC652A;
+  --jh-brand-600: #DD5A20;
+  --jh-brand-700: #B8461A;
+  --jh-on-brand: #FFFFFF;
+  --jh-canvas: #F4F2EF;
+  --jh-surface: #FFFFFF;
+  --jh-surface-subtle: #FAF8F6;
+  --jh-line: #ECE8E4;
+  --jh-line-strong: #8C847D;
+  --jh-ink: #1F1D1B;
+  --jh-ink-secondary: #4A4541;
+  --jh-ink-muted: #6B6560;
+  --jh-success: #18723F;
+  --jh-success-subtle: #E8F5ED;
+  --jh-success-border: #B5DEC4;
+  --jh-warning: #9A5C00;
+  --jh-warning-subtle: #FFF4E0;
+  --jh-warning-border: #F5D79A;
+  --jh-critical: #C42020;
+  --jh-critical-subtle: #FDECEC;
+  --jh-critical-border: #F4B8B8;
+  --jh-on-critical: #FFFFFF;
+  --jh-info: #2F5FB3;
+  --jh-info-subtle: #EAF0FB;
+  --jh-info-border: #BCCDEE;
+  --jh-whatsapp: #25D366;
+  --jh-hover: #1f1d1b0d;
+  --jh-line-2: #DED8D2;
+  --jh-online: #1F9D55;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --jh-brand-50: #2A1A12;
+    --jh-brand-100: #3D2416;
+    --jh-brand-200: #5A2E18;
+    --jh-brand-500: #F07A45;
+    --jh-brand-600: #F38A5B;
+    --jh-brand-700: #F59368;
+    --jh-on-brand: #1A120D;
+    --jh-canvas: #0F0E0D;
+    --jh-surface: #171615;
+    --jh-surface-subtle: #1E1C1B;
+    --jh-line: #2A2725;
+    --jh-line-strong: #736B65;
+    --jh-ink: #EDEAE6;
+    --jh-ink-secondary: #D6D0CA;
+    --jh-ink-muted: #A39C96;
+    --jh-success: #5BC98A;
+    --jh-success-subtle: #15291D;
+    --jh-success-border: #24513A;
+    --jh-warning: #F2B451;
+    --jh-warning-subtle: #2E2412;
+    --jh-warning-border: #5C4520;
+    --jh-critical: #F07272;
+    --jh-critical-subtle: #331818;
+    --jh-critical-border: #5E2626;
+    --jh-on-critical: #1A120D;
+    --jh-info: #86A8E8;
+    --jh-info-subtle: #1A2235;
+    --jh-info-border: #2B3A5C;
+    --jh-hover: #fff0e60f;
+    --jh-line-2: #36322F;
+    --jh-online: #4ADE80;
+    color-scheme: dark;
+  }
+}
+[data-theme="dark"] {
+  --jh-brand-50: #2A1A12;
+  --jh-brand-100: #3D2416;
+  --jh-brand-200: #5A2E18;
+  --jh-brand-500: #F07A45;
+  --jh-brand-600: #F38A5B;
+  --jh-brand-700: #F59368;
+  --jh-on-brand: #1A120D;
+  --jh-canvas: #0F0E0D;
+  --jh-surface: #171615;
+  --jh-surface-subtle: #1E1C1B;
+  --jh-line: #2A2725;
+  --jh-line-strong: #736B65;
+  --jh-ink: #EDEAE6;
+  --jh-ink-secondary: #D6D0CA;
+  --jh-ink-muted: #A39C96;
+  --jh-success: #5BC98A;
+  --jh-success-subtle: #15291D;
+  --jh-success-border: #24513A;
+  --jh-warning: #F2B451;
+  --jh-warning-subtle: #2E2412;
+  --jh-warning-border: #5C4520;
+  --jh-critical: #F07272;
+  --jh-critical-subtle: #331818;
+  --jh-critical-border: #5E2626;
+  --jh-on-critical: #1A120D;
+  --jh-info: #86A8E8;
+  --jh-info-subtle: #1A2235;
+  --jh-info-border: #2B3A5C;
+  --jh-hover: #fff0e60f;
+  --jh-line-2: #36322F;
+  --jh-online: #4ADE80;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-*: initial; /* hanya warna Jagoan UI */
+  --color-brand-50: var(--jh-brand-50);
+  --color-brand-100: var(--jh-brand-100);
+  --color-brand-200: var(--jh-brand-200);
+  --color-brand-500: var(--jh-brand-500);
+  --color-brand-600: var(--jh-brand-600);
+  --color-brand-700: var(--jh-brand-700);
+  --color-on-brand: var(--jh-on-brand);
+  --color-canvas: var(--jh-canvas);
+  --color-surface: var(--jh-surface);
+  --color-surface-subtle: var(--jh-surface-subtle);
+  --color-line: var(--jh-line);
+  --color-line-strong: var(--jh-line-strong);
+  --color-ink: var(--jh-ink);
+  --color-ink-secondary: var(--jh-ink-secondary);
+  --color-ink-muted: var(--jh-ink-muted);
+  --color-success: var(--jh-success);
+  --color-success-subtle: var(--jh-success-subtle);
+  --color-success-border: var(--jh-success-border);
+  --color-warning: var(--jh-warning);
+  --color-warning-subtle: var(--jh-warning-subtle);
+  --color-warning-border: var(--jh-warning-border);
+  --color-critical: var(--jh-critical);
+  --color-critical-subtle: var(--jh-critical-subtle);
+  --color-critical-border: var(--jh-critical-border);
+  --color-on-critical: var(--jh-on-critical);
+  --color-info: var(--jh-info);
+  --color-info-subtle: var(--jh-info-subtle);
+  --color-info-border: var(--jh-info-border);
+  --color-whatsapp: var(--jh-whatsapp);
+  --color-hover: var(--jh-hover);
+  --color-line-2: var(--jh-line-2);
+  --color-online: var(--jh-online);
+}
+
+@theme {
+  --font-sans: Karla, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-*: initial;
+  --text-display: 32px;
+  --text-display--line-height: 40px;
+  --text-display--font-weight: 700;
+  --text-display--letter-spacing: -0.01em;
+  --text-heading: 20px;
+  --text-heading--line-height: 28px;
+  --text-heading--font-weight: 700;
+  --text-display-mobile: 20px;
+  --text-display-mobile--line-height: 28px;
+  --text-display-mobile--font-weight: 700;
+  --text-heading-mobile: 16px;
+  --text-heading-mobile--line-height: 24px;
+  --text-heading-mobile--font-weight: 700;
+  --text-title: 16px;
+  --text-title--line-height: 24px;
+  --text-title--font-weight: 600;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--font-weight: 400;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-body--font-weight: 400;
+  --text-body-medium: 14px;
+  --text-body-medium--line-height: 20px;
+  --text-body-medium--font-weight: 500;
+  --text-label: 14px;
+  --text-label--line-height: 20px;
+  --text-label--font-weight: 600;
+  --text-button: 14px;
+  --text-button--line-height: 20px;
+  --text-button--font-weight: 700;
+  --text-button-lg: 16px;
+  --text-button-lg--line-height: 24px;
+  --text-button-lg--font-weight: 700;
+  --text-input-mobile: 16px;
+  --text-input-mobile--line-height: 24px;
+  --text-input-mobile--font-weight: 400;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption--font-weight: 400;
+  --text-caption-strong: 12px;
+  --text-caption-strong--line-height: 16px;
+  --text-caption-strong--font-weight: 700;
+  --text-overline: 12px;
+  --text-overline--line-height: 16px;
+  --text-overline--font-weight: 700;
+  --text-overline--letter-spacing: 0.06em;
+  --text-mono: 14px;
+  --text-mono--line-height: 20px;
+  --text-mono--font-weight: 400;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--font-weight: 400;
+  --radius-*: initial;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+  --spacing: 4px; /* p-1 = 4px, p-4 = 16px */
+  --shadow-raised: 0 1px 2px #1f1d1b0f, inset 0 1px 0 #ffffff2e;
+  --shadow-item: 0 1px 2px #1f1d1b0f;
+  --shadow-overlay: 0 8px 24px -8px #281c142e, 0 2px 6px #281c1414;
+  --shadow-modal: 0 24px 48px -12px #281c1440;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --shadow-raised: 0 1px 2px #00000066, inset 0 1px 0 #ffffff14;
+    --shadow-item: 0 1px 2px #00000066;
+    --shadow-overlay: 0 8px 24px -8px #000000b3;
+    --shadow-modal: 0 24px 48px -12px #000000cc;
+  }
+}
+[data-theme="dark"] {
+  --shadow-raised: 0 1px 2px #00000066, inset 0 1px 0 #ffffff14;
+  --shadow-item: 0 1px 2px #00000066;
+  --shadow-overlay: 0 8px 24px -8px #000000b3;
+  --shadow-modal: 0 24px 48px -12px #000000cc;
+}
+
+@layer base {
+  body { font-family: var(--font-sans); font-size: 14px; line-height: 20px; color: var(--color-ink); background: var(--color-canvas); }
+  :focus-visible { outline: 2px solid var(--color-brand-700); outline-offset: 2px; }
+  [data-theme="dark"] :focus-visible { outline-color: var(--color-brand-500); }
+  @media (width < 48rem) { input, select, textarea { font-size: 16px; line-height: 24px; } }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/webp" href="/src/assets/jagoan-hosting-mark.webp" />
+    <title>Jagoan Panel</title>
+  </head>
+  <body>
+    <script>
+      // Pasang tema sebelum React dimuat supaya tidak berkedip: default Terang, Auto = tanpa atribut.
+      try {
+        var t = localStorage.getItem('jh-theme');
+        if (t === 'dark') document.documentElement.dataset.theme = 'dark';
+        else if (t !== 'auto') document.documentElement.dataset.theme = 'light';
+      } catch (e) { document.documentElement.dataset.theme = 'light'; }
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

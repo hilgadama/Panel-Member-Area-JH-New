@@ -1,0 +1,598 @@
+<title>Jagoan Panel Blueprint</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: dokumen satu kolom (maks 72rem) dengan rail daftar isi di desktop. Token mengikuti design system Jagoan UI. */
+:root{
+  --brand-50:#FDF1EA; --brand-200:#F8C9B0; --brand-500:#EC652A; --brand-600:#C94F1A; --brand-700:#B8461A; --on-brand:#FFFFFF;
+  --canvas:#FAF8F6; --surface:#FFFFFF; --surface-subtle:#F3EFEB; --line:#E9E4DF; --line-strong:#8C847D;
+  --ink:#282828; --ink-2:#4A4541; --muted:#6B6560;
+  --ok:#18723F; --ok-bg:#E8F5ED; --warn:#9A5C00; --warn-bg:#FFF4E0; --crit:#C42020; --crit-bg:#FDECEC; --info:#2F5FB3; --info-bg:#EAF0FB;
+  --font:"Karla",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-pill:999px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --brand-50:#2B1C14;--brand-200:#5A2E18;--brand-500:#F07A45;--brand-600:#E0652F;--brand-700:#F59368;--on-brand:#1A120D;
+  --canvas:#161412;--surface:#1D1A18;--surface-subtle:#24211F;--line:#2E2A27;--line-strong:#736B65;
+  --ink:#F2EEEA;--ink-2:#D6D0CA;--muted:#A39C96;
+  --ok:#5BC98A;--ok-bg:#15291D;--warn:#F2B451;--warn-bg:#2E2412;--crit:#F07272;--crit-bg:#331818;--info:#86A8E8;--info-bg:#1A2235;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --brand-50:#2B1C14;--brand-200:#5A2E18;--brand-500:#F07A45;--brand-600:#E0652F;--brand-700:#F59368;--on-brand:#1A120D;
+  --canvas:#161412;--surface:#1D1A18;--surface-subtle:#24211F;--line:#2E2A27;--line-strong:#736B65;
+  --ink:#F2EEEA;--ink-2:#D6D0CA;--muted:#A39C96;
+  --ok:#5BC98A;--ok-bg:#15291D;--warn:#F2B451;--warn-bg:#2E2412;--crit:#F07272;--crit-bg:#331818;--info:#86A8E8;--info-bg:#1A2235;color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--canvas);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--brand-700)}
+:focus-visible{outline:2px solid var(--brand-600);outline-offset:2px;border-radius:4px}
+.wrap{max-width:72rem;margin:0 auto;padding-block:40px 96px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:48px}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}.toc{display:none}}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;font-size:14px}
+.toc img{width:36px;height:36px;border-radius:8px;display:block;margin-bottom:16px}
+.toc b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line)}
+.toc a:hover{color:var(--brand-700);border-left-color:var(--brand-500)}
+main{min-width:0}
+h1,h2{font-weight:700;text-wrap:balance;letter-spacing:-.01em;line-height:1.2}
+h1{font-size:clamp(2rem,4.4vw,2.75rem);margin:8px 0 16px}
+h2{font-size:1.75rem;margin:0 0 12px}
+h3{font-size:1.125rem;font-weight:700;margin:24px 0 8px}
+p{max-width:68ch;margin:0 0 12px}
+.eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--brand-700);font-weight:700}
+.lede{font-size:1.15rem;color:var(--ink-2);max-width:62ch}
+section{padding-top:56px;margin-top:56px;border-top:1px solid var(--line)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--muted);font-size:14px;margin-top:20px}
+.meta span b{color:var(--ink)}
+ul.clean{padding-left:1.1em;margin:0 0 12px}ul.clean li{margin-bottom:6px;max-width:68ch}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:640px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--surface-subtle);vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;background:var(--surface-subtle)}
+tr:last-child td{border-bottom:0}
+td b{color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:16px 0}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px;min-width:0}
+.box h3{margin-top:0}
+.box p,.box li{font-size:15px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:2px 10px;border-radius:var(--r-pill);white-space:nowrap;vertical-align:middle}
+.t-ok{background:var(--ok-bg);color:var(--ok)}.t-warn{background:var(--warn-bg);color:var(--warn)}.t-crit{background:var(--crit-bg);color:var(--crit)}.t-info{background:var(--info-bg);color:var(--info)}.t-brand{background:var(--brand-50);color:var(--brand-700)}
+.mono{font-family:var(--mono);font-size:.9em}
+.callout{border:1px solid var(--brand-200);background:var(--brand-50);padding:14px 18px;border-radius:var(--r-sm);margin:16px 0;max-width:72ch}
+.callout p{margin:0}
+.btnlink{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:var(--r-sm);background:var(--brand-600);color:var(--on-brand);font-weight:700;font-size:14px;text-decoration:none}
+.btnlink:hover{background:var(--brand-700)}
+
+/* Sitemap */
+.sitemap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:16px 0}
+.sitemap .box{padding:14px 16px}
+.sitemap h4{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sitemap .grp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.sitemap ul{margin:6px 0 0;padding-left:1em;font-size:14px;color:var(--ink-2)}
+.sitemap ul ul{margin-top:2px;color:var(--muted)}
+
+/* Wireframe Home */
+.states{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;margin:20px 0}
+.state{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;min-width:0}
+.state h3{margin:0 0 4px}
+.state .when{font-size:14px;color:var(--muted);margin:0 0 16px}
+.wf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.wf div{border:1.5px dashed var(--line-strong);border-radius:var(--r-sm);padding:10px 12px;font-size:13px;line-height:1.4;color:var(--ink-2);background:var(--canvas);min-width:0}
+.wf div b{display:block;color:var(--ink);font-size:14px}
+.wf .hl{border-style:solid;border-color:var(--brand-500);background:var(--brand-50)}
+.wf .warn{border-style:solid;border-color:var(--warn);background:var(--warn-bg)}
+.c6{grid-column:span 6}.c4{grid-column:span 4}.c3{grid-column:span 3}.c2{grid-column:span 2}
+@media (max-width:520px){.c4,.c3,.c2{grid-column:span 6}}
+
+/* Flow */
+.flow{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;margin:16px 0;min-width:0}
+.flow h3{margin:0 0 4px}
+.flow > p{font-size:14px;color:var(--muted);margin-bottom:12px}
+.flow .mm{overflow-x:auto}
+.flow pre.mermaid{margin:0;background:transparent;font-family:var(--font);text-align:center}
+
+/* Phases */
+.phases{display:grid;gap:12px;margin:16px 0}
+.phase{display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px}
+@media (max-width:600px){.phase{grid-template-columns:minmax(0,1fr);gap:6px}}
+.phase .wk{font-size:13px;color:var(--muted)}
+.phase .wk b{display:block;font-size:15px;color:var(--brand-700)}
+.phase h3{margin:0 0 6px}
+.phase ul{margin:0;padding-left:1.1em;font-size:15px}
+.phase .out{margin-top:10px;font-size:14px;color:var(--muted)}
+.phase .out b{color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){.btnlink,.toc a{transition:background-color .18s ease,color .18s ease,border-color .18s ease}}
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Daftar isi">
+  <img src="assets/jagoan-hosting-mark.webp" alt="Jagoan Hosting" width="36" height="36">
+  <b>Isi dokumen</b>
+  <a href="#ringkasan">Ringkasan</a>
+  <a href="#audit">Kondisi sekarang</a>
+  <a href="#benchmark">Benchmark</a>
+  <a href="#prinsip">Prinsip UX</a>
+  <a href="#sitemap">Sitemap & menu</a>
+  <a href="#home">Home dua kondisi</a>
+  <a href="#flow">Flowchart</a>
+  <a href="#ds">Design system</a>
+  <a href="#timeline">Timeline jalur cepat</a>
+  <a href="#metrik">Metrik sukses</a>
+  <a href="#risiko">Risiko</a>
+</nav>
+
+<main>
+<header id="ringkasan">
+  <div class="eyebrow">Product blueprint · Member Area v2</div>
+  <h1>Jagoan Panel: membangun ulang member area Jagoan Hosting</h1>
+  <p class="lede">Satu panel untuk semua layanan: hosting, domain, VPS, email, dan AI Builder, termasuk pesan layanan, bayar tagihan, dan minta bantuan tanpa keluar panel. Tampilannya terasa jagoanhosting.com, alurnya setara Hostinger dan Cloudflare.</p>
+  <div class="meta">
+    <span><b>Pengguna:</b> 200 ribu+ akun</span>
+    <span><b>Benchmark:</b> Hostinger hPanel, Cloudflare, Vercel, DigitalOcean</span>
+    <span><b>Status:</b> konsep untuk diskusi tim</span>
+    <span><b>Versi:</b> 2 Des 2026</span>
+  </div>
+
+  <div class="grid2" style="margin-top:28px">
+    <div class="box"><h3>Masalah</h3><p>Tim IT sudah membangun panel baru dengan fitur yang cukup lengkap (domain, hosting dengan aplikasi Docker, database, MCP, tagihan), tetapi tampilannya generik, bahasanya campur Inggris dan "Anda", dan informasi di Home tidak diprioritaskan.</p></div>
+    <div class="box"><h3>Tujuan</h3><p>Pelanggan bisa menyelesaikan tugas paling sering (bayar tagihan, pesan layanan, kelola domain dan hosting, minta bantuan) dari satu panel, dalam 3 klik atau kurang dari Home, di desktop maupun HP.</p></div>
+    <div class="box"><h3>Batasan</h3><p>Timeline mendesak. Redesign memakai backend dan fitur yang sudah dibangun tim IT, jadi fokusnya struktur, alur, tampilan, dan bahasa. Fitur baru hanya yang ada di brief: tiket, chat support, AI Builder, order di panel, onboarding sederhana.</p></div>
+  </div>
+</header>
+
+<section id="audit">
+  <div class="eyebrow">01 · Audit</div>
+  <h2>Kondisi sekarang</h2>
+  <h3>Panel versi tim IT (staging, 1 Des 2026)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Area</th><th>Temuan</th><th>Arah perbaikan</th></tr></thead>
+    <tbody>
+      <tr><td><b>Ringkasan</b></td><td>Kartu Quick Search besar mengulang ikon cari di topbar. Empat kartu produk sama besar, termasuk VPS dan Email yang kosong. Banner tagihan bisa ditutup.</td><td>Home dua kondisi (bagian 05). Banner tagihan tidak bisa ditutup. Kartu kosong disembunyikan.</td></tr>
+      <tr><td><b>Identitas layanan</b></td><td>Hosting dikenali lewat ID "SVC-O50RLUKO" di list, detail, breadcrumb, dan pemilih hosting.</td><td>Nama domain utama sebagai judul, ID layanan sebagai teks kecil yang bisa disalin.</td></tr>
+      <tr><td><b>Tagihan</b></td><td>Tidak ada jumlah, nama layanan, atau tombol Bayar di baris yang belum dibayar. Breadcrumb tertulis "Ringkasan".</td><td>Kolom jumlah dan layanan, tombol Bayar per baris, total belum dibayar di atas, bayar beberapa sekaligus.</td></tr>
+      <tr><td><b>Status</b></td><td>"Perlu Perhatian" tanpa alasan, "Terminate" dan "Pending" ambigu. Storage 90% tidak diberi warna peringatan.</td><td>Status selalu menyebut sebab dan aksi: "Menunggu pembayaran", "Menunggu data pemilik", "Container berhenti".</td></tr>
+      <tr><td><b>Alur order</b></td><td>Register dan Transfer domain berdiri sendiri, Beli Hosting terpisah, tombol Pesan layanan mengarah ke tempat lain.</td><td>Satu alur Pesan layanan dengan keranjang dan checkout yang sama untuk semua produk.</td></tr>
+      <tr><td><b>Bahasa</b></td><td>"Anda", "My Domain", "Integration", "Create MCP Token", "Revoke", "Last Used", "Security", "Setting".</td><td>Bahasa Indonesia santai dengan "kamu", sesuai jagoanhosting.com.</td></tr>
+      <tr><td><b>Visual</b></td><td>Kartu di dalam kartu, menu aktif dan tombol Pesan layanan sama-sama blok oranye penuh, bar RAM ungu, tombol nonaktif terlihat seperti oranye pudar, teks oranye putih di bawah standar kontras.</td><td>Design system Jagoan UI: token warna, satu tombol primer per area, kontras AA.</td></tr>
+      <tr><td><b>Belum ada</b></td><td>Tiket bantuan, chat support, AI Builder, onboarding.</td><td>Masuk sitemap (bagian 04).</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Member area lama (WHMCS)</h3>
+  <p>member.jagoanhosting.com masih WHMCS dengan tema Lagom2: tombol bersudut 4px dan oranye <span class="mono">#E87A2C</span> yang berbeda dari situs utama, pengumuman insiden tampil sebagai teks panjang di halaman login tanpa dikaitkan ke layanan pelanggan.</p>
+</section>
+
+<section id="benchmark">
+  <div class="eyebrow">02 · Benchmark</div>
+  <h2>Apa yang diambil dari tiap referensi</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Produk</th><th>Pola yang diadopsi</th><th>Yang dihindari</th></tr></thead>
+    <tbody>
+      <tr><td><b>Hostinger hPanel</b></td><td>Home yang menjawab "apa langkah berikutnya", sidebar dikelompokkan, hosting digabung ke halaman Websites, shortcut dengan jumlah item yang butuh perhatian, bentuk komponen (tombol 8px, kartu 16px, banner berwarna lembut).</td><td>Popup promosi di sidebar. Upsell maksimal satu slot per halaman.</td></tr>
+      <tr><td><b>Cloudflare</b></td><td>Navigasi per tugas, bukan per nama produk. Saat migrasi: panduan perubahan, pencarian mengenali nama menu lama, pengaturan dekat fitur yang dipengaruhi.</td><td>Menu 3+ level, istilah teknis tanpa penjelasan.</td></tr>
+      <tr><td><b>Vercel</b></td><td>Sidebar yang bisa diringkas, link konsisten di level akun dan layanan, bottom bar di HP, command menu ⌘K, status deploy yang jelas.</td><td>Estetika monokrom dingin.</td></tr>
+      <tr><td><b>DigitalOcean</b></td><td>Tombol Create global yang selalu ada (di sini: Pesan layanan), Billing dan Settings di bawah sidebar.</td><td>Daftar resource di sidebar yang terpotong.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="prinsip">
+  <div class="eyebrow">03 · Prinsip</div>
+  <h2>Enam prinsip UX</h2>
+  <div class="grid2">
+    <div class="box"><h3>Status dulu, menu kemudian</h3><p>Home menjawab "ada yang perlu aku urus?" sebelum daftar layanan. Tagihan lewat jatuh tempo, aplikasi berhenti, storage hampir penuh muncul paling atas, masing-masing dengan satu tombol aksi.</p></div>
+    <div class="box"><h3>Satu resource, satu halaman</h3><p>Hosting, domain, dan email punya halaman detail dengan header yang sama: nama, status, jatuh tempo, biaya, lalu menu kontekstual.</p></div>
+    <div class="box"><h3>Bahasa pelanggan</h3><p>"Arahkan domain ke website", bukan "Edit nameserver". Pakai "kamu". Istilah teknis tetap ada sebagai teks sekunder.</p></div>
+    <div class="box"><h3>Aksi berisiko bisa dicegah</h3><p>Hapus aplikasi, cabut token, ganti nameserver: konfirmasi dengan nama resource dan ringkasan dampaknya.</p></div>
+    <div class="box"><h3>Konteks ikut ke bantuan</h3><p>Chat dan tiket dari halaman layanan otomatis membawa nama layanan, server, dan error terakhir.</p></div>
+    <div class="box"><h3>HP setara desktop</h3><p>Setiap halaman dirancang dari layar 360px. Bottom nav 5 item, tabel menjadi list, modal menjadi bottom sheet.</p></div>
+  </div>
+</section>
+
+<section id="sitemap">
+  <div class="eyebrow">04 · Sitemap & menu</div>
+  <h2>Struktur navigasi</h2>
+  <p>Disusun dari fitur yang sudah dibangun tim IT ditambah fitur baru di brief. Sidebar dua kelompok: <b>Layanan</b> (yang dimiliki pelanggan) dan <b>Akun</b> (uang, bantuan, pengaturan). Tombol <b>Pesan layanan</b>, pencarian ⌘K, notifikasi, dan chat CS selalu tersedia.</p>
+
+  <div class="sitemap">
+    <div class="box"><span class="grp">Utama</span><h4>Ringkasan</h4><ul><li>Kondisi 1: belum punya layanan</li><li>Kondisi 2: sudah punya layanan</li></ul></div>
+    <div class="box"><span class="grp">Layanan</span><h4>Website & Hosting</h4><ul>
+      <li>Daftar hosting (nama domain, paket, status, jatuh tempo)</li>
+      <li>Detail hosting, menu kontekstual:
+        <ul><li>Ringkasan: pemakaian CPU, RAM, storage</li><li>Website & aplikasi: buat dari template, Docker, atau source code (wizard 4 langkah)</li><li>Database: MySQL/MariaDB, PostgreSQL (database, pengguna, akses, konfigurasi, akses jarak jauh, terminal)</li><li>FTP</li><li>Email hosting</li><li>File manager</li><li>Keamanan</li><li>Pengaturan</li></ul></li>
+    </ul></div>
+    <div class="box"><span class="grp">Layanan</span><h4>Domain</h4><ul>
+      <li>Daftar domain: tab Dibeli di Jagoan Hosting / Domain luar</li>
+      <li>Detail domain: DNS, nameserver, perpanjangan otomatis, data pemilik & dokumen .id, kode transfer</li>
+      <li>Beli domain baru → alur Pesan layanan</li>
+      <li>Pindahkan domain ke JH → alur Pesan layanan</li>
+      <li>Hubungkan domain luar (kelola DNS saja)</li>
+    </ul></div>
+    <div class="box"><span class="grp">Layanan</span><h4>Cloud VPS <span class="tag t-info">Segera</span></h4><ul><li>Penjelasan produk + tombol "Kabari aku saat tersedia"</li><li>Nanti: daftar server, console, power, snapshot, firewall</li></ul></div>
+    <div class="box"><span class="grp">Layanan</span><h4>Email</h4><ul><li>Email Bisnis: daftar akun, kuota, buat akun</li><li>Pengaturan DNS email (MX, SPF, DKIM) dengan pengecekan otomatis</li></ul></div>
+    <div class="box"><span class="grp">Layanan</span><h4>AI Builder <span class="tag t-brand">Baru</span></h4><ul><li>Daftar proyek website</li><li>Buat website: ceritakan bisnis → draf → ubah → pasang ke hosting</li></ul></div>
+    <div class="box"><span class="grp">Akun</span><h4>Tagihan</h4><ul><li>Daftar tagihan: nomor, layanan, jumlah, status, jatuh tempo</li><li>Detail & bayar (bisa beberapa sekaligus)</li><li>Metode pembayaran tersimpan</li><li>Perpanjangan otomatis per layanan</li><li>Unduh faktur</li></ul></div>
+    <div class="box"><span class="grp">Akun</span><h4>Tiket bantuan <span class="tag t-brand">Baru</span></h4><ul><li>Daftar tiket: terbuka, menunggu balasanmu, selesai</li><li>Buat tiket: pilih layanan, kategori, saran artikel sebelum kirim</li><li>Percakapan tiket + lampiran</li></ul></div>
+    <div class="box"><span class="grp">Akun</span><h4>Integrasi</h4><ul><li>Token MCP: buat, daftar, terakhir dipakai, cabut akses</li><li>Panduan penggunaan</li></ul></div>
+    <div class="box"><span class="grp">Akun</span><h4>Profil & keamanan</h4><ul><li>Profil dan data penagihan</li><li>Password, verifikasi 2 langkah, sesi aktif</li><li>Aktivitas akun</li></ul></div>
+    <div class="box"><span class="grp">Global</span><h4>Pesan layanan</h4><ul><li>Pilih produk → konfigurasi → keranjang → checkout → bayar</li><li>Satu alur untuk hosting, domain, email, VPS, AI Builder</li></ul></div>
+    <div class="box"><span class="grp">Global</span><h4>Selalu tersedia</h4><ul><li>Pencarian ⌘K (layanan, domain, tagihan, menu)</li><li>Notifikasi</li><li>Chat CS (kartu di sidebar, tombol di HP)</li><li>Menu pengguna: profil, tema terang/gelap, keluar</li></ul></div>
+  </div>
+
+  <h3>Navigasi di HP</h3>
+  <p>Bottom nav 5 item: <b>Ringkasan</b>, <b>Layanan</b> (hosting, domain, email, VPS, AI Builder), <b>Pesan</b>, <b>Tagihan</b> (dengan badge jumlah belum dibayar), <b>Menu</b> (tiket, integrasi, profil, chat CS, keluar). Detail hosting memakai tab bar yang bisa digeser, bukan sidebar kedua.</p>
+
+  <h3>Ganti nama dari panel IT</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Sekarang</th><th>Menjadi</th><th>Alasan</th></tr></thead>
+    <tbody>
+      <tr><td>My Domain / Register / Transfer</td><td>Domain · Beli domain baru · Pindahkan domain</td><td>Bahasa Indonesia; beli dan pindah masuk alur Pesan layanan</td></tr>
+      <tr><td>Domain Eksternal</td><td>Domain luar</td><td>Lebih mudah dipahami</td></tr>
+      <tr><td>Hosting / Cloud / VPS</td><td>Website & Hosting · Cloud VPS</td><td>Pelanggan berpikir "website", bukan "hosting"</td></tr>
+      <tr><td>Integration › MCP</td><td>Integrasi › Token MCP</td><td>Bahasa Indonesia</td></tr>
+      <tr><td>Create Token / Revoke / Last Used</td><td>Buat token · Cabut akses · Terakhir dipakai</td><td>Bahasa Indonesia, aksi jelas</td></tr>
+      <tr><td>Security / Setting / Database Configuration</td><td>Keamanan · Pengaturan · Konfigurasi</td><td>Bahasa Indonesia</td></tr>
+      <tr><td>Profil / Keamanan / Aktivitas (3 menu)</td><td>Profil & keamanan (1 menu, 3 tab)</td><td>Sidebar lebih ringkas</td></tr>
+      <tr><td>Status: Pending · Terminate · Perlu Perhatian</td><td>Menunggu pembayaran / Sedang diproses · Berakhir · sebab spesifik</td><td>Status menyebut sebab dan aksi</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="home">
+  <div class="eyebrow">05 · Home</div>
+  <h2>Home dengan dua kondisi</h2>
+  <p>Isi Home bergantung pada apakah pelanggan sudah punya layanan. Desain lengkap desktop dan HP untuk kedua kondisi ada di canvas desain.</p>
+  <p><a class="btnlink" href="https://claude.ai/artifact/SMhx4aJyucfVFLMNxNLbtu">Buka desain Jagoan Panel Home</a></p>
+
+  <div class="states">
+    <div class="state">
+      <h3>Kondisi 1 · Belum punya layanan</h3>
+      <p class="when">Akun baru, atau semua layanan sudah berakhir. Tujuannya satu: bantu pelanggan memesan layanan pertama.</p>
+      <div class="wf">
+        <div class="c6"><b>1. Sapaan</b>"Halo, Dorothy. Akunmu sudah siap. Mau mulai dari mana hari ini?"</div>
+        <div class="c4 hl"><b>2. Cari domain</b>Field nama domain + tombol Cari. Ekstensi populer dengan harga (.com, .id). Link "Pindahkan domain dari tempat lain".</div>
+        <div class="c2"><b>3. Lengkapi akun</b>Checklist 3 langkah: verifikasi email, data penagihan, verifikasi 2 langkah.</div>
+        <div class="c2"><b>4. Web Hosting</b>Manfaat singkat, harga mulai, tombol Pilih.</div>
+        <div class="c2"><b>4. Cloud VPS</b>"Segera hadir", tombol Kabari aku.</div>
+        <div class="c2"><b>4. Domain</b>Domain Indonesia mulai Rp 35.000/thn, tombol Pilih.</div>
+        <div class="c3"><b>5. AI Builder</b>"Belum punya website? Bikin pakai AI." Satu kartu promo.</div>
+        <div class="c3"><b>6. Bantuan memilih</b>Chat CS, buka tiket, panduan.</div>
+      </div>
+      <h3>Aturan</h3>
+      <ul class="clean">
+        <li>Tidak ada angka, tabel, tagihan, atau aktivitas. Halaman kosong data justru menakutkan.</li>
+        <li>Lengkapi akun hilang setelah 3 langkah selesai.</li>
+        <li>Kartu produk mengarah langsung ke alur Pesan layanan dengan produk itu sudah terpilih.</li>
+        <li>Pelanggan yang semua layanannya berakhir melihat kondisi ini plus link "Lihat layanan lamamu".</li>
+      </ul>
+    </div>
+
+    <div class="state">
+      <h3>Kondisi 2 · Sudah punya layanan</h3>
+      <p class="when">Minimal satu layanan dalam status apa pun selain Berakhir, atau ada tagihan terbuka. Tujuannya: tunjukkan yang perlu diurus, lalu akses cepat ke layanan.</p>
+      <div class="wf">
+        <div class="c6"><b>1. Sapaan + ringkasan status</b>"Selamat siang, Dorothy. Ada 4 hal yang perlu kamu urus. Layanan lainnya berjalan normal."</div>
+        <div class="c6 warn"><b>2. Banner tagihan</b>Hanya jika ada tagihan lewat jatuh tempo. Total + Bayar sekarang. Tidak bisa ditutup.</div>
+        <div class="c6"><b>3. Perlu kamu urus</b>Maksimal 3 item, masing-masing satu aksi: aplikasi berhenti, storage hampir penuh, dokumen domain .id.</div>
+        <div class="c4"><b>4. Layanan kamu</b>Tab per produk dengan jumlah. Baris: nama domain, jenis layanan, status, berlaku sampai, aksi Kelola/Bayar. 5 baris + Lihat semua.</div>
+        <div class="c2"><b>5. Tagihan</b>Total belum dibayar, 3 tagihan teratas, ajakan aktifkan perpanjangan otomatis.</div>
+        <div class="c4"><b>7. AI Builder</b>"Bikin website baru, pasang di hosting yang sudah kamu punya."</div>
+        <div class="c2"><b>6. Tiket bantuan</b>Tiket yang menunggu balasanmu, Buka tiket, Chat CS.</div>
+      </div>
+      <h3>Aturan</h3>
+      <ul class="clean">
+        <li>Urutan prioritas "Perlu kamu urus": layanan berhenti &gt; tagihan lewat jatuh tempo &gt; kuota hampir habis &gt; dokumen belum lengkap &gt; jatuh tempo ≤ 7 hari.</li>
+        <li>Jika tidak ada yang perlu diurus, blok 2 dan 3 hilang dan sapaan berbunyi "Semua layananmu berjalan normal."</li>
+        <li>Layanan diurutkan: butuh aksi dulu, lalu jatuh tempo terdekat.</li>
+        <li>Blok Tiket hanya tampil jika ada tiket terbuka; jika tidak, diganti tautan bantuan singkat.</li>
+        <li>Di HP urutannya sama, satu kolom, blok 5–7 di bawah daftar layanan.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Onboarding sederhana setelah beli</h3>
+  <p>Tidak ada tur produk. Setelah pembayaran berhasil, layanan baru muncul di "Perlu kamu urus" dengan satu langkah berikutnya yang paling penting:</p>
+  <ul class="clean">
+    <li><b>Hosting baru:</b> "Hubungkan domain" atau "Buat website" (template, AI Builder).</li>
+    <li><b>Domain baru:</b> "Arahkan ke website", dengan pilihan hosting yang sudah dimiliki.</li>
+    <li><b>Domain .id:</b> "Unggah dokumen pemilik".</li>
+    <li><b>Email Bisnis:</b> "Buat akun email pertama".</li>
+  </ul>
+  <p>Item ini bisa dilewati dan hilang sendiri setelah langkahnya selesai.</p>
+</section>
+
+<section id="flow">
+  <div class="eyebrow">06 · Flowchart</div>
+  <h2>Alur utama</h2>
+
+  <div class="flow" id="flow-order-lp">
+    <h3>Order dari website utama sampai layanan aktif</h3>
+    <p>Pelanggan baru maupun lama yang memesan dari halaman produk jagoanhosting.com. Setelah pesanan dibuat, pelanggan masuk ke member area dan tidak kembali ke website utama.</p>
+    <div class="mm"><pre class="mermaid">
+flowchart TD
+  A([Halaman produk jagoanhosting.com]) --> B[Klik Pilih paket]
+  B --> C[Langkah 1: paket dan durasi]
+  C --> D{Domain untuk layanan ini}
+  D -- Daftar baru --> D1[Cari dan pilih domain]
+  D -- Pindahkan ke JH --> D2[Nama domain dan kode transfer]
+  D -- Pakai domain sendiri --> D3[Isi nama domain]
+  D1 --> E
+  D2 --> E
+  D3 --> E
+  E[Langkah 2: tambahan opsional] --> F{Sudah punya akun?}
+  F -- Sudah --> F1[Masuk dengan email atau Google]
+  F -- Belum --> F2[Buat akun: nama, email, WhatsApp, password atau Google]
+  F1 --> G
+  F2 --> G
+  G[Langkah 3: data penagihan, kode promo, setuju syarat] --> H[Langkah 4: pilih metode bayar]
+  H --> I[Buat pesanan: tagihan terbit, pelanggan otomatis masuk member area]
+  I --> J[Halaman Selesaikan pembayaran: total, nomor VA atau QRIS, batas waktu]
+  J --> K{Pembayaran terdeteksi otomatis?}
+  K -- Ya --> L[Halaman berubah sendiri: Pembayaran diterima]
+  K -- Belum setelah 2 menit --> M[Tampilkan tombol Cek status pembayaran dan panduan]
+  M --> K
+  J -. tab ditutup .-> N[Email dan WhatsApp berisi link pembayaran]
+  N -.-> J
+  L --> O[Layanan disiapkan, progres tampil di halaman]
+  O --> P([Home Kondisi 2 dengan satu langkah berikutnya])
+    </pre></div>
+  </div>
+
+  <h3>Field form order</h3>
+  <p>Prinsipnya: minta data hanya saat dibutuhkan. Data yang hanya diperlukan setelah bayar (dokumen PANDI, data teknis) diminta di member area, bukan di form order.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Langkah</th><th>Field</th><th>Wajib</th><th>Catatan</th></tr></thead>
+    <tbody>
+      <tr><td><b>1. Paket</b></td><td>Paket, durasi (1 bln, 12 bln, 24 bln, 36 bln)</td><td>Ya</td><td>Paket terpilih dari halaman produk. Tampilkan harga per bulan, total, dan hemat untuk durasi panjang. Harga perpanjangan ditulis jelas.</td></tr>
+      <tr><td><b>1. Domain</b></td><td>Pilihan: daftar baru / pindahkan / pakai domain sendiri, lalu nama domain; kode transfer untuk pindah</td><td>Ya untuk hosting</td><td>Bisa dilewati untuk VPS. Domain gratis (jika paket memberi) langsung terpotong di ringkasan.</td></tr>
+      <tr><td><b>2. Tambahan</b></td><td>Email Bisnis, SSL, backup harian, perlindungan privasi domain</td><td>Tidak</td><td>Maksimal 3 tambahan, semua tidak tercentang secara default.</td></tr>
+      <tr><td><b>3. Akun baru</b></td><td>Nama lengkap, email, nomor WhatsApp, password (atau masuk dengan Google)</td><td>Ya</td><td>WhatsApp dipakai untuk notifikasi pembayaran dan support. Pelanggan lama cukup masuk; data terisi otomatis.</td></tr>
+      <tr><td><b>3. Penagihan</b></td><td>Nama di tagihan (default nama akun), kota</td><td>Ya</td><td>Alamat lengkap tidak diminta di sini.</td></tr>
+      <tr><td><b>3. Faktur pajak</b></td><td>Toggle "Butuh faktur pajak", lalu nama perusahaan, NPWP, alamat sesuai NPWP</td><td>Hanya jika toggle aktif</td><td>Tersembunyi secara default supaya pelanggan perorangan tidak terbebani.</td></tr>
+      <tr><td><b>3. Lainnya</b></td><td>Kode promo, setuju syarat & ketentuan</td><td>Syarat: ya</td><td>Kode promo sebagai link "Punya kode promo?", bukan field terbuka.</td></tr>
+      <tr><td><b>4. Pembayaran</b></td><td>Metode bayar</td><td>Ya</td><td>Metode terakhir terpilih otomatis untuk pelanggan lama.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Di desktop, ringkasan pesanan (paket, domain, tambahan, diskon, total) menempel di kolom kanan semua langkah. Di HP, ringkasan berupa bar total di bawah layar yang bisa dibuka.</p>
+
+  <h3>Metode pembayaran</h3>
+  <p>Dikelompokkan dan diurutkan dari yang konfirmasinya paling cepat. Daftar akhir menyesuaikan payment gateway yang dipakai Jagoan Hosting.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Kelompok</th><th>Contoh</th><th>Konfirmasi</th></tr></thead>
+    <tbody>
+      <tr><td><b>QRIS</b></td><td>Semua aplikasi bank dan e-wallet</td><td>Otomatis, hitungan detik</td></tr>
+      <tr><td><b>Virtual account</b></td><td>BCA, Mandiri, BNI, BRI, Permata</td><td>Otomatis, hitungan detik sampai menit</td></tr>
+      <tr><td><b>E-wallet</b></td><td>GoPay, OVO, DANA, ShopeePay</td><td>Otomatis, hitungan detik</td></tr>
+      <tr><td><b>Kartu kredit/debit</b></td><td>Visa, Mastercard</td><td>Otomatis, setelah verifikasi 3DS</td></tr>
+      <tr><td><b>Gerai retail</b></td><td>Alfamart, Indomaret</td><td>Otomatis, setelah bayar di kasir</td></tr>
+      <tr><td><b>Transfer manual</b> (bila masih ada)</td><td>Rekening perusahaan</td><td>Manual, perlu unggah bukti; paling lambat</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Rekomendasi: setelah pesanan dibuat</h3>
+  <div class="grid2">
+    <div class="box"><h3>Pertanyaan 1: langsung ke halaman Tagihan, atau tombol ke Tagihan?</h3>
+      <p><b>Rekomendasi: arahkan otomatis ke halaman "Selesaikan pembayaran" untuk tagihan itu saja</b>, di dalam member area (mis. <span class="mono">/tagihan/INV-202612-0051/bayar</span>), bukan ke daftar Tagihan dan bukan sekadar tombol.</p>
+      <ul class="clean">
+        <li>Tugas pelanggan saat itu hanya satu: membayar. Daftar Tagihan menambah satu klik dan bisa membingungkan pelanggan lama yang punya banyak tagihan.</li>
+        <li>Halaman ini sudah di member area dan pelanggan otomatis masuk, jadi tidak ada login kedua dan nanti tinggal lanjut ke onboarding.</li>
+        <li>Tombol "Lihat semua tagihan" tetap ada sebagai aksi kedua, dan link pembayaran yang sama dikirim lewat email dan WhatsApp jika tab ditutup.</li>
+      </ul>
+    </div>
+    <div class="box"><h3>Pertanyaan 2: setelah bayar, langsung onboarding atau tombol "Cek status pembayaran"?</h3>
+      <p><b>Rekomendasi: deteksi otomatis lalu lanjut sendiri ke onboarding. Tombol "Cek status pembayaran" hanya sebagai cadangan.</b></p>
+      <ul class="clean">
+        <li>QRIS, virtual account, dan e-wallet dikonfirmasi gateway lewat webhook dalam hitungan detik. Halaman bisa memantau status dan berubah sendiri menjadi "Pembayaran diterima".</li>
+        <li>Memaksa pelanggan menekan tombol cek status adalah kebiasaan sistem lama. Ini menambah langkah dan sering membuat pelanggan khawatir lalu membayar dua kali atau menghubungi CS.</li>
+        <li>Tombol cek status muncul hanya jika belum ada konfirmasi setelah sekitar 2 menit, atau untuk transfer manual, disertai penjelasan dan kontak CS.</li>
+        <li>Onboarding tetap sederhana: layar sukses singkat dengan progres penyiapan layanan, lalu Home Kondisi 2 dengan satu langkah berikutnya. Tanpa tur produk.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout"><p><b>Yang perlu dikonfirmasi ke tim IT:</b> apakah payment gateway yang dipakai sudah mengirim webhook ke backend panel, dan apakah akun bisa dibuat serta login otomatis saat checkout dari website utama. Jika belum, halaman Selesaikan pembayaran memakai tombol cek status sebagai cara utama sambil webhook disiapkan.</p></div>
+
+  <div class="flow">
+    <h3>Masuk ke panel dan kondisi Home</h3>
+    <p>Menentukan Home mana yang tampil setelah login.</p>
+    <div class="mm"><pre class="mermaid">
+flowchart TD
+  A([Login]) --> B{Verifikasi 2 langkah aktif?}
+  B -- Ya --> C[Masukkan kode]
+  B -- Tidak --> D{Punya layanan aktif, tertunda, atau tagihan terbuka?}
+  C --> D
+  D -- Tidak --> E[Home Kondisi 1: cari domain, kartu produk, lengkapi akun]
+  D -- Ya --> F{Ada yang perlu diurus?}
+  F -- Ya --> G[Home Kondisi 2 dengan banner dan daftar Perlu kamu urus]
+  F -- Tidak --> H[Home Kondisi 2: Semua layananmu berjalan normal]
+  E --> I([Pesan layanan])
+  G --> J([Aksi langsung: bayar, kelola, lengkapi])
+    </pre></div>
+  </div>
+
+  <div class="flow">
+    <h3>Pesan layanan di dalam panel</h3>
+    <p>Satu alur untuk semua produk. Bisa dimulai dari tombol Pesan layanan, kartu produk di Home, atau pencarian domain.</p>
+    <div class="mm"><pre class="mermaid">
+flowchart TD
+  A([Pesan layanan]) --> B{Produk}
+  B -- Domain --> C[Cari nama domain]
+  C --> C1{Tersedia?}
+  C1 -- Tidak --> C2[Saran nama dan ekstensi lain] --> C
+  C1 -- Ya --> K
+  B -- Pindahkan domain --> D[Nama domain + kode transfer]
+  D --> K
+  B -- Hosting / Email --> E[Pilih paket dan durasi]
+  E --> E1{Sudah punya domain?}
+  E1 -- Belum --> C
+  E1 -- Sudah --> K
+  B -- Cloud VPS --> V[Segera hadir: daftar Kabari aku]
+  K[Keranjang] --> L[Checkout: data penagihan, kode promo]
+  L --> M[Pilih metode bayar: VA, QRIS, e-wallet, kartu]
+  M --> N{Pembayaran berhasil?}
+  N -- Tidak / kedaluwarsa --> O[Tagihan tetap terbuka, bisa bayar ulang] --> M
+  N -- Ya --> P[Layanan diproses]
+  P --> Q([Muncul di Home: satu langkah berikutnya])
+    </pre></div>
+  </div>
+
+  <div class="flow">
+    <h3>Bayar tagihan</h3>
+    <p>Dari banner Home, halaman Tagihan, atau notifikasi email.</p>
+    <div class="mm"><pre class="mermaid">
+flowchart TD
+  A([Banner tagihan / halaman Tagihan]) --> B[Pilih satu atau beberapa tagihan]
+  B --> C[Ringkasan: layanan, periode, total]
+  C --> D{Metode bayar tersimpan?}
+  D -- Ya --> E[Konfirmasi dengan metode terakhir]
+  D -- Tidak --> F[Pilih metode bayar]
+  E --> G{Berhasil?}
+  F --> G
+  G -- Ya --> H[Tagihan lunas, layanan diperpanjang]
+  H --> I{Perpanjangan otomatis aktif?}
+  I -- Tidak --> J[Tawarkan aktifkan perpanjangan otomatis]
+  I -- Ya --> K([Kembali ke halaman asal])
+  J --> K
+  G -- Tidak --> L[Pesan sebab gagal + coba metode lain] --> F
+    </pre></div>
+  </div>
+
+  <div class="flow">
+    <h3>Minta bantuan: chat dan tiket</h3>
+    <p>Konteks halaman ikut terbawa supaya pelanggan tidak perlu menjelaskan ulang.</p>
+    <div class="mm"><pre class="mermaid">
+flowchart TD
+  A([Tombol bantuan di halaman mana pun]) --> B[Konteks otomatis: layanan, server, error terakhir]
+  B --> C{Pilih kanal}
+  C -- Chat CS --> D{CS sedang online?}
+  D -- Ya --> E[Chat langsung di panel]
+  D -- Tidak --> F[Tawarkan buat tiket dengan isi chat]
+  C -- Tiket --> G[Pilih layanan dan kategori]
+  F --> G
+  G --> H[Saran artikel panduan]
+  H --> I{Masalah selesai?}
+  I -- Ya --> J([Selesai, tanpa tiket])
+  I -- Tidak --> K[Kirim tiket]
+  K --> L[Status: Terbuka]
+  L --> M[CS membalas: Menunggu balasanmu, notifikasi]
+  M --> N{Pelanggan puas?}
+  N -- Belum --> L
+  N -- Ya --> O([Tiket selesai + rating])
+  E --> O
+    </pre></div>
+  </div>
+
+  <div class="flow">
+    <h3>Buat website atau aplikasi di hosting</h3>
+    <p>Fitur yang sudah ada di panel IT, dengan AI Builder sebagai jalur keempat.</p>
+    <div class="mm"><pre class="mermaid">
+flowchart TD
+  A([Website & aplikasi › Buat baru]) --> B{Cara membuat}
+  B -- Template --> C[Pilih template, mis. WordPress]
+  B -- Docker --> D[Image, port, environment variables, CPU dan RAM]
+  B -- Source code --> E[Unggah kode, pilih stack PHP / NodeJS / Python / Ruby]
+  B -- AI Builder --> F[Ceritakan bisnis, AI menyiapkan draf, ubah sendiri]
+  C --> G[Pilih domain: milik sendiri atau subdomain sementara]
+  D --> G
+  E --> G
+  F --> G
+  G --> H[Tinjau ringkasan]
+  H --> I[Deploy dengan status langkah demi langkah]
+  I --> J{Berhasil?}
+  J -- Ya --> K([Aplikasi aktif, link website])
+  J -- Tidak --> L[Sebab gagal + log + tombol Minta bantuan]
+    </pre></div>
+  </div>
+</section>
+
+<section id="ds">
+  <div class="eyebrow">07 · Design system</div>
+  <h2>Jagoan UI</h2>
+  <p>Fondasi visual sudah dibuat sebagai design system terpisah dan dipakai di canvas desain Home.</p>
+  <div class="grid2">
+    <div class="box"><h3>Identitas</h3><p>Logo resmi (WebP), oranye <span class="mono">#EC652A</span> dengan shade <span class="mono">#C94F1A</span> untuk tombol agar lolos kontras AA, netral hangat, tema terang default dan gelap opsional.</p></div>
+    <div class="box"><h3>Tipografi</h3><p>Karla saja, bobot 400–700, lima ukuran: 32, 20, 16, 14, 12. Teks default 14px. Monospace bawaan sistem untuk nilai teknis.</p></div>
+    <div class="box"><h3>Komponen</h3><p>Gaya hPanel: tombol 8px (32/40/48px), kartu 16px, banner berwarna lembut. Pill hanya untuk badge dan chip.</p></div>
+    <div class="box"><h3>Teknis</h3><p>Tailwind CSS v4 dengan tema dari token, mobile-first, breakpoint bawaan Tailwind. Bahasa "kamu".</p></div>
+  </div>
+  <p><a class="btnlink" href="https://claude.ai/artifact/H3V52qyuyc82AyfUar2HH7">Buka design system Jagoan UI</a></p>
+</section>
+
+<section id="timeline">
+  <div class="eyebrow">08 · Timeline</div>
+  <h2>Jalur cepat 8 minggu</h2>
+  <p>Kebutuhannya mendesak, jadi pekerjaan desain dan coding berjalan tumpang tindih per halaman, bukan menunggu semua desain selesai. Backend dan fitur dari tim IT dipakai apa adanya; yang diubah adalah struktur, tampilan, alur, dan bahasa. Estimasi untuk 1 product designer, 1 PO, dan tim frontend IT; sesuaikan dengan kapasitas nyata.</p>
+  <div class="phases">
+    <div class="phase"><div class="wk"><b>Minggu 1</b>fondasi</div><div><h3>Kunci keputusan</h3><ul>
+      <li>Sepakati sitemap, nama menu, dan dua kondisi Home bersama tim IT.</li>
+      <li>Design system Jagoan UI dan tema Tailwind dipasang di repo frontend.</li>
+      <li>Daftar API yang belum ada untuk fitur baru (tiket, chat, AI Builder, keranjang).</li>
+    </ul><div class="out"><b>Output:</b> sitemap final, token terpasang, backlog API.</div></div></div>
+
+    <div class="phase"><div class="wk"><b>Minggu 1–3</b>desain inti</div><div><h3>Komponen dan halaman prioritas</h3><ul>
+      <li>Komponen dasar: tombol, input, badge, kartu, banner, tabel/list, sidebar, topbar, bottom nav, modal/sheet, empty state.</li>
+      <li>Hi-fi desktop + HP: Home (sudah ada), Pesan layanan + checkout, Tagihan, daftar dan detail Domain, daftar dan detail Hosting.</li>
+    </ul><div class="out"><b>Output:</b> library komponen Tailwind, 6 alur prioritas siap dikerjakan.</div></div></div>
+
+    <div class="phase"><div class="wk"><b>Minggu 2–6</b>build</div><div><h3>Implementasi per halaman</h3><ul>
+      <li>Sprint 1 (minggu 2–3): kerangka aplikasi, Home dua kondisi, Tagihan.</li>
+      <li>Sprint 2 (minggu 4–5): Pesan layanan, Domain, Hosting.</li>
+      <li>Sprint 3 (minggu 5–6): Tiket bantuan, chat CS, halaman detail hosting (database, FTP, file manager, dll.), Integrasi, Profil & keamanan, pintu masuk AI Builder.</li>
+      <li>Design QA tiap akhir sprint terhadap desain dan design system.</li>
+    </ul><div class="out"><b>Output:</b> semua halaman di staging dengan data nyata.</div></div></div>
+
+    <div class="phase"><div class="wk"><b>Minggu 7</b>uji</div><div><h3>Uji cepat dan perbaikan</h3><ul>
+      <li>Uji internal (CS, sales) dan uji singkat dengan 5 pelanggan: bayar tagihan, pesan domain, buat aplikasi, buka tiket.</li>
+      <li>Perbaiki temuan prioritas tinggi; sisanya masuk backlog.</li>
+    </ul><div class="out"><b>Output:</b> daftar perbaikan selesai, keputusan rilis.</div></div></div>
+
+    <div class="phase"><div class="wk"><b>Minggu 8</b>rilis</div><div><h3>Rilis bertahap</h3><ul>
+      <li>Internal → 10% pelanggan → semua, dengan kanal masukan di dalam panel.</li>
+      <li>CS mendapat panduan dan link langsung ke halaman baru.</li>
+    </ul><div class="out"><b>Output:</b> panel baru dipakai semua pelanggan.</div></div></div>
+  </div>
+  <div class="callout"><p><b>Yang tidak dikorbankan walau cepat:</b> bahasa "kamu", kontras AA, tampilan HP, warna dan ukuran hanya dari token, dan banner tagihan yang tidak bisa ditutup. Yang boleh menyusul setelah rilis: tema gelap, sidebar ringkas, halaman Cloud VPS penuh, dan AI Builder lengkap.</p></div>
+</section>
+
+<section id="metrik">
+  <div class="eyebrow">09 · Metrik</div>
+  <h2>Ukuran keberhasilan</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Metrik</th><th>Cara ukur</th><th>Target 3 bulan setelah rilis</th></tr></thead>
+    <tbody>
+      <tr><td><b>Pesan layanan tanpa keluar panel</b></td><td>Order yang dimulai dan selesai di panel</td><td>≥ 60% dari semua order pelanggan lama</td></tr>
+      <tr><td><b>Tagihan dibayar tepat waktu</b></td><td>Lunas sebelum jatuh tempo</td><td>Naik 10 poin; perpanjangan otomatis ≥ 30%</td></tr>
+      <tr><td><b>Tiket "cara pakai"</b></td><td>Kategori tiket dan chat per 1.000 pelanggan aktif</td><td>Turun 25% dari sebelum rilis</td></tr>
+      <tr><td><b>Task success</b></td><td>Uji usability 5 tugas utama</td><td>≥ 90% tanpa bantuan</td></tr>
+      <tr><td><b>Performa</b></td><td>LCP dan INP p75 di HP</td><td>LCP &lt; 2,5 s · INP &lt; 200 ms</td></tr>
+    </tbody>
+  </table></div>
+  <p>Angka target adalah usulan awal. Data tiket CS dan analytics saat ini, bila tersedia, dipakai sebagai pembanding dan untuk menyesuaikan target.</p>
+</section>
+
+<section id="risiko">
+  <div class="eyebrow">10 · Risiko</div>
+  <h2>Risiko dan mitigasi</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Risiko</th><th>Mitigasi</th></tr></thead>
+    <tbody>
+      <tr><td><b>Waktu tidak cukup untuk semua halaman</b></td><td>Urutan sprint mengikuti prioritas: Home, Tagihan, Pesan layanan dulu. Halaman yang belum selesai tetap memakai tampilan IT dengan token warna dan bahasa baru.</td></tr>
+      <tr><td><b>API fitur baru belum ada</b></td><td>Backlog API di minggu 1. Tiket dan chat bisa memakai layanan helpdesk yang sudah dipakai CS lewat integrasi.</td></tr>
+      <tr><td><b>Pelanggan lama bingung dengan menu baru</b></td><td>Pencarian ⌘K mengenali nama menu lama, panduan perubahan singkat saat login pertama, rilis bertahap.</td></tr>
+      <tr><td><b>Tampilan melenceng dari desain saat coding cepat</b></td><td>Palet bawaan Tailwind dimatikan, komponen dipakai ulang, design QA tiap sprint.</td></tr>
+      <tr><td><b>Data layanan belum punya nama domain</b></td><td>Pastikan API mengembalikan domain utama per hosting; jika kosong, tampilkan nama paket + ID sebagai cadangan.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Sumber riset</h3>
+  <ul class="clean" style="font-size:14px">
+    <li>Inspeksi jagoanhosting.com, member.jagoanhosting.com, dan screenshot panel staging tim IT (1–2 Des 2026). Pengukuran komponen dari halaman login Hostinger.</li>
+    <li><a href="https://www.hostinger.com/changelog/new-ai-powered-home-with-product-discovery">Hostinger: new home with product discovery</a> · <a href="https://www.hostinger.com/changelog/hpanel-sidebar-navigation-reorganized-into-grouped-sections">hPanel sidebar grouped sections</a> · <a href="https://support.hostinger.com/en/articles/9323509-changes-in-hpanel-navigation">Changes in hPanel navigation</a> · <a href="https://www.hostinger.com/changelog/quick-access-shortcuts-added-to-hpanel-homepage">Quick access shortcuts</a></li>
+    <li><a href="https://developers.cloudflare.com/changelog/new-cloudflare-one-navigation-and-product-experience/">Cloudflare One navigation</a> · <a href="https://blog.cloudflare.com/new-application-security-experience">Cloudflare application security experience</a></li>
+    <li><a href="https://vercel.com/changelog/new-dashboard-navigation-available">Vercel new dashboard navigation</a> · <a href="https://vercel.com/changelog/dashboard-navigation-redesign-rollout">Vercel navigation rollout</a></li>
+    <li><a href="https://www.digitalocean.com/blog/organizing-your-infrastructure-with-projects">DigitalOcean Projects</a></li>
+  </ul>
+</section>
+</main>
+</div>
