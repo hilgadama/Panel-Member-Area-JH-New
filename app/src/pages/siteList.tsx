@@ -168,8 +168,9 @@ export function SiteResults({ rows, view, label, showHosting, id }: { rows: Site
             <li key={r.id} className="group relative flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-surface p-3 transition-all duration-150 hover:-translate-y-px hover:border-brand-500 hover:shadow-[0_6px_20px_#1f1d1b14] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
               <SiteThumb site={r} />
               <div className="min-w-0 flex-1 basis-40"><Link to={href(r)} className={cn('block truncate font-semibold text-ink', stretch)}>{r.domain}</Link><span className="block truncate text-caption text-ink-muted">{sub(r)}</span></div>
-              <Badge tone={SITE_STATUS[r.status].tone} dot>{SITE_STATUS[r.status].label}</Badge>
-              <div className="flex items-center gap-2">{r.tech === 'WordPress' && <WpAdminLink domain={r.domain} />}{manage(r)}<SiteMenu site={r} /></div>
+              {/* WP Admin dan Kelola muncul saat baris di-hover atau difokus; di layar sentuh selalu tampil. */}
+              <div className="pointer-events-none flex items-center gap-2 opacity-0 transition-opacity duration-150 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-has-[[aria-expanded=true]]:pointer-events-auto group-has-[[aria-expanded=true]]:opacity-100 max-md:pointer-events-auto max-md:opacity-100 motion-reduce:transition-none">{r.tech === 'WordPress' && <WpAdminLink domain={r.domain} />}{manage(r)}</div>
+              <div className="flex items-center gap-2"><Badge tone={SITE_STATUS[r.status].tone} dot>{SITE_STATUS[r.status].label}</Badge><SiteMenu site={r} /></div>
             </li>
           ))}
         </ul>
