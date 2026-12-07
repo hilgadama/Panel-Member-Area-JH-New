@@ -90,13 +90,13 @@ export function HostingSites({ hostingId }: { hostingId: string }) {
   return (
     <>
       {header}
-      <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface p-2.5 shadow-item">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative min-w-52 flex-1">
           <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
-          <TextInput type="search" aria-label="Cari website" placeholder="Cari nama, domain, atau jenis" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1) }} className="!rounded-pill !pl-10" />
+          <TextInput type="search" aria-label="Cari website" placeholder="Cari nama, domain, atau jenis" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1) }} className="!rounded-pill !border-line-2 !pl-10 hover:!border-line-strong" />
         </div>
         <div className="w-44 max-sm:w-full">
-          <Select aria-label="Filter status website" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }} className="!rounded-pill">
+          <Select aria-label="Filter status website" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }} className="!rounded-pill !border-line-2 hover:!border-line-strong">
             <option value="semua">Semua status</option>
             {Object.entries(SITE_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
           </Select>
@@ -114,7 +114,7 @@ export function HostingSites({ hostingId }: { hostingId: string }) {
         {shown.length === 0 ? (
           <p className="px-5 py-10 text-center text-ink-muted">Tidak ada website yang cocok. Coba kata lain atau ubah filter status.</p>
         ) : shown.map((r) => (
-          <div key={r.id} role="row" style={COLS} className="row-line grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors hover:bg-surface-subtle motion-reduce:transition-none md:px-5 md:[grid-template-columns:var(--cols)]">
+          <div key={r.id} role="row" style={COLS} className="row-line grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors hover:bg-hover motion-reduce:transition-none md:px-5 md:[grid-template-columns:var(--cols)]">
             <div role="cell" className="min-w-0 truncate font-semibold">{r.name}</div>
             <div role="cell" className="min-w-0 truncate text-ink-secondary max-md:col-start-1 max-md:text-caption">{r.domain}</div>
             <div role="cell" className="min-w-0 max-md:col-start-1 max-md:text-caption"><Jenis r={r} /></div>

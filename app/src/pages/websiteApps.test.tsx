@@ -43,7 +43,7 @@ describe('Website dan Aplikasi: halaman utama', () => {
     const first = (await main().findAllByRole('button', { expanded: true }))[0]
     const search = main().getByRole('searchbox', { name: 'Cari website' })
     expect(main().getByRole('button', { name: 'Daftar' })).toHaveAttribute('aria-pressed', 'true')
-    expect(search.closest('div.shadow-item')).not.toHaveTextContent('Buat website')
+    expect(search.closest('div.mb-4')).not.toHaveTextContent('Buat website')
     const create = main().getByRole('button', { name: 'Buat website di Hosting Toko Batik' })
     expect(create).toHaveAttribute('data-variant', 'primary')
     expect(create.parentElement?.parentElement).toBe(first.parentElement)

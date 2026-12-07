@@ -61,14 +61,14 @@ const COLUMN_SIZES = [4, 8, 12, 24]
 export type StatusFilter = { value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }
 export function SiteToolbar({ query, onQuery, view, onView, actions, status }: { query: string; onQuery: (q: string) => void; view: SiteView; onView: (v: SiteView) => void; actions?: ReactNode; status?: StatusFilter }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface p-2.5 shadow-item">
+    <div className="mb-4 flex flex-wrap items-center gap-3">
       <div className="relative min-w-52 flex-1">
         <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
-        <TextInput type="search" aria-label="Cari website" placeholder="Cari nama website" value={query} onChange={(e) => onQuery(e.target.value)} className="!rounded-pill !pl-10 transition-shadow" />
+        <TextInput type="search" aria-label="Cari website" placeholder="Cari nama website" value={query} onChange={(e) => onQuery(e.target.value)} className="!rounded-pill !border-line-2 !pl-10 transition-shadow hover:!border-line-strong" />
       </div>
       {status && (
         <div className="w-36 max-sm:w-full">
-          <Select aria-label="Filter status hosting" value={status.value} onChange={(e) => status.onChange(e.target.value)} className="!rounded-pill">
+          <Select aria-label="Filter status hosting" value={status.value} onChange={(e) => status.onChange(e.target.value)} className="!rounded-pill !border-line-2 hover:!border-line-strong">
             <option value="semua">Semua</option>
             {status.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </Select>
