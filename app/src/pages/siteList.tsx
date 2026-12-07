@@ -169,7 +169,7 @@ export function SiteResults({ rows, view, label, showHosting, id }: { rows: Site
               <SiteThumb site={r} />
               <div className="min-w-0 flex-1 basis-40"><Link to={href(r)} className={cn('block truncate font-semibold text-ink', stretch)}>{r.domain}</Link><span className="block truncate text-caption text-ink-muted">{sub(r)}</span></div>
               <Badge tone={SITE_STATUS[r.status].tone} dot>{SITE_STATUS[r.status].label}</Badge>
-              <div className="flex items-center gap-2">{manage(r)}{r.tech === 'WordPress' && <WpAdminLink domain={r.domain} />}<SiteMenu site={r} /></div>
+              <div className="flex items-center gap-2">{r.tech === 'WordPress' && <WpAdminLink domain={r.domain} />}{manage(r)}<SiteMenu site={r} /></div>
             </li>
           ))}
         </ul>
@@ -187,8 +187,8 @@ export function SiteResults({ rows, view, label, showHosting, id }: { rows: Site
                     <Badge tone={SITE_STATUS[r.status].tone} dot>{SITE_STATUS[r.status].label}</Badge>
                   </div>
                   <div className="pointer-events-none col-start-1 row-start-1 flex items-center gap-2 opacity-0 transition-opacity duration-150 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-has-[[aria-expanded=true]]:pointer-events-auto group-has-[[aria-expanded=true]]:opacity-100 motion-reduce:transition-none">
-                    <div className="min-w-0 flex-1">{manage(r, true)}</div>
                     {r.tech === 'WordPress' && <WpAdminLink domain={r.domain} />}
+                    <div className="min-w-0 flex-1">{manage(r, true)}</div>
                     <SiteMenu site={r} />
                   </div>
                 </div>

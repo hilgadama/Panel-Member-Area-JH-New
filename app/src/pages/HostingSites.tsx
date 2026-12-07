@@ -120,8 +120,8 @@ export function HostingSites({ hostingId }: { hostingId: string }) {
             <div role="cell" className="min-w-0 max-md:col-start-1 max-md:text-caption"><Jenis r={r} /></div>
             <div role="cell" className="max-md:col-start-2 max-md:row-start-1 max-md:justify-self-end"><Badge tone={SITE_STATUS[r.status].tone} dot>{SITE_STATUS[r.status].label}</Badge></div>
             <div role="cell" className="flex items-center justify-end gap-2 max-md:col-span-2 max-md:mt-1.5 max-md:justify-start">
-              <LinkButton to={`/hosting/${hostingId}/website/${r.id}`} size="sm" variant="secondary" aria-label={`Kelola ${r.domain}`}>Kelola</LinkButton>
               {r.tech === 'WordPress' ? <WpAdminLink domain={r.domain} /> : <span aria-hidden="true" className="hidden size-8 md:block" />}
+              <LinkButton to={`/hosting/${hostingId}/website/${r.id}`} size="sm" variant="secondary" aria-label={`Kelola ${r.domain}`}>Kelola</LinkButton>
               <SiteMenu site={site(r)} />
             </div>
           </div>
