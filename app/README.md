@@ -15,7 +15,9 @@ npm run tokens   # buat ulang tema Tailwind dari design-system/project/tokens.js
 
 ## Yang ada
 
-Semua halaman panel member area, desktop dan HP: Ringkasan (dua kondisi), Website & Hosting (daftar dan 8 halaman detail), Domain, Cloud VPS, Email, AI Builder, Tagihan, Tiket bantuan, Integrasi, Profil & keamanan. Setiap halaman punya skeleton saat dibuka. Tombol membuka dialog, memberi toast, atau mengubah data contoh di memori.
+Panel member area dengan menu baru: Beranda (dua kondisi), Hosting (Hosting saya, Migrasi, Perpanjang, serta 8 halaman detail), Domain (Domain saya, Daftar, Transfer, Domain eksternal, Early renewal), VPS (Server saya, Produk VPS), Email (Email saya, Beli email, Early renewal), Addon, Lainnya (Live support membuka chat, Tiket, Integrasi), dan menu Akun di avatar (Tagihan, Informasi akun, Keamanan, Aktivitas, Notifikasi, Knowledge base JH, Afiliasi). Rute lama `/tagihan` dan `/profil` dialihkan ke `/akun/*`. Halaman kerangka (Migrasi, Perpanjang, Daftar, Transfer, Early renewal, Produk VPS, Beli email, Addon) berisi isi contoh; kedalaman fitur tiap menu menyusul per rancangan. Setiap halaman punya skeleton saat dibuka.
+
+Sidebar bersubmenu (akordeon, mode rail dengan flyout), hierarki tombol (primary / secondary / ghost / icon, `onDark`), dan kartu pastel diatur token `sidebar*`, `tint-*`, `card-dark` di `design-system/project/tokens.json`. Aturan tombol dijaga `src/buttons.test.tsx`; kontras sidebar dijaga `src/styles/contrast.test.ts`.
 
 Belum dibuat (ditahan): halaman Masuk, Daftar, dan form Pesan layanan. Rutenya (`/masuk`, `/daftar`, `/pesan`) menampilkan "Halaman ini belum dibuat".
 

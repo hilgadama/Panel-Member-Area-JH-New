@@ -5,7 +5,7 @@ import { useApi } from '../../api/ApiProvider'
 import { useAsync } from '../../api/useAsync'
 import { Dialog } from '../ui/Dialog'
 import { cn } from '../ui/cn'
-import { allNavItems } from './nav'
+import { allNavTargets } from './nav'
 
 type Result = { id: string; label: string; hint: string; to: string }
 
@@ -19,7 +19,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
 
   const results = useMemo<Result[]>(() => {
     const all: Result[] = [
-      ...allNavItems.map((n) => ({ id: `n-${n.id}`, label: n.label, hint: 'Menu', to: n.to })),
+      ...allNavTargets.map((n) => ({ id: `n-${n.id}`, label: n.label, hint: n.hint, to: n.to })),
       ...(services ?? []).map((s) => ({ id: `s-${s.id}`, label: s.name, hint: s.meta, to: s.href })),
     ]
     const t = q.trim().toLowerCase()

@@ -40,7 +40,7 @@ Light adalah tema default. Dark tersedia sebagai pilihan pengguna (`data-theme="
 - `brand-50` untuk latar item navigasi aktif, banner promo, dan kartu terpilih, dengan teks `ink` atau `brand-700`. Border-nya `brand-200`.
 
 **Permukaan dan teks**
-- App shell (di belakang sidebar) `canvas`; panel konten, kartu, modal, chat `surface`; header tabel, hover baris, dan sumur ilustrasi `surface-subtle`. Sidebar tidak punya latar sendiri: ia duduk langsung di `canvas`.
+- App shell (di belakang sidebar) `canvas`; panel konten, kartu, modal, chat `surface`; header tabel, hover baris, dan sumur ilustrasi `surface-subtle`. Sidebar punya latar sendiri `sidebar` (lebih gelap dari `sidebar-sub`, menu kedua di sebelahnya), dengan token `sidebar-ink`, `sidebar-muted`, `sidebar-hover` (oranye transparan), `sidebar-active`, `sidebar-child`. Kartu produk memakai `tint-peach/cream/mint/sky`; satu kartu aksen gelap `card-dark` (teks `on-card-dark`) per halaman.
 - Divider dan border kartu `line`. Border kontrol form (input, checkbox, select, tombol outline netral) `line-strong` karena harus 3:1.
 - Teks utama `ink`, teks pendukung `ink-secondary`, metadata dan helper `ink-muted`. Ketiganya aman di `canvas`, `surface`, `surface-subtle`, dan semua latar `*-subtle`.
 
@@ -94,7 +94,7 @@ Mobile-first. Breakpoint sama dengan default Tailwind: `bp-sm` 640, `bp-md` 768,
 
 | | Mobile (< 768) | Tablet (768–1023) | Desktop (≥ 1024) |
 |---|---|---|---|
-| Navigasi | Topbar `topbar-height-mobile` + bottom nav `bottom-nav-height` (5 item: Ringkasan, Layanan, Pesan, Tagihan, Menu) | Topbar + sidebar sebagai drawer | Sidebar tetap `sidebar-width`, topbar `topbar-height` |
+| Navigasi | Topbar `topbar-height-mobile` + bottom nav `bottom-nav-height` (5 item: Beranda, Layanan, Pesan, Tagihan, Menu) | Topbar + sidebar sebagai drawer | Sidebar tetap `sidebar-width`, topbar `topbar-height` |
 | Padding halaman | `page-padding-mobile` 16 | `page-padding` 24 | `page-padding` 24 |
 | Padding kartu | `card-padding-mobile` 16 | `card-padding` 24 | `card-padding` 24 |
 | Grid kartu | 1 kolom, gap 12 | 2 kolom, gap 16 | 2–3 kolom, gap 20; Home dua kolom ≥ xl |
@@ -122,6 +122,8 @@ Mobile-first. Breakpoint sama dengan default Tailwind: `bp-sm` 640, `bp-md` 768,
 Ukuran tinggi mengikuti hPanel (tombol 32/40/48px, input 40px); sudut lebih lembut dari hPanel sesuai skala radius di atas.
 
 ### Button
+
+Hierarki praktis: **primary** satu per halaman (tidak pernah di dalam baris tabel atau daftar); **secondary** untuk aksi lain dan aksi per baris; **ghost** untuk Batal, Tutup, dan aksi tersier; **icon** (`IconButton`) hanya dengan label; **danger** hanya di dialog konfirmasi hapus; `onDark` hanya di atas `card-dark`.
 
 | Varian | Tampilan | Dipakai untuk |
 |---|---|---|

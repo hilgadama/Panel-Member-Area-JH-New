@@ -26,3 +26,14 @@ describe('greeting', () => {
     expect(greeting(at(20))).toBe('Selamat malam')
   })
 })
+
+import { sisaAktif } from './format'
+describe('sisaAktif', () => {
+  it('menghitung hari kalender', () => {
+    expect(sisaAktif('2026-12-18', '2026-12-03')).toBe('Masa aktif tersisa: 15 hari')
+    expect(sisaAktif('2026-12-04', '2026-12-03')).toBe('Masa aktif tersisa: 1 hari')
+    expect(sisaAktif('2026-12-03', '2026-12-03')).toBe('Masa aktif berakhir hari ini')
+    expect(sisaAktif('2026-11-30', '2026-12-03')).toBe('Masa aktif habis 3 hari lalu')
+    expect(sisaAktif(null, '2026-12-03')).toBe('-')
+  })
+})

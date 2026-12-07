@@ -1,134 +1,60 @@
-import { Box, ChevronRight, Database, FileText, Folder, FolderOpen, Link2, Mail, Plus, Server, Settings, ShieldCheck, Upload } from 'lucide-react'
+import { Archive, ChevronRight, FileText, Folder, Mail, Server, Upload } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { useApi } from '../api/ApiProvider'
-import type { DatabaseItem, FtpAccount, HostingApp, HostingSummary, Usage } from '../api/types'
+import { useParams } from 'react-router-dom'
+import { useApi, useApiContext } from '../api/ApiProvider'
+import type { BackupItem, DatabaseItem, FtpAccount } from '../api/types'
 import { useAsync } from '../api/useAsync'
-import { HOSTING_SECTIONS } from '../components/layout/crumbs'
 import { PageHeader } from '../components/layout/Page'
 import { ResourcePage } from '../components/resource/ResourcePage'
 import { Badge } from '../components/ui/Badge'
-import { Button, LinkButton } from '../components/ui/Button'
+import { Banner } from '../components/ui/Banner'
+import { UnderlineTabs } from '../components/ui/Tabs'
+import { Button } from '../components/ui/Button'
 import { Card, CardHeader } from '../components/ui/Card'
 import { Dialog } from '../components/ui/Dialog'
 import { Field, Select, TextInput } from '../components/ui/Field'
-import { ProgressBar } from '../components/ui/ProgressBar'
-import { Skeleton } from '../components/ui/Skeleton'
 import { Switch } from '../components/ui/Switch'
 import { useToast } from '../components/ui/Toast'
-import { formatRupiah, formatTanggal } from '../lib/format'
+import { formatTanggal } from '../lib/format'
 import { MailboxesPage } from './menu'
-import { STATUS_TONE } from './Ringkasan'
+import { HostingSites } from './HostingSites'
 
-const fmt = (n: number) => String(n).replace('.', ',')
-
-function UsageMeter({ u }: { u: Usage }) {
-  const pct = (u.used / u.total) * 100
-  const hot = pct >= 85
-  const note = hot ? 'Hampir penuh, pertimbangkan upgrade' : pct < 60 ? 'Normal' : `${Math.round(pct)}% terpakai`
-  return (
-    <div className="flex min-w-0 flex-[1_1_12rem] flex-col gap-2">
-      <div className="flex justify-between gap-2"><span className="text-caption-strong font-semibold uppercase tracking-wide text-ink-muted">{u.label}</span><span className="text-caption-strong font-bold tabular-nums">{fmt(u.used)} / {fmt(u.total)} {u.unit}</span></div>
-      <ProgressBar value={pct} tone={hot ? 'warn' : 'brand'} label={`Pemakaian ${u.label}`} />
-      <span className={hot ? 'text-caption font-semibold text-warning' : 'text-caption text-ink-muted'}>{note}</span>
-    </div>
-  )
-}
-
-/** Kartu identitas hosting + pemakaian resource, dipakai di semua halaman hosting. */
-export function HostingHeader({ id }: { id: string }) {
-  const api = useApi()
-  const { data: h } = useAsync(() => api.getHosting(id), [api, id])
-  if (!h) return <Skeleton className="mb-6 h-44 rounded-lg" />
-  return (
-    <Card aria-label="Ringkasan hosting" className="mb-6 flex flex-col gap-5 p-5">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2.5"><h2 className="truncate text-heading font-bold">{h.domain}</h2><Badge tone={STATUS_TONE[h.status]} dot>{h.statusLabel}</Badge></div>
-          <p className="text-caption text-ink-muted">Web Hosting · {h.plan} · {formatRupiah(h.priceMonthly)}/bln · ID <span className="font-mono text-mono-sm">SVC-{h.id.toUpperCase()}WQTL1F</span></p>
-        </div>
-        <LinkButton to={`/hosting/${h.id}/file-manager`} variant="secondary"><FolderOpen size={16} aria-hidden="true" />File manager</LinkButton>
-      </div>
-      <div className="flex flex-wrap gap-x-8 gap-y-4">{h.usage.map((u) => <UsageMeter key={u.label} u={u} />)}</div>
-    </Card>
-  )
-}
 
 const useId = () => useParams().id ?? ''
-const APP_STATUS = { aktif: { tone: 'ok', label: 'Aktif' }, berhenti: { tone: 'crit', label: 'Berhenti' }, deploy: { tone: 'info', label: 'Sedang deploy' } } as const
-
-export function HostingList() {
-  const api = useApi()
-  return (
-    <ResourcePage<HostingSummary>
-      title="Website & Hosting" description="Semua hosting kamu. Pilih satu untuk mengelola website, database, dan file-nya."
-      load={() => api.listHostings()} deps={[api]}
-      headerActions={<LinkButton to="/pesan" variant="primary"><Plus size={16} strokeWidth={2.2} aria-hidden="true" />Beli hosting baru</LinkButton>}
-      empty={{ kind: 'hosting', title: 'Belum ada hosting', text: 'Mulai dari paket Rp 25.000 per bulan. SSL dan backup harian sudah termasuk.' }}
-      emptyAction={<LinkButton to="/pesan" variant="primary">Pilih paket hosting</LinkButton>}
-      columns={[
-        { header: 'Layanan', width: 'minmax(0,2fr)', primary: true, cell: (r) => <><span className="block truncate">{r.domain}</span><span className="text-caption font-normal text-ink-muted">Web Hosting · {r.plan}</span></> },
-        { header: 'Status', cell: (r) => <Badge tone={STATUS_TONE[r.status]} dot>{r.statusLabel}</Badge> },
-        { header: 'Jatuh tempo', cell: (r) => <span className="tabular-nums">{r.dueDate ? formatTanggal(r.dueDate) : '-'}</span> },
-        { header: 'Harga', cell: (r) => <span className="tabular-nums">{formatRupiah(r.priceMonthly)}/bln</span> },
-      ]}
-      actions={(r) => <LinkButton to={`/hosting/${r.id}/aplikasi`} variant="secondary" size="sm" aria-label={`Kelola ${r.domain}`}>Kelola<ChevronRight size={14} aria-hidden="true" /></LinkButton>}
-    />
-  )
-}
-
-const QUICK = [
-  { slug: 'aplikasi', icon: Box, text: 'Website dan aplikasi yang berjalan, termasuk Docker.' }, { slug: 'database', icon: Database, text: 'Buat dan kelola database MySQL atau PostgreSQL.' },
-  { slug: 'ftp', icon: Link2, text: 'Akun FTP untuk mengunggah file dari komputermu.' }, { slug: 'email', icon: Mail, text: 'Akun email dengan nama domainmu.' },
-  { slug: 'keamanan', icon: ShieldCheck, text: 'SSL, perlindungan malware, dan backup.' }, { slug: 'pengaturan', icon: Settings, text: 'Versi PHP, zona waktu, dan pembatalan layanan.' },
-]
-export function HostingRingkasan() {
-  const id = useId()
-  return (
-    <>
-      <HostingHeader id={id} />
-      <h1 className="mb-3 text-title font-semibold">Kelola hosting ini</h1>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {QUICK.map((q) => (
-          <Link key={q.slug} to={`/hosting/${id}/${q.slug}`} className="flex gap-3 rounded-lg border border-line p-4 text-ink hover:bg-surface-subtle">
-            <span className="grid size-9 shrink-0 place-items-center rounded-sm bg-brand-50 text-brand-500"><q.icon size={18} aria-hidden="true" /></span>
-            <span><b className="block font-semibold">{HOSTING_SECTIONS.find((s) => s.slug === q.slug)?.label}</b><span className="text-ink-muted">{q.text}</span></span>
-          </Link>
-        ))}
-      </div>
-    </>
-  )
-}
 
 export function HostingAplikasi() {
   const id = useId()
+  return <HostingSites key={id} hostingId={id} />
+}
+
+export function HostingBackup() {
+  const id = useId()
   const api = useApi()
+  const { version } = useApiContext()
+  const [target, setTarget] = useState<BackupItem | null>(null)
+  const [scope, setScope] = useState<'website' | 'database' | 'email'>('website')
+  const toast = useToast()
   return (
     <>
-      <HostingHeader id={id} />
-      <ResourcePage<HostingApp>
-        title="Website & aplikasi" description="Website dan aplikasi yang berjalan di hosting ini, termasuk berbasis Docker."
-        load={() => api.listApps(id)} deps={[api, id]}
-        empty={{ kind: 'hosting', title: 'Belum ada aplikasi', text: 'Pasang WordPress, jalankan container Docker, atau unggah kode sendiri.' }}
-        create={{
-          label: 'Buat aplikasi', title: 'Buat aplikasi baru', submit: 'Buat aplikasi',
-          fields: [{ name: 'name', label: 'Nama aplikasi', required: true, placeholder: 'contoh: toko-utama' }, { name: 'how', label: 'Cara membuat', type: 'select', options: ['Pakai template', 'Docker', 'Deploy dari source code'] }],
-          make: (v) => ({ id: `ap-${Date.now()}`, name: v.name, domain: `${v.name}.panel-01.xcube.id`, tech: v.how === 'Docker' ? 'Docker' : v.how === 'Pakai template' ? 'WordPress' : 'Kode sendiri', status: 'deploy' }),
-          toast: (r) => `Aplikasi ${r.name} sedang di-deploy`,
-        }}
+      <UnderlineTabs label="Jenis backup" value={scope} onChange={(v) => setScope(v as typeof scope)} tabs={[{ id: 'website', label: 'Website' }, { id: 'database', label: 'Database' }, { id: 'email', label: 'Email' }]} />
+      <ResourcePage<BackupItem>
+        key={scope}
+        title="Backup" description="Cadangan website, database, dan email. Backup otomatis dibuat setiap malam dan disimpan 7 hari."
+        load={async () => (await api.listBackups(id)).filter((b) => (b.scope ?? 'website') === scope)} deps={[api, id, scope]} revalidateKey={version}
+        headerActions={<Button variant="primary" onClick={async () => { await api.createBackup(id); toast.show('Backup manual dibuat') }}><Archive size={16} aria-hidden="true" />Buat backup sekarang</Button>}
+        empty={{ kind: 'kosong', title: 'Belum ada backup', text: 'Backup pertama dibuat otomatis malam ini.' }}
         columns={[
-          { header: 'Nama', width: 'minmax(0,1.3fr)', primary: true, cell: (r) => <><span className="block truncate">{r.name}</span><span className="text-caption font-normal text-ink-muted">{r.tech}</span></> },
-          { header: 'Domain', width: 'minmax(0,2fr)', cell: (r) => <span className="block truncate font-mono text-mono-sm text-ink-secondary">{r.domain}</span> },
-          { header: 'Status', cell: (r) => <Badge tone={APP_STATUS[r.status].tone} dot>{APP_STATUS[r.status].label}</Badge> },
+          { header: 'Dibuat', width: 'minmax(0,2fr)', primary: true, cell: (r) => <span className="tabular-nums">{formatTanggal(r.createdAt.slice(0, 10))}, {r.createdAt.slice(11, 16).replace(':', '.')} WIB</span> },
+          { header: 'Jenis', cell: (r) => <Badge tone={r.kind === 'manual' ? 'brand' : 'neutral'}>{r.kind === 'manual' ? 'Manual' : 'Otomatis'}</Badge> },
+          { header: 'Ukuran', cell: (r) => <span className="tabular-nums">{r.sizeMb} MB</span> },
         ]}
-        actions={(r, ctx) => (
-          <>
-            {r.status !== 'deploy' && (
-              <Button size="sm" variant="secondary" onClick={() => { ctx.update({ ...r, status: r.status === 'aktif' ? 'berhenti' : 'aktif' }); ctx.toast(r.status === 'aktif' ? `${r.name} dihentikan` : `${r.name} dijalankan`) }}>{r.status === 'aktif' ? 'Hentikan' : 'Jalankan'}</Button>
-            )}
-            <Button size="sm" variant="ghost" onClick={() => ctx.confirmRemove(r, { title: `Hapus ${r.name}?`, text: 'Aplikasi dan datanya akan dihapus dari hosting ini. Tindakan ini tidak bisa dibatalkan.', confirm: 'Hapus aplikasi', toast: `${r.name} dihapus` })}>Hapus</Button>
-          </>
-        )}
+        actions={(r) => <Button size="sm" variant="secondary" aria-label={`Pulihkan backup ${formatTanggal(r.createdAt.slice(0, 10))}`} onClick={() => setTarget(r)}>Pulihkan</Button>}
+        after={
+          <Dialog open={!!target} title="Pulihkan backup?" onClose={() => setTarget(null)}
+            footer={<><Button variant="ghost" onClick={() => setTarget(null)}>Batal</Button><Button variant="primary" onClick={async () => { if (target) await api.restoreBackup(id, target.id); setTarget(null); toast.show('Backup dipulihkan') }}>Pulihkan backup</Button></>}>
+            <p className="text-ink-secondary">File dan database hosting ini dikembalikan ke kondisi saat backup dibuat. Perubahan sesudahnya hilang.</p>
+          </Dialog>
+        }
       />
     </>
   )
@@ -137,12 +63,13 @@ export function HostingAplikasi() {
 export function HostingDatabase() {
   const id = useId()
   const api = useApi()
+  const toast = useToast()
   return (
     <>
-      <HostingHeader id={id} />
       <ResourcePage<DatabaseItem>
         title="Database" description="Database yang dipakai website dan aplikasimu."
         load={() => api.listDatabases(id)} deps={[api, id]}
+        headerActions={<Button variant="secondary" onClick={() => toast.show('phpMyAdmin dibuka (contoh)')}>Buka phpMyAdmin</Button>}
         empty={{ kind: 'kosong', title: 'Belum ada database', text: 'Buat database pertamamu untuk WordPress atau aplikasi lain.' }}
         create={{
           label: 'Buat database', title: 'Buat database baru', submit: 'Buat database',
@@ -166,7 +93,6 @@ export function HostingFtp() {
   const api = useApi()
   return (
     <>
-      <HostingHeader id={id} />
       <ResourcePage<FtpAccount>
         title="FTP" description="Akun untuk mengunggah file lewat aplikasi FTP seperti FileZilla."
         load={() => api.listFtp(id)} deps={[api, id]}
@@ -193,8 +119,12 @@ export function HostingFtp() {
 }
 
 export function HostingEmail() {
-  const id = useId()
-  return <><HostingHeader id={id} /><MailboxesPage /></>
+  return (
+    <>
+      <Banner tone="info" icon={<Mail size={18} aria-hidden="true" />} title="Domain harus terverifikasi">Akun email baru hanya bisa dibuat untuk domain yang sudah diverifikasi lewat DNS.</Banner>
+      <MailboxesPage />
+    </>
+  )
 }
 
 type Entry = { id: string; name: string; type: 'folder' | 'file'; size: string; modified: string }
@@ -215,9 +145,8 @@ export function HostingFileManager() {
   const segs = path.split('/').filter(Boolean)
   return (
     <>
-      <HostingHeader id={id} />
       <ResourcePage<Entry>
-        title="File manager" description="Lihat dan atur file website langsung dari panel."
+        title="File manager" description="Root hosting: seluruh folder dan file di hosting ini."
         load={async () => { await api.listFtp(id); return TREE[path] ?? [] }} deps={[api, id, path]}
         before={
           <nav aria-label="Lokasi folder" className="mb-4 flex flex-wrap items-center gap-1 font-semibold">
@@ -245,7 +174,7 @@ function SecurityRow({ title, text, initial, extra }: { title: string; text: str
   const toast = useToast()
   const [on, setOn] = useState(initial)
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-5 py-4 first:border-t-0">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 row-line px-5 py-4">
       <div className="min-w-56 flex-1"><b className="font-semibold">{title}</b><p className="text-ink-muted">{text}</p></div>
       {extra}
       <Switch checked={on} onChange={(v) => { setOn(v); toast.show(`${title} ${v ? 'diaktifkan' : 'dinonaktifkan'}`) }} label={title} />
@@ -253,15 +182,10 @@ function SecurityRow({ title, text, initial, extra }: { title: string; text: str
   )
 }
 export function HostingKeamanan() {
-  const id = useId()
-  const api = useApi()
   const toast = useToast()
-  const { loading } = useAsync(() => api.getHosting(id), [api, id])
   const [busy, setBusy] = useState(false)
-  if (loading) return <><HostingHeader id={id} /></>
   return (
     <>
-      <HostingHeader id={id} />
       <PageHeader title="Keamanan" description="Lindungi website dari gangguan dan kehilangan data." />
       <Card aria-label="Pengaturan keamanan">
         <SecurityRow title="SSL gratis" text="Sertifikat aktif sampai 2 Mar 2027 dan diperpanjang otomatis." initial />
@@ -279,20 +203,17 @@ export function HostingPengaturan() {
   const api = useApi()
   const toast = useToast()
   const { data: h } = useAsync(() => api.getHosting(id), [api, id])
-  const [php, setPhp] = useState('8.3')
   const [tz, setTz] = useState('Asia/Jakarta')
   const [open, setOpen] = useState(false)
   const [confirmText, setConfirmText] = useState('')
   return (
     <>
-      <HostingHeader id={id} />
-      <PageHeader title="Pengaturan" description="Atur versi PHP dan zona waktu hosting ini." />
+      <PageHeader title="Pengaturan" description="Atur zona waktu dan kelola layanan hosting ini." />
       <div className="flex flex-col gap-4">
         <Card aria-labelledby="umum-h">
           <CardHeader id="umum-h" title="Umum" />
           <form className="flex flex-col gap-4 border-t border-line p-5" onSubmit={(e) => { e.preventDefault(); toast.show('Pengaturan hosting tersimpan') }}>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field id="php" label="Versi PHP"><Select id="php" value={php} onChange={(e) => setPhp(e.target.value)}>{['8.1', '8.2', '8.3', '8.4'].map((v) => <option key={v}>{v}</option>)}</Select></Field>
               <Field id="tz" label="Zona waktu"><Select id="tz" value={tz} onChange={(e) => setTz(e.target.value)}>{['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura', 'UTC'].map((v) => <option key={v}>{v}</option>)}</Select></Field>
             </div>
             <div><Button type="submit" variant="primary">Simpan pengaturan</Button></div>

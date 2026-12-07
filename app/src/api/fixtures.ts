@@ -6,13 +6,13 @@ import type {
 /** Tanggal "hari ini" tetap, supaya contoh tagihan lewat jatuh tempo tidak bergeser. */
 export const TODAY = '2026-12-03'
 
-export const customer: Customer = { id: 'c1', name: 'Dorothy Rodriguez', firstName: 'Dorothy', email: 'dorothy@tokobatiksekar.com', phone: '812 3456 7890' }
+export const customer: Customer = { id: 'c1', name: 'Dorothy Rodriguez', firstName: 'Dorothy', email: 'dorothy@tokobatiksekar.com', phone: '812 3456 7890', setup: { emailVerified: true, billing: true, twoFactor: false } }
 
 export const services: Service[] = [
-  { id: 's1', kind: 'web', name: 'tokobatiksekar.com', meta: 'Web Hosting Bisnis · 5 aplikasi', status: 'aktif', statusLabel: 'Aktif', until: '2026-12-18', action: 'Kelola', href: '/hosting/h1/aplikasi' },
-  { id: 's2', kind: 'web', name: 'api.tokobatiksekar.com', meta: 'Web Hosting Personal', status: 'menunggu-pembayaran', statusLabel: 'Menunggu pembayaran', until: null, action: 'Bayar', href: '/tagihan' },
-  { id: 's3', kind: 'web', name: 'blog.tokobatiksekar.com', meta: 'Web Hosting Personal', status: 'aktif', statusLabel: 'Aktif', until: '2027-02-10', action: 'Kelola', href: '/hosting/h3/aplikasi' },
-  { id: 's4', kind: 'web', name: 'katalog.rumahkopisekar.id', meta: 'Web Hosting Personal', status: 'aktif', statusLabel: 'Aktif', until: '2027-01-05', action: 'Kelola', href: '/hosting/h4/aplikasi' },
+  { id: 's1', kind: 'web', name: 'tokobatiksekar.com', meta: 'Web Hosting Superstar · 5 aplikasi', status: 'aktif', statusLabel: 'Aktif', until: '2026-12-18', action: 'Kelola', href: '/hosting/h1/aplikasi' },
+  { id: 's2', kind: 'web', name: 'api.tokobatiksekar.com', meta: 'Web Hosting Icon', status: 'akan-terminated', statusLabel: 'Akan terminated', until: '2026-12-05', action: 'Perpanjang', href: '/akun/tagihan' },
+  { id: 's3', kind: 'web', name: 'blog.tokobatiksekar.com', meta: 'Web Hosting Icon', status: 'aktif', statusLabel: 'Aktif', until: '2027-02-10', action: 'Kelola', href: '/hosting/h3/aplikasi' },
+  { id: 's4', kind: 'web', name: 'katalog.rumahkopisekar.id', meta: 'Web Hosting Icon', status: 'aktif', statusLabel: 'Aktif', until: '2027-01-05', action: 'Kelola', href: '/hosting/h4/aplikasi' },
   { id: 's5', kind: 'domain', name: 'tokobatiksekar.com', meta: 'Domain · perpanjang otomatis aktif', status: 'aktif', statusLabel: 'Aktif', until: '2027-11-10', action: 'Kelola', href: '/domain' },
   { id: 's6', kind: 'domain', name: 'rumahkopisekar.id', meta: 'Domain Indonesia', status: 'menunggu-data', statusLabel: 'Menunggu data pemilik', until: null, action: 'Lengkapi', href: '/domain' },
   { id: 's7', kind: 'domain', name: 'batiksekar.id', meta: 'Domain Indonesia', status: 'aktif', statusLabel: 'Aktif', until: '2027-03-14', action: 'Kelola', href: '/domain' },
@@ -20,13 +20,13 @@ export const services: Service[] = [
 ]
 
 export const invoices: Invoice[] = [
-  { id: 'inv-0044', number: 'INV-202611-0044', amount: 250000, dueDate: '2026-12-03', status: 'belum-dibayar', description: 'Perpanjang Web Hosting Bisnis tokobatiksekar.com' },
-  { id: 'inv-0030', number: 'INV-202611-0030', amount: 185000, dueDate: '2026-11-22', status: 'belum-dibayar', description: 'Web Hosting Personal api.tokobatiksekar.com' },
+  { id: 'inv-0044', number: 'INV-202611-0044', amount: 250000, dueDate: '2026-12-03', status: 'belum-dibayar', description: 'Perpanjang Web Hosting Superstar tokobatiksekar.com' },
+  { id: 'inv-0030', number: 'INV-202611-0030', amount: 185000, dueDate: '2026-11-22', status: 'belum-dibayar', description: 'Web Hosting Icon api.tokobatiksekar.com' },
   { id: 'inv-0027', number: 'INV-202611-0027', amount: 145000, dueDate: '2026-11-20', status: 'lunas', description: 'Domain tokobatiksekar.com 1 tahun' },
   { id: 'inv-0025', number: 'INV-202611-0025', amount: 240000, dueDate: '2026-11-20', status: 'lunas', description: 'Email Bisnis 5 akun, 12 bulan' },
   { id: 'inv-0024', number: 'INV-202611-0024', amount: 210000, dueDate: '2026-11-20', status: 'lunas', description: 'Domain batiksekar.id 1 tahun' },
-  { id: 'inv-0016', number: 'INV-202611-0016', amount: 300000, dueDate: '2026-11-15', status: 'lunas', description: 'Web Hosting Personal blog.tokobatiksekar.com' },
-  { id: 'inv-0011', number: 'INV-202611-0011', amount: 300000, dueDate: '2026-11-13', status: 'lunas', description: 'Web Hosting Personal katalog.rumahkopisekar.id' },
+  { id: 'inv-0016', number: 'INV-202611-0016', amount: 300000, dueDate: '2026-11-15', status: 'lunas', description: 'Web Hosting Icon blog.tokobatiksekar.com' },
+  { id: 'inv-0011', number: 'INV-202611-0011', amount: 300000, dueDate: '2026-11-13', status: 'lunas', description: 'Web Hosting Icon katalog.rumahkopisekar.id' },
   { id: 'inv-0010', number: 'INV-202611-0010', amount: 30350, dueDate: '2026-11-13', status: 'belum-dibayar', description: 'Biaya tambahan SSL premium' },
   { id: 'inv-0009', number: 'INV-202611-0009', amount: 210000, dueDate: '2026-11-13', status: 'lunas', description: 'Domain rumahkopisekar.id 1 tahun' },
   { id: 'inv-0008', number: 'INV-202611-0008', amount: 90000, dueDate: '2026-11-09', status: 'lunas', description: 'Backup 30 hari, 6 bulan' },
@@ -50,10 +50,10 @@ export const attention: AttentionItem[] = [
 ]
 
 export const hostings: HostingSummary[] = [
-  { id: 'h1', domain: 'tokobatiksekar.com', plan: 'Bisnis', priceMonthly: 75000, dueDate: '2026-12-18', status: 'aktif', statusLabel: 'Aktif' },
-  { id: 'h2', domain: 'api.tokobatiksekar.com', plan: 'Personal', priceMonthly: 25000, dueDate: null, status: 'menunggu-pembayaran', statusLabel: 'Menunggu pembayaran' },
-  { id: 'h3', domain: 'blog.tokobatiksekar.com', plan: 'Personal', priceMonthly: 25000, dueDate: '2027-02-10', status: 'aktif', statusLabel: 'Aktif' },
-  { id: 'h4', domain: 'katalog.rumahkopisekar.id', plan: 'Personal', priceMonthly: 25000, dueDate: '2027-01-05', status: 'aktif', statusLabel: 'Aktif' },
+  { id: 'h1', serviceName: 'Hosting Toko Batik', domain: 'tokobatiksekar.com', plan: 'Superstar', priceMonthly: 75000, dueDate: '2026-12-18', status: 'aktif', statusLabel: 'Aktif' },
+  { id: 'h2', serviceName: 'Hosting API', domain: 'api.tokobatiksekar.com', plan: 'Icon', priceMonthly: 25000, dueDate: '2026-12-05', status: 'akan-terminated', statusLabel: 'Akan terminated' },
+  { id: 'h3', serviceName: 'Hosting Blog', domain: 'blog.tokobatiksekar.com', plan: 'Icon', priceMonthly: 25000, dueDate: '2027-02-10', status: 'aktif', statusLabel: 'Aktif' },
+  { id: 'h4', serviceName: 'Hosting Katalog Kopi', domain: 'katalog.rumahkopisekar.id', plan: 'Icon', priceMonthly: 25000, dueDate: '2027-01-05', status: 'aktif', statusLabel: 'Aktif' },
 ]
 
 export function hostingDetail(id: string): HostingDetail {
@@ -75,6 +75,14 @@ export const apps: HostingApp[] = [
   { id: 'ap3', name: 'twibbon-2026', domain: 'twibbon.tokobatiksekar.com', tech: 'Docker', status: 'berhenti' },
   { id: 'ap4', name: 'katalog-api', domain: 'api.tokobatiksekar.com', tech: 'Node.js', status: 'aktif' },
   { id: 'ap5', name: 'landing-promo', domain: 'b6c20d5d.panel-01.xcube.id', tech: 'Kode sendiri', status: 'deploy' },
+  { id: 'ap8', name: 'promo-lebaran', domain: 'promo.tokobatiksekar.com', tech: 'WordPress', status: 'aktif' },
+  { id: 'ap9', name: 'member-area', domain: 'member.tokobatiksekar.com', tech: 'Node.js', status: 'aktif' },
+  { id: 'ap10', name: 'katalog-2025', domain: 'arsip.tokobatiksekar.com', tech: 'Kode sendiri', status: 'berhenti' },
+  { id: 'ap11', name: 'reseller', domain: 'reseller.tokobatiksekar.com', tech: 'CMS', app: 'PrestaShop', status: 'aktif' },
+  { id: 'ap12', name: 'kasir-web', domain: 'kasir.tokobatiksekar.com', tech: 'Docker', status: 'aktif' },
+  { id: 'ap13', name: 'undangan-digital', domain: 'undangan.tokobatiksekar.com', tech: 'Kode sendiri', status: 'aktif' },
+  { id: 'ap14', name: 'galeri-motif', domain: 'galeri.tokobatiksekar.com', tech: 'WordPress', status: 'aktif' },
+  { id: 'ap15', name: 'tracker-order', domain: 'order.tokobatiksekar.com', tech: 'Node.js', status: 'aktif' },
 ]
 
 export const domains: DomainItem[] = [

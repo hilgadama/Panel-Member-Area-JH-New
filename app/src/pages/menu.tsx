@@ -1,11 +1,10 @@
-import { Bell, Download, Plus } from 'lucide-react'
+import { Download, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useApi, useApiContext } from '../api/ApiProvider'
 import { TODAY } from '../api/fixtures'
 import type { AiProject, DomainItem, Invoice, Mailbox, McpToken, Ticket } from '../api/types'
 import { useAsync } from '../api/useAsync'
-import { Illustration } from '../components/art/Illustration'
 import { PageHeader } from '../components/layout/Page'
 import { ResourcePage } from '../components/resource/ResourcePage'
 import { Badge, type Tone } from '../components/ui/Badge'
@@ -21,44 +20,26 @@ import { UnderlineTabs } from '../components/ui/Tabs'
 import { useToast } from '../components/ui/Toast'
 import { formatRupiah, formatTanggal } from '../lib/format'
 import { STATUS_TONE } from './Ringkasan'
+import { EarlyRenewalBody } from './domainTools'
 
 /* ---------------- Domain ---------------- */
 
-function ManageDomain({ d, onToast }: { d: DomainItem; onToast: (m: string) => void }) {
-  const [open, setOpen] = useState(false)
-  const ns = ['ns1.jagoanhosting.id', 'ns2.jagoanhosting.id']
-  return (
-    <>
-      <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>Kelola</Button>
-      <Dialog open={open} title={`Kelola ${d.name}`} description="Arahkan domain ke hosting dengan nameserver berikut." onClose={() => setOpen(false)}
-        footer={<><Button onClick={() => setOpen(false)}>Tutup</Button>{d.type === 'dibeli' && <Button variant="primary" onClick={() => { onToast(`${d.name} diperpanjang 1 tahun (contoh)`); setOpen(false) }}>Perpanjang 1 tahun</Button>}</>}>
-        <div className="flex flex-col gap-2 pb-2">
-          {ns.map((n) => (
-            <div key={n} className="flex items-center gap-2 rounded-sm border border-line bg-surface-subtle p-2 pl-3">
-              <code className="flex-1 font-mono text-mono">{n}</code>
-              <Button size="sm" aria-label={`Salin ${n}`} onClick={() => { void navigator.clipboard?.writeText(n); onToast(`${n} disalin`) }}>Salin</Button>
-            </div>
-          ))}
-        </div>
-      </Dialog>
-    </>
-  )
-}
-
-export function DomainPage() {
+export function DomainPage({ title = 'Domain', defaultTab }: { title?: string; defaultTab?: 'dibeli' | 'luar' | 'early' } = {}) {
   const api = useApi()
+  const { version } = useApiContext()
   return (
     <ResourcePage<DomainItem>
-      title="Domain" description="Domain yang kamu beli di Jagoan Hosting dan domain luar yang DNS-nya kamu kelola di sini."
-      load={() => api.listDomains()} deps={[api]}
-      tabs={[{ id: 'dibeli', label: 'Dibeli di Jagoan' }, { id: 'luar', label: 'Domain luar' }]} filter={(r, t) => r.type === t}
-      headerActions={<LinkButton to="/pesan" variant="secondary"><Plus size={16} aria-hidden="true" />Beli domain baru</LinkButton>}
+      title={title} defaultTab={defaultTab} description="Domain yang kamu beli di Jagoan Hosting dan domain luar yang DNS-nya kamu kelola di sini."
+      load={() => api.listDomains()} deps={[api]} revalidateKey={version}
+      tabs={[{ id: 'dibeli', label: 'Dibeli di Jagoan' }, { id: 'luar', label: 'Domain luar' }, { id: 'early', label: 'Early renewal' }]} filter={(r, t) => r.type === t}
+      tabContent={(t) => (t === 'early' ? <EarlyRenewalBody product="domain" /> : undefined)}
+      headerActions={<LinkButton to="/domain/daftar" variant="secondary"><Plus size={16} aria-hidden="true" />Beli domain baru</LinkButton>}
       empty={{ kind: 'domain', title: 'Belum ada domain', text: 'Cari nama domain untuk bisnismu. Domain .id mulai Rp 35.000 per tahun.' }}
-      emptyAction={<LinkButton to="/pesan" variant="primary">Cari domain</LinkButton>}
+      emptyAction={<LinkButton to="/domain/daftar" variant="primary">Cari domain</LinkButton>}
       create={{
         label: 'Hubungkan domain luar', title: 'Hubungkan domain luar', description: 'Untuk domain yang dibeli di tempat lain tapi DNS-nya ingin kamu kelola di sini.', submit: 'Hubungkan',
         fields: [{ name: 'name', label: 'Nama domain', required: true, placeholder: 'contoh: tokoku.com' }],
-        make: (v) => ({ id: `d-${Date.now()}`, name: v.name.trim().toLowerCase(), type: 'luar', status: 'menunggu-data', statusLabel: 'Menunggu pengecekan DNS', expires: null, priceYear: null, autoRenew: false }),
+        make: (v) => api.addExternalDomain(v.name.trim().toLowerCase()),
         toast: (r) => `${r.name} ditambahkan. Arahkan nameserver-nya untuk mengaktifkan.`,
       }}
       columns={[
@@ -70,34 +51,13 @@ export function DomainPage() {
         <>
           {r.type === 'dibeli' && (
             <span className="mr-1 inline-flex items-center gap-2 text-caption text-ink-muted">Otomatis
-              <Switch checked={r.autoRenew} label={`Perpanjang otomatis ${r.name}`} onChange={(v) => { ctx.update({ ...r, autoRenew: v }); ctx.toast(`Perpanjang otomatis ${r.name} ${v ? 'diaktifkan' : 'dinonaktifkan'}`) }} />
+              <Switch checked={r.autoRenew} label={`Perpanjang otomatis ${r.name}`} onChange={(v) => { ctx.update({ ...r, autoRenew: v }); void api.updateDomain({ ...r, autoRenew: v }); ctx.toast(`Perpanjang otomatis ${r.name} ${v ? 'diaktifkan' : 'dinonaktifkan'}`) }} />
             </span>
           )}
-          <ManageDomain d={r} onToast={ctx.toast} />
+          <LinkButton to={`/domain/${r.id}`} variant="secondary" size="sm" aria-label={`Kelola ${r.name}`}>Kelola</LinkButton>
         </>
       )}
     />
-  )
-}
-
-/* ---------------- Cloud VPS ---------------- */
-
-export function VpsPage() {
-  const api = useApi()
-  const { loading } = useAsync(() => api.getCustomer(), [api])
-  const toast = useToast()
-  const [notify, setNotify] = useState(false)
-  if (loading) return <PageSkeleton />
-  return (
-    <>
-      <PageHeader title="Cloud VPS" description="Server virtual dengan akses root penuh." />
-      <div className="flex flex-col items-center gap-5 rounded-lg border border-line px-6 py-12 text-center">
-        <div className="w-64 max-w-full"><Illustration kind="vps" /></div>
-        <div className="flex max-w-md flex-col gap-1"><h2 className="text-heading font-bold">Cloud VPS segera hadir</h2><p className="text-ink-muted">Kami sedang menyiapkan pengelolaan VPS langsung dari panel: konsol, power, snapshot, dan firewall.</p></div>
-        <ul className="m-0 flex list-none flex-wrap justify-center gap-2 p-0">{['Konsol', 'Snapshot', 'Firewall', 'Rebuild OS'].map((f) => <li key={f}><Badge>{f}</Badge></li>)}</ul>
-        <Button variant={notify ? 'secondary' : 'primary'} disabled={notify} onClick={() => { setNotify(true); toast.show('Kami kabari kamu saat Cloud VPS tersedia') }}><Bell size={16} aria-hidden="true" />{notify ? 'Kamu akan dikabari' : 'Kabari aku saat tersedia'}</Button>
-      </div>
-    </>
   )
 }
 
@@ -185,7 +145,7 @@ function PayDialog({ open, invoices, onClose }: { open: boolean; invoices: Invoi
   }
   return (
     <Dialog open={open} title="Bayar tagihan" description={`${invoices.length} tagihan`} onClose={onClose}
-      footer={<><Button onClick={onClose}>Batal</Button><Button variant="primary" disabled={busy} onClick={pay}>{busy ? 'Memproses…' : 'Bayar sekarang'}</Button></>}>
+      footer={<><Button variant="ghost" onClick={onClose}>Batal</Button><Button variant="primary" disabled={busy} onClick={pay}>{busy ? 'Memproses…' : 'Bayar sekarang'}</Button></>}>
       <div className="flex flex-col gap-4 pb-2">
         <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
           {invoices.map((i) => <li key={i.id} className="flex justify-between gap-3"><span className="text-ink-secondary">{i.number}</span><span className="tabular-nums">{formatRupiah(i.amount)}</span></li>)}
@@ -199,9 +159,9 @@ function PayDialog({ open, invoices, onClose }: { open: boolean; invoices: Invoi
   )
 }
 
-function PayButton({ invoices, label, defaultOpen }: { invoices: Invoice[]; label: string; defaultOpen?: boolean }) {
+function PayButton({ invoices, label, defaultOpen, variant = 'primary' }: { invoices: Invoice[]; label: string; defaultOpen?: boolean; variant?: 'primary' | 'secondary' }) {
   const [open, setOpen] = useState(!!defaultOpen)
-  return <><Button size={defaultOpen === undefined ? 'sm' : 'md'} variant="primary" onClick={() => setOpen(true)}>{label}</Button><PayDialog open={open} invoices={invoices} onClose={() => setOpen(false)} /></>
+  return <><Button size={defaultOpen === undefined ? 'sm' : 'md'} variant={variant} onClick={() => setOpen(true)}>{label}</Button><PayDialog open={open} invoices={invoices} onClose={() => setOpen(false)} /></>
 }
 
 export function TagihanPage() {
@@ -237,7 +197,7 @@ export function TagihanPage() {
         { header: 'Jumlah', cell: (r) => <span className="tabular-nums">{formatRupiah(r.amount)}</span> },
       ]}
       actions={(r, ctx) => r.status === 'belum-dibayar'
-        ? <PayButton invoices={[r]} label="Bayar" />
+        ? <PayButton invoices={[r]} label="Bayar" variant="secondary" />
         : <Button size="sm" variant="ghost" aria-label={`Unduh faktur ${r.number}`} onClick={() => ctx.toast(`Faktur ${r.number} diunduh (contoh)`)}><Download size={14} aria-hidden="true" />Faktur</Button>}
     />
   )
@@ -254,7 +214,7 @@ function TicketView({ t, onToast }: { t: Ticket; onToast: (m: string) => void })
     <>
       <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>Lihat</Button>
       <Dialog open={open} title={t.subject} description={`${t.number} · ${t.category}`} onClose={() => setOpen(false)}
-        footer={<><Button onClick={() => setOpen(false)}>Tutup</Button><Button variant="primary" disabled={!reply.trim()} onClick={() => { onToast('Balasan terkirim ke CS'); setReply(''); setOpen(false) }}>Kirim balasan</Button></>}>
+        footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Tutup</Button><Button variant="primary" disabled={!reply.trim()} onClick={() => { onToast('Balasan terkirim ke CS'); setReply(''); setOpen(false) }}>Kirim balasan</Button></>}>
         <div className="flex flex-col gap-3 pb-2">
           <div className="rounded-md border border-line bg-surface-subtle p-3"><p className="text-caption text-ink-muted">Pesan kamu</p><p>{t.message}</p></div>
           <Field id={`bal-${t.id}`} label="Balasan"><TextArea id={`bal-${t.id}`} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Tulis balasan…" /></Field>
@@ -329,11 +289,10 @@ export function IntegrasiPage() {
 
 /* ---------------- Profil & keamanan ---------------- */
 
-export function ProfilPage() {
+export function ProfilPage({ tab }: { tab: 'profil' | 'keamanan' | 'aktivitas' }) {
   const api = useApi()
   const toast = useToast()
-  const [params, setParams] = useSearchParams()
-  const tab = ['profil', 'keamanan', 'aktivitas'].includes(params.get('tab') ?? '') ? (params.get('tab') as string) : 'profil'
+  const navigate = useNavigate()
   const { data, loading } = useAsync(async () => ({ customer: await api.getCustomer(), sessions: await api.listSessions(), activity: await api.listActivity() }), [api])
   const [sessions, setSessions] = useState<{ id: string; device: string; place: string; current: boolean }[] | null>(null)
   const [twofa, setTwofa] = useState(false)
@@ -349,8 +308,8 @@ export function ProfilPage() {
   }
   return (
     <>
-      <PageHeader title="Profil & keamanan" description="Data akun, keamanan masuk, dan riwayat aktivitas." />
-      <div className="mb-5"><UnderlineTabs label="Bagian profil" value={tab} onChange={(t) => setParams({ tab: t })} tabs={[{ id: 'profil', label: 'Profil' }, { id: 'keamanan', label: 'Keamanan' }, { id: 'aktivitas', label: 'Aktivitas' }]} /></div>
+      <PageHeader title="Akun" description="Data akun, keamanan masuk, dan riwayat aktivitas." />
+      <div className="mb-5"><UnderlineTabs label="Bagian profil" value={tab} onChange={(t) => navigate(t === 'profil' ? '/akun' : `/akun/${t}`)} tabs={[{ id: 'profil', label: 'Profil' }, { id: 'keamanan', label: 'Keamanan' }, { id: 'aktivitas', label: 'Aktivitas' }]} /></div>
 
       {tab === 'profil' && (
         <Card aria-labelledby="prof-h" className="max-w-2xl">
@@ -385,7 +344,7 @@ export function ProfilPage() {
           <Card aria-labelledby="ses-h">
             <CardHeader id="ses-h" title="Sesi aktif" />
             {rows.map((s) => (
-              <div key={s.id} className="flex flex-wrap items-center gap-3 border-t border-line px-5 py-3.5">
+              <div key={s.id} className="flex flex-wrap items-center gap-3 row-line px-5 py-3.5">
                 <div className="min-w-48 flex-1"><b className="font-semibold">{s.device}</b><p className="text-caption text-ink-muted">{s.place}</p></div>
                 {s.current ? <Badge tone="ok" dot>Perangkat ini</Badge> : <Button size="sm" variant="secondary" aria-label={`Keluarkan ${s.device}`} onClick={() => { setSessions(rows.filter((x) => x.id !== s.id)); toast.show(`${s.device} dikeluarkan`) }}>Keluarkan</Button>}
               </div>
@@ -397,7 +356,7 @@ export function ProfilPage() {
       {tab === 'aktivitas' && (
         <Card aria-labelledby="akt-h" className="max-w-2xl">
           <CardHeader id="akt-h" title="Aktivitas terbaru" />
-          <ul className="m-0 list-none p-0">{data.activity.map((a) => <li key={a.id} className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-line px-5 py-3.5"><span>{a.text}</span><span className="text-caption text-ink-muted">{a.at}</span></li>)}</ul>
+          <ul className="m-0 list-none p-0">{data.activity.map((a) => <li key={a.id} className="flex flex-wrap justify-between gap-x-4 gap-y-1 row-line px-5 py-3.5"><span>{a.text}</span><span className="text-caption text-ink-muted">{a.at}</span></li>)}</ul>
         </Card>
       )}
     </>

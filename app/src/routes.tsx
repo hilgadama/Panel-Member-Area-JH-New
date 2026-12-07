@@ -1,32 +1,108 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { PanelLayout } from './components/layout/PanelLayout'
 import { BelumDibuat } from './pages/BelumDibuat'
-import { HostingAplikasi, HostingDatabase, HostingEmail, HostingFileManager, HostingFtp, HostingKeamanan, HostingList, HostingPengaturan, HostingRingkasan } from './pages/hosting'
-import { AiBuilderPage, DomainPage, IntegrasiPage, MailboxesPage, ProfilPage, TagihanPage, TiketPage, VpsPage } from './pages/menu'
+import { SiteDetailLayout, SiteFiles, SiteInfo, SiteLogs } from './pages/siteDetail'
+import { HostingCache, HostingPhp, HostingWebServer } from './pages/hostingServer'
+import { SiteCron, SiteSsl, SiteVhost } from './pages/siteTools'
+import { HostingAplikasi, HostingBackup, HostingDatabase, HostingEmail, HostingFileManager, HostingFtp, HostingKeamanan, HostingPengaturan } from './pages/hosting'
+import { HostingRingkasan } from './pages/hostingOverview'
+import { WebsiteJenisPage, WebsitePage } from './pages/websitePages'
+import { AiBuilderPage, DomainPage, IntegrasiPage, ProfilPage, TagihanPage, TiketPage } from './pages/menu'
+import { VpsDetailLayout, VpsFirewall, VpsJaringan, VpsKonsol, VpsPengaturan, VpsRingkasan, VpsSnapshotPage } from './pages/vpsDetail'
+import { VpsPage, VpsProdukPage } from './pages/vpsPages'
+import { EmailAkun, EmailBeliPage, EmailDetailLayout, EmailDns, EmailListPage, EmailPengaturan } from './pages/emailPages'
+import { AddonPage } from './pages/AddonPage'
+import { AfiliasiPage, NotifikasiPage } from './pages/account'
+import { DaftarDomainPage, DomainDnsIndexPage, EarlyRenewalPage, TransferDomainPage } from './pages/domainTools'
+import { DomainDetailLayout, DomainDns, DomainNameserver, DomainPengaturan, DomainRingkasan } from './pages/domainDetail'
+import { MigrasiPage, PerpanjangPage } from './pages/hostingTools'
 import { Ringkasan } from './pages/Ringkasan'
+import { BuatWebsitePage } from './pages/buatWebsite'
+
+function TagihanRedirect() {
+  return <Navigate to={`/akun/tagihan${useLocation().search}`} replace />
+}
+function ProfilRedirect() {
+  const tab = new URLSearchParams(useLocation().search).get('tab')
+  return <Navigate to={tab === 'keamanan' || tab === 'aktivitas' ? `/akun/${tab}` : '/akun'} replace />
+}
 
 export function AppRoutes() {
   return (
     <Routes>
+      <Route path="buat-website/:jenis" element={<BuatWebsitePage />} />
       <Route element={<PanelLayout />}>
         <Route index element={<Ringkasan />} />
-        <Route path="hosting" element={<HostingList />} />
+        <Route path="hosting" element={<WebsitePage />} />
+        <Route path="website/wordpress" element={<Navigate to="/website/cms" replace />} />
+        <Route path="website/php" element={<Navigate to="/website/source-code" replace />} />
+        <Route path="website/web-apps" element={<Navigate to="/website/aplikasi" replace />} />
+        <Route path="website/:jenis" element={<WebsiteJenisPage />} />
+        <Route path="hosting/migrasi" element={<MigrasiPage />} />
+        <Route path="hosting/perpanjang" element={<PerpanjangPage />} />
         <Route path="hosting/:id" element={<HostingRingkasan />} />
         <Route path="hosting/:id/aplikasi" element={<HostingAplikasi />} />
+        <Route path="hosting/:id/website/:appId" element={<SiteDetailLayout />}>
+          <Route index element={<SiteInfo />} />
+          <Route path="logs" element={<SiteLogs />} />
+          <Route path="ssl" element={<SiteSsl />} />
+          <Route path="cron" element={<SiteCron />} />
+          <Route path="webserver" element={<Navigate to="vhost" replace />} />
+          <Route path="webserver/vhost" element={<SiteVhost />} />
+          <Route path="file-manager" element={<SiteFiles />} />
+        </Route>
+        <Route path="hosting/:id/webserver" element={<HostingWebServer />} />
+        <Route path="hosting/:id/webserver/php" element={<HostingPhp />} />
+        <Route path="hosting/:id/cache" element={<HostingCache />} />
         <Route path="hosting/:id/database" element={<HostingDatabase />} />
         <Route path="hosting/:id/ftp" element={<HostingFtp />} />
         <Route path="hosting/:id/email" element={<HostingEmail />} />
         <Route path="hosting/:id/file-manager" element={<HostingFileManager />} />
+        <Route path="hosting/:id/backup" element={<HostingBackup />} />
         <Route path="hosting/:id/keamanan" element={<HostingKeamanan />} />
         <Route path="hosting/:id/pengaturan" element={<HostingPengaturan />} />
         <Route path="domain" element={<DomainPage />} />
+        <Route path="domain/daftar" element={<DaftarDomainPage />} />
+        <Route path="domain/transfer" element={<TransferDomainPage />} />
+        <Route path="domain/dns" element={<DomainDnsIndexPage />} />
+        <Route path="domain/eksternal" element={<DomainPage title="Domain eksternal" defaultTab="luar" />} />
+        <Route path="domain/:id" element={<DomainDetailLayout />}>
+          <Route index element={<DomainRingkasan />} />
+          <Route path="dns" element={<DomainDns />} />
+          <Route path="nameserver" element={<DomainNameserver />} />
+          <Route path="pengaturan" element={<DomainPengaturan />} />
+        </Route>
+        <Route path="domain/early-renewal" element={<DomainPage defaultTab="early" />} />
+        <Route path="email/early-renewal" element={<EarlyRenewalPage product="email" />} />
         <Route path="vps" element={<VpsPage />} />
-        <Route path="email" element={<MailboxesPage />} />
+        <Route path="vps/produk" element={<VpsProdukPage />} />
+        <Route path="vps/:id" element={<VpsDetailLayout />}>
+          <Route index element={<VpsRingkasan />} />
+          <Route path="konsol" element={<VpsKonsol />} />
+          <Route path="snapshot" element={<VpsSnapshotPage />} />
+          <Route path="firewall" element={<VpsFirewall />} />
+          <Route path="jaringan" element={<VpsJaringan />} />
+          <Route path="pengaturan" element={<VpsPengaturan />} />
+        </Route>
+        <Route path="email/beli" element={<EmailBeliPage />} />
+        <Route path="addon" element={<AddonPage />} />
+        <Route path="email" element={<EmailListPage />} />
+        <Route path="email/:id" element={<EmailDetailLayout />}>
+          <Route index element={<EmailAkun />} />
+          <Route path="dns" element={<EmailDns />} />
+          <Route path="pengaturan" element={<EmailPengaturan />} />
+        </Route>
         <Route path="ai-builder" element={<AiBuilderPage />} />
-        <Route path="tagihan" element={<TagihanPage />} />
+        <Route path="akun" element={<ProfilPage tab="profil" />} />
+        <Route path="akun/keamanan" element={<ProfilPage tab="keamanan" />} />
+        <Route path="akun/aktivitas" element={<ProfilPage tab="aktivitas" />} />
+        <Route path="akun/tagihan" element={<TagihanPage />} />
+        <Route path="akun/notifikasi" element={<NotifikasiPage />} />
+        <Route path="akun/afiliasi" element={<AfiliasiPage />} />
+        <Route path="tagihan" element={<TagihanRedirect />} />
         <Route path="tiket" element={<TiketPage />} />
         <Route path="integrasi" element={<IntegrasiPage />} />
-        <Route path="profil" element={<ProfilPage />} />
+        <Route path="profil" element={<ProfilRedirect />} />
         <Route path="pesan" element={<BelumDibuat />} />
         <Route path="pesan/*" element={<BelumDibuat />} />
         <Route path="masuk" element={<BelumDibuat />} />

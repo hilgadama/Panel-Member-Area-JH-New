@@ -47,8 +47,6 @@ function Vps() {
       <rect className={SK} x="114" y="55" width="44" height="6" rx="3" /><rect className={SK} x="114" y="101" width="44" height="6" rx="3" />
       <circle className={PEACH} cx="190" cy="58" r="4" /><circle className={BR} cx="204" cy="58" r="4" />
       <circle className={PEACH} cx="190" cy="104" r="4" /><circle className={SK} cx="204" cy="104" r="4" />
-      <rect className={BR} x="236" y="26" width="58" height="22" rx="11" />
-      <text x="265" y="41" textAnchor="middle" className="fill-on-brand text-caption-strong font-bold">Segera</text>
     </>
   )
 }

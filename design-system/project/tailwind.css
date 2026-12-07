@@ -12,7 +12,7 @@
   --jh-brand-600: #DD5A20;
   --jh-brand-700: #B8461A;
   --jh-on-brand: #FFFFFF;
-  --jh-canvas: #F4F2EF;
+  --jh-canvas: #F8F6F3;
   --jh-surface: #FFFFFF;
   --jh-surface-subtle: #FAF8F6;
   --jh-line: #ECE8E4;
@@ -37,6 +37,20 @@
   --jh-hover: #1f1d1b0d;
   --jh-line-2: #DED8D2;
   --jh-online: #1F9D55;
+  --jh-sidebar: #2D2825;
+  --jh-sidebar-sub: #FAF8F6;
+  --jh-sidebar-ink: #F2EEEA;
+  --jh-sidebar-muted: #BDB3AA;
+  --jh-sidebar-hover: #EC652A29;
+  --jh-sidebar-active: #EC652A3D;
+  --jh-sidebar-child: #FFFFFF1A;
+  --jh-sidebar-raised: #3A3330;
+  --jh-tint-peach: #FDF0E8;
+  --jh-tint-cream: #FBF3DC;
+  --jh-tint-mint: #E6F3EA;
+  --jh-tint-sky: #E8EFFB;
+  --jh-card-dark: #2B2622;
+  --jh-on-card-dark: #F2EEEA;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -47,10 +61,10 @@
     --jh-brand-600: #F38A5B;
     --jh-brand-700: #F59368;
     --jh-on-brand: #1A120D;
-    --jh-canvas: #0F0E0D;
-    --jh-surface: #171615;
-    --jh-surface-subtle: #1E1C1B;
-    --jh-line: #2A2725;
+    --jh-canvas: #151312;
+    --jh-surface: #201C1A;
+    --jh-surface-subtle: #282321;
+    --jh-line: #302B28;
     --jh-line-strong: #736B65;
     --jh-ink: #EDEAE6;
     --jh-ink-secondary: #D6D0CA;
@@ -69,8 +83,22 @@
     --jh-info-subtle: #1A2235;
     --jh-info-border: #2B3A5C;
     --jh-hover: #fff0e60f;
-    --jh-line-2: #36322F;
+    --jh-line-2: #3D3733;
     --jh-online: #4ADE80;
+    --jh-sidebar: #0F0D0C;
+    --jh-sidebar-sub: #201C1A;
+    --jh-sidebar-ink: #EDEAE6;
+    --jh-sidebar-muted: #A39C96;
+    --jh-sidebar-hover: #F07A4529;
+    --jh-sidebar-active: #F07A453D;
+    --jh-sidebar-child: #FFFFFF14;
+    --jh-sidebar-raised: #221D1A;
+    --jh-tint-peach: #2A1A12;
+    --jh-tint-cream: #2E2712;
+    --jh-tint-mint: #15291D;
+    --jh-tint-sky: #1A2235;
+    --jh-card-dark: #2B221D;
+    --jh-on-card-dark: #EDEAE6;
     color-scheme: dark;
   }
 }
@@ -82,10 +110,10 @@
   --jh-brand-600: #F38A5B;
   --jh-brand-700: #F59368;
   --jh-on-brand: #1A120D;
-  --jh-canvas: #0F0E0D;
-  --jh-surface: #171615;
-  --jh-surface-subtle: #1E1C1B;
-  --jh-line: #2A2725;
+  --jh-canvas: #151312;
+  --jh-surface: #201C1A;
+  --jh-surface-subtle: #282321;
+  --jh-line: #302B28;
   --jh-line-strong: #736B65;
   --jh-ink: #EDEAE6;
   --jh-ink-secondary: #D6D0CA;
@@ -104,8 +132,22 @@
   --jh-info-subtle: #1A2235;
   --jh-info-border: #2B3A5C;
   --jh-hover: #fff0e60f;
-  --jh-line-2: #36322F;
+  --jh-line-2: #3D3733;
   --jh-online: #4ADE80;
+  --jh-sidebar: #0F0D0C;
+  --jh-sidebar-sub: #201C1A;
+  --jh-sidebar-ink: #EDEAE6;
+  --jh-sidebar-muted: #A39C96;
+  --jh-sidebar-hover: #F07A4529;
+  --jh-sidebar-active: #F07A453D;
+  --jh-sidebar-child: #FFFFFF14;
+    --jh-sidebar-raised: #221D1A;
+  --jh-tint-peach: #2A1A12;
+  --jh-tint-cream: #2E2712;
+  --jh-tint-mint: #15291D;
+  --jh-tint-sky: #1A2235;
+  --jh-card-dark: #2B221D;
+  --jh-on-card-dark: #EDEAE6;
   color-scheme: dark;
 }
 
@@ -143,12 +185,30 @@
   --color-hover: var(--jh-hover);
   --color-line-2: var(--jh-line-2);
   --color-online: var(--jh-online);
+  --color-sidebar: var(--jh-sidebar);
+  --color-sidebar-sub: var(--jh-sidebar-sub);
+  --color-sidebar-ink: var(--jh-sidebar-ink);
+  --color-sidebar-muted: var(--jh-sidebar-muted);
+  --color-sidebar-hover: var(--jh-sidebar-hover);
+  --color-sidebar-active: var(--jh-sidebar-active);
+  --color-sidebar-child: var(--jh-sidebar-child);
+  --color-sidebar-raised: var(--jh-sidebar-raised);
+  --color-tint-peach: var(--jh-tint-peach);
+  --color-tint-cream: var(--jh-tint-cream);
+  --color-tint-mint: var(--jh-tint-mint);
+  --color-tint-sky: var(--jh-tint-sky);
+  --color-card-dark: var(--jh-card-dark);
+  --color-on-card-dark: var(--jh-on-card-dark);
 }
 
 @theme {
   --font-sans: Karla, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --text-*: initial;
+  --text-display-xl: 56px;
+  --text-display-xl--line-height: 56px;
+  --text-display-xl--font-weight: 700;
+  --text-display-xl--letter-spacing: -0.02em;
   --text-display: 32px;
   --text-display--line-height: 40px;
   --text-display--font-weight: 700;

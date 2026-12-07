@@ -1,6 +1,6 @@
 import { MessageCircle, Send, X } from 'lucide-react'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Button } from '../ui/Button'
+import { IconButton } from '../ui/IconButton'
 import { Logo } from '../ui/Logo'
 import { cn } from '../ui/cn'
 
@@ -8,11 +8,13 @@ type Msg = { id: number; from: 'cs' | 'me'; text: string }
 const TOPICS = ['Pilih paket hosting', 'Masalah pembayaran', 'Domain belum aktif']
 const REPLY = 'Terima kasih, tim kami segera membalas. Sambil menunggu, kamu bisa buka tiket bantuan dari menu Tiket bantuan.'
 
-type ChatCtx = { open: boolean; setOpen: (o: boolean) => void }
+type ChatCtx = { open: boolean; setOpen: (o: boolean) => void; draft: string; openWith: (text: string) => void }
 const ChatContext = createContext<ChatCtx | null>(null)
 export function ChatProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
-  return <ChatContext.Provider value={{ open, setOpen }}>{children}</ChatContext.Provider>
+  const [draft, setDraft] = useState('')
+  const openWith = (text: string) => { setDraft(text); setOpen(true) }
+  return <ChatContext.Provider value={{ open, setOpen, draft, openWith }}>{children}</ChatContext.Provider>
 }
 /** Membuka chat dari mana saja di dalam AppShell. */
 export function useChat(): ChatCtx {
@@ -26,6 +28,8 @@ export function ChatWidget() {
   const local = useState(false)
   const [open, setOpen] = shared ? [shared.open, shared.setOpen] : local
   const [text, setText] = useState('')
+  const draft = shared?.draft ?? ''
+  useEffect(() => { if (draft) setText(draft) }, [draft])
   const [msgs, setMsgs] = useState<Msg[]>([{ id: 0, from: 'cs', text: 'Halo, Sobat Jagoan! Ada yang bisa kami bantu? Pilih topik di bawah atau langsung tulis pertanyaanmu.' }])
   const seq = useRef(1)
   const body = useRef<HTMLDivElement>(null)
@@ -46,7 +50,7 @@ export function ChatWidget() {
           <div className="flex items-center gap-2.5 border-b border-line py-3.5 pl-4 pr-2">
             <span className="relative"><Logo variant="mark" className="size-9 rounded-sm" /><span aria-hidden="true" className="absolute -bottom-0.5 -right-0.5 size-3 rounded-pill border-2 border-surface bg-online" /></span>
             <div className="min-w-0 flex-1"><b className="block">Tim CS Jagoan</b><span className="text-caption text-ink-muted">Online · biasanya balas dalam 2 menit</span></div>
-            <Button variant="ghost" size="sm" aria-label="Tutup chat" onClick={() => setOpen(false)} className="size-9 p-0"><X size={18} aria-hidden="true" /></Button>
+            <IconButton label="Tutup chat" icon={X} onClick={() => setOpen(false)} />
           </div>
           <div ref={body} className="flex flex-1 flex-col gap-2.5 overflow-auto bg-surface-subtle p-4">
             {msgs.map((m) => (
@@ -57,7 +61,7 @@ export function ChatWidget() {
           <form onSubmit={(e) => { e.preventDefault(); send(text) }} className="flex items-center gap-2 border-t border-line py-2.5 pl-3.5 pr-2.5">
             <label htmlFor="chat-msg" className="sr-only">Tulis pesan</label>
             <input id="chat-msg" value={text} onChange={(e) => setText(e.target.value)} placeholder="Tulis pesan…" autoComplete="off" className="h-10 min-w-0 flex-1 border-0 bg-transparent text-ink outline-none placeholder:text-ink-muted max-md:text-input-mobile" />
-            <Button type="submit" variant="primary" size="sm" aria-label="Kirim pesan" className="size-9 p-0"><Send size={16} strokeWidth={2} aria-hidden="true" /></Button>
+            <IconButton type="submit" label="Kirim pesan" icon={Send} variant="primary" />
           </form>
         </section>
       )}

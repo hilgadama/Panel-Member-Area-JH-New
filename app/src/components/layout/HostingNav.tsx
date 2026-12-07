@@ -1,71 +1,139 @@
 import { ChevronsUpDown, Search, Server } from 'lucide-react'
 import { useState } from 'react'
-import { Link, NavLink, useNavigate, useParams } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useApi } from '../../api/ApiProvider'
 import { useAsync } from '../../api/useAsync'
 import { formatTanggal } from '../../lib/format'
 import { Dropdown } from '../ui/Dropdown'
 import { Skeleton } from '../ui/Skeleton'
 import { cn } from '../ui/cn'
-import { HOSTING_SECTIONS } from './crumbs'
-import { ChevronRight, Box, Database, FolderOpen, Gauge, Link2, Mail, Settings, ShieldCheck, type LucideIcon } from 'lucide-react'
+import { HOSTING_SECTIONS, SITE_SECTIONS, leafSections, type Section } from './crumbs'
+import { Archive, ArrowLeft, ChevronDown, ChevronRight, Box, Database, FileText, FolderOpen, Gauge, Link2, Mail, Clock, Lock, ScrollText, Settings, ShieldCheck, Zap, type LucideIcon } from 'lucide-react'
 
-const ICONS: Record<string, LucideIcon> = { '': Gauge, aplikasi: Box, database: Database, ftp: Link2, email: Mail, 'file-manager': FolderOpen, keamanan: ShieldCheck, pengaturan: Settings }
+const ICONS: Record<string, LucideIcon> = { '': Gauge, aplikasi: Box, database: Database, ftp: Link2, webserver: Server, email: Mail, 'file-manager': FolderOpen, backup: Archive, cache: Zap, keamanan: ShieldCheck, pengaturan: Settings }
+const SITE_ICONS: Record<string, LucideIcon> = { '': FileText, 'file-manager': FolderOpen, logs: ScrollText, ssl: Lock, cron: Clock, webserver: Server }
 const to = (id: string, slug: string) => `/hosting/${id}${slug ? `/${slug}` : ''}`
 
-/** Menu kedua di samping sidebar (layar lebar). */
-export function HostingSubNav() {
-  const { id = '' } = useParams()
-  const api = useApi()
+/** Daftar menu yang dipakai kedua sidebar: baris biasa, atau grup berisi submenu yang terbuka otomatis bila halaman di dalamnya aktif. */
+function SectionList({ sections, href, counts }: { sections: Section[]; href: (slug: string) => string; counts?: Record<string, number | undefined> }) {
+  const path = useLocation().pathname
   const navigate = useNavigate()
-  const { data: list } = useAsync(() => api.listHostings(), [api])
-  const { data: hosting } = useAsync(() => api.getHosting(id), [api, id])
-  const [q, setQ] = useState('')
-  const items = HOSTING_SECTIONS.filter((s) => s.label.toLowerCase().includes(q.trim().toLowerCase()))
-  const section = location.pathname.split('/')[3] ?? ''
+  const [open, setOpen] = useState<Record<string, boolean>>({})
   return (
-    <nav aria-label="Menu hosting" className="flex flex-1 flex-col gap-0.5">
-      <Dropdown label="Ganti hosting" className="mb-2" panelClassName="left-0 right-auto w-full"
-        trigger={<span className="flex w-full items-center gap-2.5 py-1 text-left">
-          <span className="grid size-7 shrink-0 place-items-center rounded-xs bg-brand-50 text-brand-500"><Server size={15} aria-hidden="true" /></span>
-          <span className="min-w-0 flex-1"><b className="block truncate font-semibold">{hosting?.domain ?? '…'}</b><small className="text-caption text-ink-muted">Web Hosting · {hosting?.plan ?? ''}</small></span>
-          <ChevronsUpDown size={15} aria-hidden="true" className="text-ink-muted" />
-        </span>}>
-        {(close) => (list ?? []).map((h) => (
-          <button key={h.id} type="button" role="menuitem" onClick={() => { close(); navigate(to(h.id, section)) }}
-            className={cn('flex min-h-9 w-full cursor-pointer items-center rounded-sm border-0 bg-transparent px-2.5 text-left hover:bg-hover', h.id === id && 'font-bold')}>{h.domain}</button>
-        ))}
-      </Dropdown>
-      <div className="mb-2 flex h-8 items-center gap-2 rounded-sm border border-line px-2.5 text-ink-muted focus-within:border-brand-500">
-        <Search size={14} aria-hidden="true" /><label htmlFor="cari-menu" className="sr-only">Cari menu hosting</label>
-        <input id="cari-menu" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari menu…" className="min-w-0 flex-1 border-0 bg-transparent text-ink outline-none placeholder:text-ink-muted" />
-      </div>
-      {items.map((s) => {
-        const Icon = ICONS[s.slug]
+    <>
+      {sections.map((s) => {
+        const Icon = ICONS[s.slug] ?? SITE_ICONS[s.slug] ?? Box
+        if (!s.children) return <NavLink key={s.slug} to={href(s.slug)} end className={row}><Icon size={16} aria-hidden="true" />{s.label}{counts?.[s.slug] !== undefined && <span className="ml-auto text-caption tabular-nums text-sidebar-muted">{counts[s.slug]}</span>}</NavLink>
+        const inside = s.children.some((c) => path === href(c.slug) || path.startsWith(`${href(c.slug)}/`))
+        const expanded = open[s.slug] ?? inside
         return (
-          <NavLink key={s.slug} to={to(id, s.slug)} end className={({ isActive }) => cn('flex h-8 items-center gap-2.5 rounded-sm border px-2.5 font-medium', isActive ? 'border-line bg-surface font-semibold text-ink shadow-item [&_svg]:text-brand-500' : 'border-transparent text-ink-secondary hover:bg-hover hover:text-ink [&_svg]:text-ink-muted')}>
-            <Icon size={16} aria-hidden="true" />{s.label}
-          </NavLink>
+          <div key={s.slug} className="flex flex-col gap-0.5">
+            <button type="button" aria-expanded={expanded} onClick={() => { setOpen({ ...open, [s.slug]: !expanded }); if (!expanded && !inside) navigate(href(s.children![0].slug)) }}
+              className={cn('flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-sm border border-transparent bg-transparent px-2.5 text-left font-medium', inside ? 'font-semibold text-sidebar-ink [&>svg:first-child]:text-brand-500' : 'text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink')}>
+              <Icon size={16} aria-hidden="true" />{s.label}<ChevronDown size={16} aria-hidden="true" className={cn('ml-auto transition-transform', expanded && 'rotate-180')} />
+            </button>
+            {expanded && (
+              <div role="group" aria-label={s.label} className="ml-[1.375rem] mt-1 flex flex-col gap-0.5 border-l border-sidebar-child pl-2.5">
+                {s.children.map((c) => <NavLink key={c.slug} to={href(c.slug)} end className={({ isActive }) => cn('flex h-8 items-center rounded-pill px-3 font-medium', isActive ? 'bg-sidebar-child font-semibold text-sidebar-ink' : 'text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink')}>{c.label}</NavLink>)}
+              </div>
+            )}
+          </div>
         )
       })}
-      {items.length === 0 && <p className="px-2.5 py-3 text-caption text-ink-muted">Menu tidak ditemukan.</p>}
-      <div className="mt-auto rounded-md border border-line bg-surface-subtle p-3">
-        <p className="text-caption text-ink-muted">Jatuh tempo</p>
-        {hosting ? <p className="font-bold">{hosting.dueDate ? formatTanggal(hosting.dueDate) : 'Belum aktif'}</p> : <Skeleton className="mt-1 h-4 w-24" />}
-        <Link to="/tagihan" className="mt-1 inline-flex items-center gap-1 text-caption-strong font-bold text-brand-700">Perpanjang<ChevronRight size={12} aria-hidden="true" /></Link>
-      </div>
+    </>
+  )
+}
+
+const row = ({ isActive }: { isActive: boolean }) => cn('flex h-8 items-center gap-2.5 rounded-sm border px-2.5 font-medium', isActive ? 'border-transparent bg-sidebar-active font-semibold text-sidebar-ink [&_svg]:text-brand-500' : 'border-transparent text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink [&_svg]:text-sidebar-muted')
+const siteTo = (id: string, appId: string, slug: string) => `/hosting/${id}/website/${appId}${slug ? `/${slug}` : ''}`
+
+function DueCard({ hosting }: { hosting?: { dueDate: string | null } }) {
+  return (
+    <div className="mt-auto shrink-0 rounded-md bg-sidebar-child p-3">
+      <p className="text-caption text-sidebar-muted">Jatuh tempo</p>
+      {hosting ? <p className="font-bold">{hosting.dueDate ? formatTanggal(hosting.dueDate) : 'Belum aktif'}</p> : <Skeleton className="mt-1 h-4 w-24" />}
+      <Link to="/akun/tagihan" className="mt-1 inline-flex items-center gap-1 text-caption-strong font-bold text-brand-500">Perpanjang<ChevronRight size={12} aria-hidden="true" /></Link>
+    </div>
+  )
+}
+
+/** Menu satu website: tautan naik ke hosting, pengalih antarwebsite di hosting yang sama, lalu halaman website. */
+function WebsiteSubNav({ id, appId }: { id: string; appId: string }) {
+  const api = useApi()
+  const navigate = useNavigate()
+  const { data: hosting } = useAsync(() => api.getHosting(id), [api, id])
+  const { data: sites } = useAsync(() => api.listApps(id), [api, id])
+  const site = sites?.find((a) => a.id === appId)
+  const part = useLocation().pathname.split('/').slice(5).join('/')
+  return (
+    <nav aria-label="Menu website" className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+      <NavLink to={`/hosting/${id}`} end title={hosting?.serviceName ?? undefined} className="group mb-1 flex items-center gap-2 rounded-sm px-1.5 py-1 text-sidebar-muted hover:text-sidebar-ink"><ArrowLeft size={14} aria-hidden="true" className="shrink-0" /><span className="min-w-0"><small className="block text-caption">Kembali ke hosting</small><b className="block truncate font-semibold text-sidebar-ink">{hosting ? (hosting.serviceName ?? 'Web Hosting') : '…'}</b></span></NavLink>
+      <Dropdown label="Ganti website" className="mb-2" triggerClassName="h-auto w-full px-1.5 py-1 text-sidebar-ink hover:bg-sidebar-hover" panelClassName="left-0 right-auto w-full !min-w-0 text-ink"
+        trigger={<span className="flex w-full items-center gap-2.5 py-1 text-left"><span className="grid size-7 shrink-0 place-items-center rounded-xs bg-sidebar-active text-brand-500"><Box size={15} aria-hidden="true" /></span><span className="min-w-0 flex-1"><b className="block truncate font-semibold">{site?.domain ?? '…'}</b><small className="text-caption text-sidebar-muted">{site?.app ?? site?.tech ?? ''}</small></span><ChevronsUpDown size={15} aria-hidden="true" className="text-sidebar-muted" /></span>}>
+        {(close) => (sites ?? []).map((a) => <button key={a.id} type="button" role="menuitem" onClick={() => { close(); navigate(siteTo(id, a.id, part)) }} className={cn('flex min-h-9 w-full cursor-pointer items-center rounded-sm border-0 bg-transparent px-2.5 text-left hover:bg-hover', a.id === appId && 'font-bold')}>{a.domain}</button>)}
+      </Dropdown>
+      <SectionList sections={SITE_SECTIONS} href={(slug) => siteTo(id, appId, slug)} />
+      <DueCard hosting={hosting} />
     </nav>
   )
 }
 
-/** Versi HP: deret tab yang bisa digeser. */
+/** Menu kedua di samping sidebar (layar lebar). */
+export function HostingSubNav() {
+  const { id = '', appId } = useParams()
+  if (appId) return <WebsiteSubNav id={id} appId={appId} />
+  return <HostingMenu id={id} />
+}
+
+function HostingMenu({ id }: { id: string }) {
+  const api = useApi()
+  const navigate = useNavigate()
+  const { data: list } = useAsync(() => api.listHostings(), [api])
+  const { data: hosting } = useAsync(() => api.getHosting(id), [api, id])
+  const { data: sites } = useAsync(() => api.listApps(id), [api, id])
+  const [q, setQ] = useState('')
+  const needle = q.trim().toLowerCase()
+  const items = HOSTING_SECTIONS.filter((s) => s.label.toLowerCase().includes(needle) || s.children?.some((c) => c.label.toLowerCase().includes(needle)))
+  const section = useLocation().pathname.split('/').slice(3).join('/')
+  return (
+    <nav aria-label="Menu hosting" className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+      <Dropdown label="Ganti hosting" className="mb-2" triggerClassName="h-auto w-full px-1.5 py-1 text-sidebar-ink hover:bg-sidebar-hover" panelClassName="left-0 right-auto w-full !min-w-0 text-ink"
+        trigger={<span className="flex w-full items-center gap-2.5 py-1 text-left">
+          <span className="grid size-7 shrink-0 place-items-center rounded-xs bg-sidebar-active text-brand-500"><Server size={15} aria-hidden="true" /></span>
+          <span className="min-w-0 flex-1"><b className="block truncate font-semibold">{hosting ? (hosting.serviceName ?? 'Web Hosting') : '…'}</b><small className="text-caption text-sidebar-muted">Hosting {hosting?.plan ?? ''}</small></span>
+          <ChevronsUpDown size={15} aria-hidden="true" className="text-sidebar-muted" />
+        </span>}>
+        {(close) => (list ?? []).map((h) => (
+          <button key={h.id} type="button" role="menuitem" onClick={() => { close(); navigate(to(h.id, section)) }}
+            className={cn('flex min-h-9 w-full cursor-pointer items-center rounded-sm border-0 bg-transparent px-2.5 text-left hover:bg-hover', h.id === id && 'font-bold')}>{h.serviceName ?? 'Web Hosting'}</button>
+        ))}
+      </Dropdown>
+      <div className="mb-2 flex h-8 items-center gap-2 rounded-sm border border-sidebar-child px-2.5 text-sidebar-muted focus-within:border-brand-500">
+        <Search size={14} aria-hidden="true" /><label htmlFor="cari-menu" className="sr-only">Cari menu hosting</label>
+        <input id="cari-menu" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari menu…" className="min-w-0 flex-1 border-0 bg-transparent text-sidebar-ink outline-none placeholder:text-sidebar-muted" />
+      </div>
+      <SectionList sections={items} href={(slug) => to(id, slug)} counts={{ aplikasi: sites?.length }} />
+      {items.length === 0 && <p className="px-2.5 py-3 text-caption text-sidebar-muted">Menu tidak ditemukan.</p>}
+      <DueCard hosting={hosting} />
+    </nav>
+  )
+}
+
+/** Versi HP: deret tab yang bisa digeser, hosting atau website sesuai halaman. */
 export function HostingTabs() {
-  const { id = '' } = useParams()
+  const { id = '', appId } = useParams()
+  const tab = ({ isActive }: { isActive: boolean }) => cn('flex h-9 shrink-0 items-center rounded-pill px-3.5 font-semibold', isActive ? 'bg-brand-50 text-brand-700' : 'text-ink-muted')
+  if (appId) {
+    return (
+      <nav aria-label="Menu website, geser" className="flex gap-1 overflow-x-auto border-b border-line px-3 py-2">
+        <NavLink to={`/hosting/${id}`} end className="flex h-9 shrink-0 items-center gap-1 rounded-pill px-3 font-semibold text-ink-muted"><ArrowLeft size={14} aria-hidden="true" />Hosting</NavLink>
+        {leafSections(SITE_SECTIONS).map((x) => <NavLink key={x.slug} to={siteTo(id, appId, x.slug)} end className={tab}>{x.tab ?? x.label}</NavLink>)}
+      </nav>
+    )
+  }
   return (
     <nav aria-label="Menu hosting, geser" className="flex gap-1 overflow-x-auto border-b border-line px-3 py-2">
-      {HOSTING_SECTIONS.map((s) => (
-        <NavLink key={s.slug} to={to(id, s.slug)} end className={({ isActive }) => cn('flex h-9 shrink-0 items-center rounded-pill px-3.5 font-semibold', isActive ? 'bg-brand-50 text-brand-700' : 'text-ink-muted')}>{s.label}</NavLink>
-      ))}
+      {leafSections(HOSTING_SECTIONS).map((s) => <NavLink key={s.slug} to={to(id, s.slug)} end className={tab}>{s.tab ?? s.label}</NavLink>)}
     </nav>
   )
 }

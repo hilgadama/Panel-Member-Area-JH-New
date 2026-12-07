@@ -7,7 +7,7 @@ import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
 import { DataList, type Col } from '../ui/DataList'
 import { Field, Select, TextArea, TextInput } from '../ui/Field'
-import { PageSkeleton } from '../ui/Skeleton'
+import { ListSkeleton } from '../ui/Skeleton'
 import { UnderlineTabs } from '../ui/Tabs'
 import { useToast } from '../ui/Toast'
 
@@ -39,26 +39,31 @@ export type ResourcePageProps<T extends { id: string }> = {
   create?: Create<T>
   actions?: (row: T, ctx: ResourceCtx<T>) => ReactNode
   tabs?: { id: string; label: string }[]
+  defaultTab?: string
   filter?: (row: T, tab: string) => boolean
+  /** Isi pengganti daftar untuk tab tertentu; kembalikan undefined untuk memakai daftar biasa. */
+  tabContent?: (tab: string) => ReactNode | undefined
   headerActions?: ReactNode | ((rows: T[]) => ReactNode)
   before?: ReactNode | ((rows: T[]) => ReactNode)
   after?: ReactNode
   emptyAction?: ReactNode
   revalidateKey?: unknown
+  /** Dipanggil setelah baris dihapus lewat konfirmasi. */
+  onRemove?: (row: T) => void
   tableLabel?: string
 }
 
-export function ResourcePage<T extends { id: string }>({ title, description, load, deps = [], columns, empty, create, actions, tabs, filter, headerActions, before, after, emptyAction, revalidateKey, tableLabel }: ResourcePageProps<T>) {
+export function ResourcePage<T extends { id: string }>({ title, description, load, deps = [], columns, empty, create, actions, tabs, defaultTab, filter, tabContent, headerActions, before, after, emptyAction, revalidateKey, onRemove, tableLabel }: ResourcePageProps<T>) {
   const toast = useToast()
   const { data, loading } = useAsync(load, deps, revalidateKey)
   const [rows, setRows] = useState<T[] | null>(null)
-  const [tab, setTab] = useState(tabs?.[0]?.id ?? '')
+  const [tab, setTab] = useState(defaultTab ?? tabs?.[0]?.id ?? '')
   const [open, setOpen] = useState(false)
   const [confirm, setConfirm] = useState<{ row: T; o: ConfirmOpts } | null>(null)
   const [revealed, setRevealed] = useState<{ title: string; text: string; value: string } | null>(null)
   useEffect(() => { if (data) setRows(data) }, [data])
 
-  if (loading || !rows) return <PageSkeleton />
+  if (loading || !rows) return <ListSkeleton />
 
   const ctx: ResourceCtx<T> = {
     rows, setRows,
@@ -74,17 +79,17 @@ export function ResourcePage<T extends { id: string }>({ title, description, loa
       <PageHeader title={title} description={description} actions={<>{typeof headerActions === 'function' ? headerActions(rows) : headerActions}{rows.length > 0 && createButton}</>} />
       {typeof before === 'function' ? before(rows) : before}
       {tabs && <div className="mb-4"><UnderlineTabs tabs={tabs} value={tab} onChange={setTab} label={title} /></div>}
-      {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-line-2 px-6 py-12 text-center">
+      {tabContent?.(tab) ?? (rows.length === 0 ? (
+        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-line-2 bg-surface px-6 py-12 text-center">
           <div className="w-64 max-w-full"><Illustration kind={empty.kind} /></div>
           <div className="flex max-w-sm flex-col gap-1"><h2 className="text-title font-semibold">{empty.title}</h2><p className="text-ink-muted">{empty.text}</p></div>
           {createButton ?? emptyAction}
         </div>
       ) : visible.length === 0 ? (
-        <div className="rounded-lg border border-line px-6 py-10 text-center text-ink-muted">Belum ada yang cocok di tab ini.</div>
+        <div className="rounded-lg border border-line bg-surface px-6 py-10 text-center text-ink-muted">Belum ada yang cocok di tab ini.</div>
       ) : (
         <DataList rows={visible} columns={columns} label={tableLabel ?? title} actions={actions ? (r) => actions(r, ctx) : undefined} />
-      )}
+      ))}
 
       {after}
 
@@ -102,7 +107,7 @@ export function ResourcePage<T extends { id: string }>({ title, description, loa
       </Dialog>
 
       <Dialog open={!!confirm} title={confirm?.o.title ?? ''} onClose={() => setConfirm(null)}
-        footer={<><Button onClick={() => setConfirm(null)}>Batal</Button><Button variant="danger" onClick={() => { if (!confirm) return; setRows(rows.filter((x) => x.id !== confirm.row.id)); toast.show(confirm.o.toast); setConfirm(null) }}>{confirm?.o.confirm}</Button></>}>
+        footer={<><Button variant="ghost" onClick={() => setConfirm(null)}>Batal</Button><Button variant="danger" onClick={() => { if (!confirm) return; setRows(rows.filter((x) => x.id !== confirm.row.id)); onRemove?.(confirm.row); toast.show(confirm.o.toast); setConfirm(null) }}>{confirm?.o.confirm}</Button></>}>
         <p className="text-ink-secondary">{confirm?.o.text}</p>
       </Dialog>
     </>
@@ -125,7 +130,7 @@ function CreateDialog<T extends { id: string }>({ open, cfg, onClose, onCreated,
   }
   return (
     <Dialog open={open} title={cfg.title} description={cfg.description} onClose={onClose}
-      footer={<><Button onClick={onClose}>Batal</Button><Button variant="primary" disabled={busy} onClick={submit}>{busy ? 'Memproses…' : cfg.submit}</Button></>}>
+      footer={<><Button variant="ghost" onClick={onClose}>Batal</Button><Button variant="primary" disabled={busy} onClick={submit}>{busy ? 'Memproses…' : cfg.submit}</Button></>}>
       <form className="flex flex-col gap-4 pb-1" onSubmit={(e) => { e.preventDefault(); void submit() }}>
         {cfg.fields.map((f) => {
           const id = `f-${f.name}`

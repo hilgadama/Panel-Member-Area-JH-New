@@ -1,0 +1,113 @@
+<title>Rancangan Menu Website dan Aplikasi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+  /* Tata letak: dokumen satu kolom, dua bagian saja (susunan menu, tangkapan layar bertanda). Warna mengikuti panel; tanda klik merah tetap sama di kedua tema. */
+  :root {
+    --bg: #F8F6F3; --card: #FFFFFF; --ink: #1F1D1B; --ink-2: #4A4541; --muted: #6B6560; --line: #E6E0DA;
+    --brand: #EC652A; --brand-soft: #FDF0E8; --info: #2F5FC4; --info-soft: #EAF1FF; --ok: #14805A; --ok-soft: #E6F6EE; --red: #E5252A;
+    --font: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #1B1816; --card: #26211F; --ink: #EDEAE6; --ink-2: #D6D0CA; --muted: #A39C96; --line: #3A3430;
+    --brand: #F07A45; --brand-soft: #3A2418; --info: #8FB0F5; --info-soft: #1E2A44; --ok: #5FD1A3; --ok-soft: #173326; color-scheme: dark; } }
+  :root[data-theme="dark"] {
+    --bg: #1B1816; --card: #26211F; --ink: #EDEAE6; --ink-2: #D6D0CA; --muted: #A39C96; --line: #3A3430;
+    --brand: #F07A45; --brand-soft: #3A2418; --info: #8FB0F5; --info-soft: #1E2A44; --ok: #5FD1A3; --ok-soft: #173326; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.55 var(--font); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 72px; }
+  main { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px; }
+  h1, h2, h3 { margin: 0; line-height: 1.2; text-wrap: balance; }
+  h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 800; letter-spacing: -0.02em; }
+  h2 { font-size: 21px; font-weight: 700; }
+  h3 { font-size: 16px; font-weight: 700; }
+  p { margin: 0; }
+  .lead { color: var(--ink-2); margin-top: 8px; }
+  section { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .levels { display: grid; gap: 14px; grid-template-columns: 1fr; }
+  .lv { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .lv small { font-weight: 700; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .lv ul { margin: 0; padding-left: 18px; color: var(--ink-2); }
+  .lv.l1 { border-color: var(--brand); background: var(--brand-soft); }
+  .lv.l2 { border-color: var(--info); background: var(--info-soft); }
+  .lv.l3 { border-color: var(--ok); background: var(--ok-soft); }
+  .lv:not(:last-child)::after { content: "↓"; position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%); font-weight: 800; font-size: 18px; line-height: 1; color: var(--brand); background: var(--bg); padding: 0 4px; z-index: 1; }
+  @media (min-width: 900px) {
+    .levels { grid-template-columns: repeat(4, 1fr); gap: 30px; }
+    .lv:not(:last-child)::after { content: "→"; left: auto; right: -25px; top: 50%; bottom: auto; transform: translateY(-50%); font-size: 22px; padding: 4px 0; }
+  }
+  .shots { display: flex; flex-direction: column; gap: 14px; }
+  .shot { display: grid; gap: 16px; grid-template-columns: 1fr; align-items: start; }
+  @media (min-width: 900px) { .shot { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); } }
+  figure { margin: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); }
+  .frame { position: relative; }
+  .frame img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 8px 14px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); }
+  .mark { position: absolute; border: 2.5px solid var(--red); border-radius: 6px; background: #E5252A1F; box-shadow: 0 0 0 1px #fff8; }
+  .mark i, .steps i { font-style: normal; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 99px; background: var(--red); color: #fff; font-size: 12px; font-weight: 800; flex: none; }
+  .mark i { position: absolute; top: -11px; left: -11px; }
+  .steps { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .steps li { display: flex; gap: 10px; align-items: flex-start; color: var(--ink-2); }
+  .steps i { margin-top: 2px; }
+  .down { text-align: center; color: var(--brand); font-weight: 800; font-size: 13px; display: flex; flex-direction: column; align-items: center; }
+  .down b { font-size: 24px; line-height: 1; }
+  .sbm { background: #2D2825; color: #D9D2CB; padding: 14px 12px; display: flex; flex-direction: column; gap: 2px; width: 260px; max-width: 100%; font-size: 13.5px; min-height: 420px; }
+  .sbm .it { position: relative; display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 10px; border-radius: 6px; }
+  .sbm .grp { margin-left: 18px; margin-top: 2px; padding-left: 10px; border-left: 1px solid #4A423D; display: flex; flex-direction: column; gap: 2px; }
+  .sbm .it.sub { height: 28px; border-radius: 99px; }
+  .sbm .it.on { background: #3A332F; color: #fff; font-weight: 700; }
+  .sbm .it.open { color: #fff; font-weight: 700; }
+  .sbm .hd { padding: 4px 10px 8px; font-weight: 700; color: #fff; }
+  .sbm .hd small { display: block; font-weight: 400; color: #A39C96; font-size: 11.5px; }
+  .sbm .it b { font-weight: 600; color: #A39C96; font-size: 12px; }
+  .sbm .mk { outline: 2.5px solid var(--red); background: #E5252A33; }
+  .sbm .mk i { position: absolute; top: -9px; left: -9px; font-style: normal; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 99px; background: var(--red); color: #fff; font-size: 11px; font-weight: 800; }
+  .mockwrap { background: var(--bg); padding: 16px; display: flex; justify-content: center; }
+</style>
+
+<main>
+  <header>
+    <h1>Menu dan hierarki Website dan Aplikasi</h1>
+    <p class="lead">Satu sidebar untuk satu level, dan tiap sidebar hanya punya satu dropdown. Kotak merah menandai yang diklik.</p>
+  </header>
+
+  <section aria-labelledby="peta">
+    <h2 id="peta">Susunan menu</h2>
+    <div class="levels">
+      <div class="lv"><small>Level 0 · Menu utama</small><h3>Sidebar utama</h3>
+        <ul><li>Beranda</li><li><b>Website dan Aplikasi</b>: Website Siap Pakai · Aplikasi & Tools · Website Custom · Migrasi</li><li>Domain · VPS · Email · Addon</li><li>Support · Integrasi</li></ul></div>
+      <div class="lv l1"><small>Level 1 · Daftar</small><h3>Website dan Aplikasi</h3>
+        <ul><li>Cari, filter status hosting, tampilan daftar atau kolom</li><li>Akordion per hosting</li><li>Daftar website di dalamnya</li><li>Tombol Detail Hosting dan Kelola di tiap website</li><li>Tombol Buat website: 3 pilihan kategori</li></ul></div>
+      <div class="lv l2"><small>Level 2 · Sidebar hosting</small><h3>Dropdown: hosting</h3>
+        <ul><li>Ringkasan</li><li>Daftar Website (dengan jumlah)</li><li>Database · FTP</li><li>Web Server: Konfigurasi · PHP</li><li>Email · Backup (Website, Database, Email)</li><li>File manager (root) · Cache</li><li>Keamanan · Pengaturan</li></ul></div>
+      <div class="lv l3"><small>Level 3 · Sidebar website</small><h3>Dropdown: website</h3>
+        <ul><li>← nama hosting</li><li>Ringkasan</li><li>File manager (folder website)</li><li>Log · SSL · Cron Job</li><li>Web Server: VHost</li></ul></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="ss">
+    <h2 id="ss">Gambaran tampilan</h2>
+    <div class="shots">
+    <div class="shot">
+      <figure><div class="frame"><img src="img/1-daftar.jpg" alt="Halaman Website dan Aplikasi" width="800" height="477"><span class="mark" style="left:89.5%;top:27.3%;width:4.6%;height:3.7%"><i>1</i></span><span class="mark" style="left:88.8%;top:38.3%;width:4.7%;height:3.7%"><i>2</i></span></div><figcaption>Level 1 · Daftar Website dan Aplikasi</figcaption></figure>
+      <div><h3>Klik Detail Hosting atau Kelola</h3><ol class="steps"><li><i>1</i><span><b>Detail Hosting</b>: masuk ke pengaturan hosting. Teks penuh muncul saat kursor di atas tombol.</span></li><li><i>2</i><span><b>Kelola</b> di baris website: langsung ke pengaturan website itu.</span></li></ol></div>
+    </div>
+      <div class="down"><b>↓</b>Klik Detail Hosting (atau Kelola di baris website, langsung ke level 3)</div>
+    <div class="shot">
+      <figure><div class="mockwrap"><div class="sbm" role="img" aria-label="Sidebar hosting"><div class="hd mk" style="position:relative;border-radius:6px">Hosting Toko Batik<small>Hosting Bisnis</small><i>1</i></div><div class="it"><span>Ringkasan</span></div><div class="it"><span>Daftar Website</span><b>5</b></div><div class="it"><span>Database</span></div><div class="it"><span>FTP</span></div><div class="it mk open"><span>Web Server</span><b>▾</b><i>2</i></div><div class="grp"><div class="it sub on"><span>Konfigurasi</span></div><div class="it sub mk"><span>PHP</span><i>3</i></div></div><div class="it"><span>Email</span></div><div class="it"><span>Backup</span></div><div class="it"><span>File manager</span></div><div class="it"><span>Cache</span></div><div class="it"><span>Keamanan</span></div><div class="it"><span>Pengaturan</span></div></div></div><figcaption>Level 2 · Sidebar hosting (gambaran)</figcaption></figure>
+      <div><h3>Sidebar hanya berisi menu hosting</h3><ol class="steps"><li><i>1</i><span>Dropdown: <b>ganti hosting</b> (nama layanan).</span></li><li><i>2</i><span><b>Web Server</b> berisi submenu: Konfigurasi dan PHP. Terbuka sendiri saat halamannya aktif.</span></li><li><i>3</i><span><b>PHP</b>: versi dan batas memori. Daftar lengkap 11 menu: Ringkasan, Daftar Website, Database, FTP, Web Server, Email, Backup, File manager, Cache, Keamanan, Pengaturan. Email hanya bisa dibuat untuk domain terverifikasi; Backup punya tab Website, Database, Email.</span></li></ol></div>
+    </div>
+      <div class="down"><b>↓</b>Klik Kelola di baris website (Daftar Website)</div>
+    <div class="shot">
+      <figure><div class="mockwrap"><div class="sbm" role="img" aria-label="Sidebar website"><div class="it mk"><span>← Kembali ke hosting</span><i>1</i></div><div class="it mk"><span>Dropdown: ganti website</span><i>2</i></div><div class="it"><span>Ringkasan</span></div><div class="it"><span>File manager</span></div><div class="it"><span>Log</span></div><div class="it mk"><span>SSL</span><i>3</i></div><div class="it"><span>Cron Job</span></div><div class="it open"><span>Web Server</span><b>▾</b></div><div class="grp"><div class="it sub on mk"><span>VHost</span><i>4</i></div></div></div></div><figcaption>Level 3 · Sidebar website (gambaran)</figcaption></figure>
+      <div><h3>Sidebar hanya berisi menu website</h3><ol class="steps"><li><i>1</i><span><b>← Kembali ke hosting</b> + nama layanan hosting: naik ke hosting induk, sekaligus tahu website ini milik hosting mana.</span></li><li><i>2</i><span>Dropdown: <b>ganti website</b> di hosting yang sama.</span></li><li><i>3</i><span><b>SSL</b> menampilkan domain website. Menu lain: Ringkasan, File manager (folder website), Log, Cron Job (tugas terjadwal).</span></li><li><i>4</i><span><b>Web Server › VHost</b>: pengaturan server khusus website ini.</span></li></ol></div>
+    </div>
+    <div class="down"><b>↓</b>Atau buat website baru dari daftar</div>
+    <div class="shot">
+      <figure><div class="frame"><img src="img/4-buat.jpg" alt="Menu Buat website dengan tiga kategori" width="800" height="477"><span class="mark" style="left:79.2%;top:27.3%;width:9.5%;height:3.7%"><i>1</i></span><span class="mark" style="left:66.5%;top:31.4%;width:22.3%;height:30%"><i>2</i></span></div><figcaption>Buat website · tiga kategori</figcaption></figure>
+      <div><h3>Tiga kategori</h3><ol class="steps"><li><i>1</i><span><b>Buat website</b> di kartu hosting.</span></li><li><i>2</i><span><b>Website Siap Pakai</b> (WordPress, toko online, dll), <b>Aplikasi & Tools</b> (n8n, Uptime Kuma, berbasis Docker), atau <b>Website Custom</b> (website buatan sendiri: upload ZIP atau GitHub; PHP, Node.js, Python, Ruby). Menu yang sama muncul juga dari halaman tiap kategori.</span></li></ol></div>
+    </div>
+    </div>
+  </section>
+</main>
