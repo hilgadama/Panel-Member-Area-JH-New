@@ -141,7 +141,7 @@
   --jh-sidebar-hover: #F07A4529;
   --jh-sidebar-active: #F07A453D;
   --jh-sidebar-child: #FFFFFF14;
-    --jh-sidebar-raised: #221D1A;
+  --jh-sidebar-raised: #221D1A;
   --jh-tint-peach: #2A1A12;
   --jh-tint-cream: #2E2712;
   --jh-tint-mint: #15291D;
@@ -203,7 +203,8 @@
 
 @theme {
   --font-sans: Karla, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Semua teks memakai Karla, termasuk kode dan nilai teknis, agar konsisten. */
+  --font-mono: "Karla Variable", Karla, system-ui, sans-serif;
   --text-*: initial;
   --text-display-xl: 56px;
   --text-display-xl--line-height: 56px;
@@ -305,6 +306,16 @@
   --shadow-modal: 0 24px 48px -12px #000000cc;
 }
 
+@layer base {
+  body { font-family: var(--font-sans); font-size: 14px; line-height: 20px; color: var(--color-ink); background: var(--color-canvas); }
+  :focus-visible { outline: 2px solid var(--color-brand-700); outline-offset: 2px; }
+  [data-theme="dark"] :focus-visible { outline-color: var(--color-brand-500); }
+  @media (width < 48rem) { input, select, textarea { font-size: 16px; line-height: 24px; } }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+}
+
+/* Jagoan UI — utilitas tambahan (gradasi, ilustrasi, animasi, pola baris). Ditempel apa adanya oleh build-tailwind.py ke akhir tailwind.css. */
+
 /* Gradasi untuk sorotan (banner, peringatan tagihan, kartu gelap). Berbasis token, jadi ikut berubah di mode gelap. */
 @utility grad-brand { background-image: linear-gradient(105deg, var(--jh-brand-50) 0%, color-mix(in srgb, var(--jh-brand-200) 55%, var(--jh-brand-50)) 100%); }
 @utility grad-warn { background-image: linear-gradient(105deg, var(--jh-warning-subtle) 0%, color-mix(in srgb, var(--jh-warning-border) 55%, var(--jh-warning-subtle)) 100%); }
@@ -353,14 +364,6 @@
   :not(.row-line) + &:not(:first-child)::before { left: 0; right: 0; }
 }
 @utility promo-in { animation: promo-in 0.35s ease-out; }
-
-@layer base {
-  body { font-family: var(--font-sans); font-size: 14px; line-height: 20px; color: var(--color-ink); background: var(--color-canvas); }
-  :focus-visible { outline: 2px solid var(--color-brand-700); outline-offset: 2px; }
-  [data-theme="dark"] :focus-visible { outline-color: var(--color-brand-500); }
-  @media (width < 48rem) { input, select, textarea { font-size: 16px; line-height: 24px; } }
-  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
-}
 
 /* Penanda fitur AI: garis tepi bergradasi (oranye → ungu → biru), isi tetap warna permukaan. */
 @utility ai-border {

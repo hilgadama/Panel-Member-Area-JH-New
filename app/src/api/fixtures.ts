@@ -44,7 +44,7 @@ export const announcements: Announcement[] = [
 ]
 
 export const attention: AttentionItem[] = [
-  { id: 'at1', kind: 'berhenti', title: 'Aplikasi twibbon-2026 berhenti', detail: 'Container berhenti 2 jam lalu di hosting tokobatiksekar.com.', actionLabel: 'Lihat detail', href: '/hosting/h1/aplikasi' },
+  { id: 'at1', kind: 'berhenti', title: 'Aplikasi Twibbon Kemerdekaan berhenti', detail: 'Container berhenti 2 jam lalu di hosting tokobatiksekar.com.', actionLabel: 'Lihat detail', href: '/hosting/h1/aplikasi' },
   { id: 'at2', kind: 'kuota', title: 'Storage tokobatiksekar.com hampir penuh', detail: '4,5 dari 5 GB terpakai. Upload file baru bisa gagal.', actionLabel: 'Upgrade paket', href: '/hosting/h1/pengaturan' },
   { id: 'at3', kind: 'dokumen', title: 'rumahkopisekar.id menunggu data pemilik', detail: 'Domain .id aktif setelah KTP atau dokumen usaha diunggah.', actionLabel: 'Lengkapi data', href: '/domain' },
 ]
@@ -62,7 +62,7 @@ export function hostingDetail(id: string): HostingDetail {
   return {
     ...base,
     usage: [
-      { label: 'CPU', used: big ? 0.3 : 0.1, total: big ? 2 : 1, unit: 'core' },
+      { label: 'CPU', used: big ? 0.3 : 0.1, total: big ? 2 : 1, unit: 'Core' },
       { label: 'RAM', used: big ? 0.8 : 0.3, total: big ? 2 : 1, unit: 'GB' },
       { label: 'Storage', used: big ? 4.5 : 1.2, total: big ? 5 : 5, unit: 'GB' },
     ],
@@ -70,19 +70,19 @@ export function hostingDetail(id: string): HostingDetail {
 }
 
 export const apps: HostingApp[] = [
-  { id: 'ap1', name: 'toko-utama', domain: 'tokobatiksekar.com', tech: 'WordPress', status: 'aktif' },
-  { id: 'ap2', name: 'blog', domain: 'blog.tokobatiksekar.com', tech: 'WordPress', status: 'aktif' },
-  { id: 'ap3', name: 'twibbon-2026', domain: 'twibbon.tokobatiksekar.com', tech: 'Docker', status: 'berhenti' },
-  { id: 'ap4', name: 'katalog-api', domain: 'api.tokobatiksekar.com', tech: 'Node.js', status: 'aktif' },
-  { id: 'ap5', name: 'landing-promo', domain: 'b6c20d5d.panel-01.xcube.id', tech: 'Kode sendiri', status: 'deploy' },
-  { id: 'ap8', name: 'promo-lebaran', domain: 'promo.tokobatiksekar.com', tech: 'WordPress', status: 'aktif' },
-  { id: 'ap9', name: 'member-area', domain: 'member.tokobatiksekar.com', tech: 'Node.js', status: 'aktif' },
-  { id: 'ap10', name: 'katalog-2025', domain: 'arsip.tokobatiksekar.com', tech: 'Kode sendiri', status: 'berhenti' },
-  { id: 'ap11', name: 'reseller', domain: 'reseller.tokobatiksekar.com', tech: 'CMS', app: 'PrestaShop', status: 'aktif' },
-  { id: 'ap12', name: 'kasir-web', domain: 'kasir.tokobatiksekar.com', tech: 'Docker', status: 'aktif' },
-  { id: 'ap13', name: 'undangan-digital', domain: 'undangan.tokobatiksekar.com', tech: 'Kode sendiri', status: 'aktif' },
-  { id: 'ap14', name: 'galeri-motif', domain: 'galeri.tokobatiksekar.com', tech: 'WordPress', status: 'aktif' },
-  { id: 'ap15', name: 'tracker-order', domain: 'order.tokobatiksekar.com', tech: 'Node.js', status: 'aktif' },
+  { id: 'ap1', name: 'Toko Batik Sekar', domain: 'tokobatiksekar.com', tech: 'WordPress', status: 'aktif' },
+  { id: 'ap2', name: 'Blog Batik Sekar', domain: 'blog.tokobatiksekar.com', tech: 'WordPress', status: 'aktif' },
+  { id: 'ap3', name: 'Twibbon Kemerdekaan', domain: 'twibbon.tokobatiksekar.com', tech: 'Docker', status: 'berhenti' },
+  { id: 'ap4', name: 'API Katalog', domain: 'api.tokobatiksekar.com', tech: 'Node.js', status: 'aktif' },
+  { id: 'ap5', name: 'Landing Promo', domain: 'b6c20d5d.panel-01.xcube.id', tech: 'Kode sendiri', status: 'deploy' },
+  { id: 'ap8', name: 'Promo Lebaran', domain: 'promo.tokobatiksekar.com', tech: 'WordPress', status: 'aktif' },
+  { id: 'ap9', name: 'Member Area', domain: 'member.tokobatiksekar.com', tech: 'Node.js', status: 'aktif' },
+  { id: 'ap10', name: 'Arsip Katalog 2025', domain: 'arsip.tokobatiksekar.com', tech: 'Kode sendiri', status: 'berhenti' },
+  { id: 'ap11', name: 'Toko Reseller', domain: 'reseller.tokobatiksekar.com', tech: 'CMS', app: 'PrestaShop', status: 'aktif' },
+  { id: 'ap12', name: 'Kasir Web', domain: 'kasir.tokobatiksekar.com', tech: 'Docker', status: 'aktif' },
+  { id: 'ap13', name: 'Undangan Digital', domain: 'undangan.tokobatiksekar.com', tech: 'Kode sendiri', status: 'aktif' },
+  { id: 'ap14', name: 'Galeri Motif', domain: 'galeri.tokobatiksekar.com', tech: 'WordPress', status: 'aktif' },
+  { id: 'ap15', name: 'Lacak Pesanan', domain: 'order.tokobatiksekar.com', tech: 'Node.js', status: 'aktif' },
 ]
 
 export const domains: DomainItem[] = [

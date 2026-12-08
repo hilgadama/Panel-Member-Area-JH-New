@@ -1,4 +1,4 @@
-import { ArrowRightLeft, Cpu, FileCode2, Globe, LayoutGrid, List, MoreHorizontal, Pencil, Search, Trash2 } from 'lucide-react'
+import { ArrowRightLeft, Cpu, ExternalLink, Eye, FileCode2, Globe, LayoutGrid, List, MoreHorizontal, Pencil, Search, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useApi } from '../api/ApiProvider'
@@ -29,12 +29,18 @@ export function loadView(): SiteView {
 export function saveView(v: SiteView) { try { localStorage.setItem(VIEW_KEY, v) } catch { /* abaikan */ } }
 
 /** Ilustrasi pengganti tangkapan layar: warna tetap per nama, dengan inisial dan ikon jenis. Daftar memakai persegi panjang. */
-export function SiteThumb({ site, large }: { site: Pick<SiteItem, 'domain' | 'tech'>; large?: boolean }) {
+/** Judul kartu: nama website; website lama tanpa nama memakai domain. */
+export const siteTitle = (s: Pick<SiteItem, 'name' | 'domain'>) => s.name.trim() || s.domain
+
+/** Inisial dari nama website: huruf awal dua kata pertama, atau dua huruf pertama bila satu kata. */
+const initials = (t: string) => { const w = t.split(/[\s._-]+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : t.slice(0, 2)).toUpperCase() }
+
+export function SiteThumb({ site, large }: { site: Pick<SiteItem, 'name' | 'domain' | 'tech'>; large?: boolean }) {
   const hash = [...site.domain].reduce((a, c) => a + c.charCodeAt(0), 0)
   const Icon = ICON[site.tech]
   return (
     <span role="img" aria-label={`Thumbnail ${site.domain}`} className={cn('relative grid shrink-0 place-items-center overflow-hidden border border-line font-bold text-ink-secondary transition-transform duration-200 motion-reduce:transition-none', TINTS[hash % TINTS.length], large ? 'aspect-[2/1] w-full rounded-lg text-title group-hover:scale-[1.02]' : 'h-12 w-20 rounded-sm text-body max-sm:w-16')}>
-      {site.domain.slice(0, 2).toUpperCase()}
+      {initials(siteTitle(site))}
       <Icon size={large ? 18 : 12} aria-hidden="true" className="absolute bottom-1 right-1 text-ink-muted" />
     </span>
   )
@@ -64,7 +70,7 @@ export function SiteToolbar({ query, onQuery, view, onView, actions, status }: {
     <div className="mb-4 flex flex-wrap items-center gap-3">
       <div className="relative min-w-52 flex-1">
         <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
-        <TextInput type="search" aria-label="Cari website" placeholder="Cari nama website" value={query} onChange={(e) => onQuery(e.target.value)} className="!rounded-pill !border-line-2 !pl-10 transition-shadow hover:!border-line-strong" />
+        <TextInput type="search" aria-label="Cari website" placeholder="Cari nama atau domain website" value={query} onChange={(e) => onQuery(e.target.value)} className="!rounded-pill !border-line-2 !pl-10 transition-shadow hover:!border-line-strong" />
       </div>
       {status && (
         <div className="w-36 max-sm:w-full">
@@ -133,16 +139,43 @@ export function SiteMenu({ site }: { site: SiteItem }) {
   )
 }
 
-/** Tombol logo WordPress (abu-abu sesuai panduan merek) yang membuka wp-admin di tab baru; keterangan muncul di atasnya saat hover atau fokus. */
-export function WpAdminLink({ domain }: { domain: string }) {
+const ICON_BTN = 'grid size-8 place-items-center rounded-xs border border-line-2 bg-surface text-ink-muted shadow-item transition-colors hover:bg-surface-subtle hover:text-ink motion-reduce:transition-none'
+const WP_ICON = <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" className="shrink-0 fill-current"><path d={siWordpress.path} /></svg>
+
+/** Keterangan kecil di atas tombol ikon, muncul saat hover atau fokus. */
+function HoverTip({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <span className="group/wp relative z-10 inline-flex shrink-0">
-      <a href={`https://${domain}/wp-admin`} target="_blank" rel="noreferrer" aria-label={`Buka WP Admin ${domain}`}
-        className="grid size-8 place-items-center rounded-xs border border-line-2 bg-surface text-ink-muted shadow-item transition-colors hover:bg-surface-subtle hover:text-ink motion-reduce:transition-none">
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" className="fill-current"><path d={siWordpress.path} /></svg>
-      </a>
-      <span aria-hidden="true" className="pointer-events-none invisible absolute bottom-full left-1/2 mb-2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-sm bg-ink px-2.5 py-1.5 text-caption font-medium text-surface opacity-0 shadow-overlay transition-all duration-150 group-focus-within/wp:visible group-focus-within/wp:translate-y-0 group-focus-within/wp:opacity-100 group-hover/wp:visible group-hover/wp:translate-y-0 group-hover/wp:opacity-100 motion-reduce:transition-none">Buka WP Admin</span>
+    <span className="group/tip relative z-10 inline-flex shrink-0">
+      {children}
+      <span aria-hidden="true" className="pointer-events-none invisible absolute bottom-full left-1/2 mb-2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-sm bg-ink px-2.5 py-1.5 text-caption font-medium text-surface opacity-0 shadow-overlay transition-all duration-150 group-focus-within/tip:visible group-focus-within/tip:translate-y-0 group-focus-within/tip:opacity-100 group-hover/tip:visible group-hover/tip:translate-y-0 group-hover/tip:opacity-100 motion-reduce:transition-none">{label}</span>
     </span>
+  )
+}
+
+/** Tombol mata: membuka website di tab baru untuk melihat tampilannya seperti pengunjung. */
+export function PreviewLink({ domain }: { domain: string }) {
+  return (
+    <HoverTip label="Pratinjau website">
+      <a href={`https://${domain}`} target="_blank" rel="noreferrer" aria-label={`Pratinjau ${domain}`} className={ICON_BTN}><Eye size={16} aria-hidden="true" /></a>
+    </HoverTip>
+  )
+}
+
+/** Tombol ke wp-admin di tab baru. Logo abu-abu sesuai panduan merek. `labeled` menampilkan tulisan dan ikon tab baru; tanpa itu hanya logo dengan keterangan saat hover (untuk tempat sempit). */
+export function WpAdminLink({ domain, labeled }: { domain: string; labeled?: boolean }) {
+  const href = `https://${domain}/wp-admin`
+  if (labeled) {
+    return (
+      <a href={href} target="_blank" rel="noreferrer" aria-label={`Buka WP Admin ${domain}`}
+        className="relative z-10 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xs border border-line-2 bg-surface px-3 text-caption-strong text-ink shadow-item transition-colors hover:bg-surface-subtle motion-reduce:transition-none">
+        <span className="text-ink-muted">{WP_ICON}</span>Buka WP Admin<ExternalLink size={13} aria-hidden="true" className="text-ink-muted" />
+      </a>
+    )
+  }
+  return (
+    <HoverTip label="Buka WP Admin">
+      <a href={href} target="_blank" rel="noreferrer" aria-label={`Buka WP Admin ${domain}`} className={ICON_BTN}>{WP_ICON}</a>
+    </HoverTip>
   )
 }
 
@@ -158,6 +191,8 @@ export function SiteResults({ rows, view, label, showHosting, id }: { rows: Site
   const current = Math.min(page, pages)
   const shown = rows.slice((current - 1) * size, current * size)
   const sub = (r: SiteItem) => (showHosting ? `${r.app ?? r.tech} · ${r.hostingName}` : (r.app ?? r.tech))
+  /** Baris kedua: domain lengkap, lalu jenis yang lebih pudar. */
+  const meta = (r: SiteItem) => <span className="block truncate text-caption text-ink-secondary">{r.domain}<span className="text-ink-muted"> · {sub(r)}</span></span>
   const href = (r: SiteItem) => `/hosting/${r.hostingId}/website/${r.id}`
   const manage = (r: SiteItem, full?: boolean) => <LinkButton to={href(r)} variant="secondary" size="sm" full={full} className="relative z-10" aria-label={`Kelola ${r.domain}`}>Kelola</LinkButton>
   return (
@@ -167,9 +202,9 @@ export function SiteResults({ rows, view, label, showHosting, id }: { rows: Site
           {shown.map((r) => (
             <li key={r.id} className="group relative flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-surface p-3 transition-all duration-150 hover:-translate-y-px hover:border-brand-500 hover:shadow-[0_6px_20px_#1f1d1b14] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
               <SiteThumb site={r} />
-              <div className="min-w-0 flex-1 basis-40"><Link to={href(r)} className={cn('block truncate font-semibold text-ink', stretch)}>{r.domain}</Link><span className="block truncate text-caption text-ink-muted">{sub(r)}</span></div>
+              <div className="min-w-0 flex-1 basis-40"><Link to={href(r)} aria-label={`${siteTitle(r)}, ${r.domain}`} className={cn('block truncate font-semibold text-ink', stretch)}>{siteTitle(r)}</Link>{meta(r)}</div>
               {/* WP Admin dan Kelola muncul saat baris di-hover atau difokus; di layar sentuh selalu tampil. */}
-              <div className="pointer-events-none flex items-center gap-2 opacity-0 transition-opacity duration-150 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-has-[[aria-expanded=true]]:pointer-events-auto group-has-[[aria-expanded=true]]:opacity-100 max-md:pointer-events-auto max-md:opacity-100 motion-reduce:transition-none">{r.tech === 'WordPress' && <WpAdminLink domain={r.domain} />}{manage(r)}</div>
+              <div className="pointer-events-none flex items-center gap-2 opacity-0 transition-opacity duration-150 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-has-[[aria-expanded=true]]:pointer-events-auto group-has-[[aria-expanded=true]]:opacity-100 max-md:pointer-events-auto max-md:opacity-100 motion-reduce:transition-none">{r.status === 'aktif' && <PreviewLink domain={r.domain} />}{r.tech === 'WordPress' && <WpAdminLink domain={r.domain} labeled />}{manage(r)}</div>
               <div className="flex items-center gap-2"><Badge tone={SITE_STATUS[r.status].tone} dot>{SITE_STATUS[r.status].label}</Badge><SiteMenu site={r} /></div>
             </li>
           ))}
@@ -180,7 +215,7 @@ export function SiteResults({ rows, view, label, showHosting, id }: { rows: Site
             <li key={r.id}>
               <Card className="group relative flex h-full flex-col gap-3 p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-[0_6px_20px_#1f1d1b14] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
                 <SiteThumb site={r} large />
-                <Link to={href(r)} className={cn('block min-w-0 truncate font-semibold text-ink', stretch)}>{r.domain}</Link>
+                <div className="min-w-0"><Link to={href(r)} aria-label={`${siteTitle(r)}, ${r.domain}`} className={cn('block truncate font-semibold text-ink', stretch)}>{siteTitle(r)}</Link><span className="block truncate text-caption text-ink-secondary">{r.domain}</span></div>
                 {/* Info (jenis dan status) bertukar jadi tombol Kelola dan menu saat kartu di-hover atau difokus. */}
                 <div className="mt-auto grid">
                   <div className="col-start-1 row-start-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 transition-opacity duration-150 group-hover:opacity-0 group-focus-within:opacity-0 group-has-[[aria-expanded=true]]:opacity-0 motion-reduce:transition-none">

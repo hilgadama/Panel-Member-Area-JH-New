@@ -108,9 +108,9 @@ function HostingMenu({ id }: { id: string }) {
             className={cn('flex min-h-9 w-full cursor-pointer items-center rounded-sm border-0 bg-transparent px-2.5 text-left hover:bg-hover', h.id === id && 'font-bold')}>{h.serviceName ?? 'Web Hosting'}</button>
         ))}
       </Dropdown>
-      <div className="mb-2 flex h-8 items-center gap-2 rounded-sm border border-sidebar-child px-2.5 text-sidebar-muted focus-within:border-brand-500">
+      <div className="mb-2 flex h-9 items-center gap-2 rounded-sm border border-transparent bg-surface px-2.5 text-ink-muted shadow-item transition-shadow focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/30 motion-reduce:transition-none">
         <Search size={14} aria-hidden="true" /><label htmlFor="cari-menu" className="sr-only">Cari menu hosting</label>
-        <input id="cari-menu" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari menu…" className="min-w-0 flex-1 border-0 bg-transparent text-sidebar-ink outline-none placeholder:text-sidebar-muted" />
+        <input id="cari-menu" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari menu…" className="min-w-0 flex-1 border-0 bg-transparent text-ink outline-none placeholder:text-ink-muted" />
       </div>
       <SectionList sections={items} href={(slug) => to(id, slug)} counts={{ aplikasi: sites?.length }} />
       {items.length === 0 && <p className="px-2.5 py-3 text-caption text-sidebar-muted">Menu tidak ditemukan.</p>}

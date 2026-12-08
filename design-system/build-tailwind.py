@@ -29,7 +29,7 @@ L += ["@theme inline {", "  --color-*: initial; /* hanya warna Jagoan UI */"]
 L += [f"  --color-{x['name']}: var(--jh-{x['name']});" for x in colors]
 L += ["}", "", "@theme {"]
 fam = t["type"]["families"]
-L += [f"  --font-sans: {fam['sans']};", f"  --font-mono: {fam['mono']};", "  --text-*: initial;"]
+L += [f"  --font-sans: {fam['sans']};", "  /* Semua teks memakai Karla, termasuk kode dan nilai teknis, agar konsisten. */", f"  --font-mono: {fam['mono']};", "  --text-*: initial;"]
 for g in t["type"]["groups"]:
     for s in g["styles"]:
         n = s["name"]
@@ -55,5 +55,7 @@ L += ["""@layer base {
   @media (width < 48rem) { input, select, textarea { font-size: 16px; line-height: 24px; } }
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
 }"""]
+# Utilitas tambahan (gradasi, ilustrasi, animasi) ditulis tangan di utilities.css dan ditempel apa adanya.
+L += ["", open(os.path.join(HERE, "project", "utilities.css")).read().rstrip()]
 open(os.path.join(HERE, "project", "tailwind.css"), "w").write("\n".join(L) + "\n")
 print("tailwind.css:", len(L), "baris")

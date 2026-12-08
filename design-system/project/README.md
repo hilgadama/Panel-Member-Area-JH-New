@@ -18,7 +18,7 @@ Ikuti gaya bahasa jagoanhosting.com: santai, akrab, langsung ke manfaat. Contoh 
 - Pesan error menjelaskan apa yang salah dan cara memperbaikinya, tanpa menyalahkan: "Nama domain ini sudah dipakai. Coba ekstensi .co.id atau .id."
 - Pakai Bahasa Indonesia untuk semua label menu dan tombol. Jangan campur "Quick Search", "My Domain", "Register". Istilah yang memang dikenal pelanggan tetap boleh: domain, hosting, VPS, email, DNS, SSL.
 - Format: tanggal `5 Des 2026`, jam `14.30 WIB`, uang `Rp 300.000` (spasi setelah Rp, titik ribuan, sama dengan situs: "Rp 25.000/bln"), ukuran `6,4 GB` (koma desimal).
-- Sentence case untuk judul dan tombol. Kapital penuh hanya lewat style `overline`.
+- Judul dan kalimat memakai sentence case. **Label tombol dan judul kolom tabel memakai Kapital Di Awal Kata** ("Bayar Sekarang", "Nama Website"); komponen `Button` dan `DataList` sudah menerapkannya otomatis. Kapital penuh hanya lewat style `overline`.
 - Tanpa emoji di UI.
 
 | Hindari | Pakai |
@@ -63,11 +63,14 @@ Light adalah tema default. Dark tersedia sebagai pilihan pengguna (`data-theme="
 
 ## Tipografi
 
-Satu keluarga: **Karla** (Google Fonts, bobot 400, 500, 600, 700). Lima ukuran saja: 32, 20, 16, 14, 12. **Ukuran default teks adalah 14px (`body`).**
+Satu keluarga untuk **semua** teks, termasuk nilai teknis: **Karla** (variable font, dipakai bobot 400–700). Skala ukuran: 56, 38, 32, 24, 20, 16, 14, 12. **Ukuran default teks adalah 14px (`body`).**
 
 | Style | Ukuran / line height | Bobot | Dipakai untuk |
 |---|---|---|---|
-| `display` | 32 / 40 | 700 | Judul halaman (≥ md), satu per halaman |
+| `display-xl` | 56 / 56 | 700, -0.02em | Angka atau kata besar di halaman khusus (galat, sambutan) |
+| `hero` | 38 / 46 | 700, -0.01em | Judul hero di Beranda pelanggan baru |
+| `display` | 32 / 40 | 700 | Judul halaman marketing dan empty state besar |
+| `page` | 24 / 32 | 700, -0.01em | **Judul halaman panel (≥ md)**, mis. "Hosting Toko Batik"; mobile memakai `display-mobile` |
 | `heading` | 20 / 28 | 700 | Judul section, modal, halaman detail (≥ md) |
 | `display-mobile` | 20 / 28 | 700 | Judul halaman di mobile |
 | `heading-mobile` | 16 / 24 | 700 | Judul section di mobile |
@@ -81,12 +84,12 @@ Satu keluarga: **Karla** (Google Fonts, bobot 400, 500, 600, 700). Lima ukuran s
 | `input-mobile` | 16 / 24 | 400 | Isi input di mobile (cegah zoom iOS) |
 | `caption` | 12 / 16 | 400 | Helper, metadata, timestamp |
 | `caption-strong` | 12 / 16 | 700 | Badge status, counter |
-| `overline` | 12 / 16 | 700, +0.06em, kapital | Label grup sidebar, header kolom |
+| `overline` | 12 / 16 | 700, +0.06em, kapital | Label grup sidebar |
 
-- Muat Karla dengan `https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600;700&display=swap`, selalu dengan fallback `font-sans`.
+- Karla dibundel bersama app lewat paket `@fontsource-variable/karla` (tidak memuat dari Google Fonts), selalu dengan fallback `font-sans`.
 - Angka yang berbaris (tabel, tagihan, pemakaian) pakai `tabular-nums`.
-- Nilai teknis yang disalin atau diketik persis (IP, nameserver, record DNS, token, docker image, environment variables) pakai `mono` atau `mono-sm`. Ini font monospace bawaan sistem, bukan webfont, jadi tidak menambah beban muat. Nilai yang bisa disalin selalu punya tombol salin.
-- Jangan membuat ukuran di luar lima ukuran ini. Butuh penekanan? Naikkan bobot, bukan ukuran.
+- Nilai teknis yang disalin atau diketik persis (IP, nameserver, record DNS, token, docker image, environment variables) pakai `mono` atau `mono-sm`. Sejak revisi Desember 2026 keduanya juga memakai Karla (bukan monospace) supaya seluruh panel konsisten; bedakan nilai teknis dengan `tabular-nums` dan bobot tebal. Nilai yang bisa disalin selalu punya tombol salin.
+- Jangan membuat ukuran di luar skala ini. Butuh penekanan? Naikkan bobot atau ubah warna, bukan ukuran.
 
 ## Responsive dan mobile
 
@@ -113,50 +116,104 @@ Mobile-first. Breakpoint sama dengan default Tailwind: `bp-sm` 640, `bp-md` 768,
 
 - Spasi basis 4px: `space-1` 4, `space-2` 8, `space-3` 12, `space-4` 16, `space-5` 20, `space-6` 24, `space-8` 32, `space-10` 40, `space-12` 48. Di Tailwind, `p-4` = 16px.
 - Tinggi kontrol: `control-sm` 32, `control-md` 40, `control-lg` 48 (sama dengan hPanel).
-- Radius lembut dan konsentris: `radius-xs` 6 (checkbox, tombol sm), `radius-sm` 10 (tombol, input, banner, item nav, sumur ilustrasi), `radius-md` 12 (dropdown, toast, tile ikon, panel konten), `radius-lg` 18 (kartu, panel chat), `radius-xl` 22 (modal, sheet), `radius-pill` (badge, chip, segmented tema, avatar, tombol chat). Elemen di dalam elemen lain memakai radius luar dikurangi jaraknya, supaya sudutnya sejajar.
+- Radius lembut dan konsentris: `radius-xs` 6 (checkbox, tombol sm), `radius-sm` 10 (tombol, input, banner, item nav, sumur ilustrasi), `radius-md` 12 (dropdown, toast, tile ikon, panel konten), `radius-lg` 18 (panel chat, sumur ilustrasi besar), `radius-xl` 22 (kartu, tabel, modal, sheet), `radius-pill` (badge, chip, segmented tema, avatar, tombol chat). Elemen di dalam elemen lain memakai radius luar dikurangi jaraknya, supaya sudutnya sejajar.
 - Kartu diam: border `line`, tanpa bayangan. `shadow-raised` untuk kartu yang bisa diklik saat hover; `shadow-overlay` untuk dropdown, popover, command menu ⌘K, toast; `shadow-modal` untuk modal dan sheet.
 - Fokus keyboard: outline 2px `brand-600` (dark: `brand-500`) dengan jarak 2px (`focus-ring`). Jangan menghapus outline tanpa pengganti.
 
-## Komponen dasar
+## Komponen
 
-Ukuran tinggi mengikuti hPanel (tombol 32/40/48px, input 40px); sudut lebih lembut dari hPanel sesuai skala radius di atas.
+Semua komponen di bawah sudah terimplementasi di app (`app/src/components/ui/`) dan punya kartu preview di `components/<Nama>/preview.html`. Kartu preview **dibuat otomatis dari komponen React aslinya** dengan `npm --prefix app run ds:previews`, memakai CSS app yang sama (`components/bundle.css`, otomatis dimuat di halaman design system), jadi tampilannya selalu sama dengan produk. Panduan tiap komponen (`components/<Nama>/README.md`) juga ditulis ulang dari bagian ini. Setelah mengubah komponen atau teks di bagian ini, jalankan perintah itu lagi.
+
+Ukuran tinggi mengikuti hPanel (tombol 32/40/48px, input 40px).
 
 ### Button
 
-Hierarki praktis: **primary** satu per halaman (tidak pernah di dalam baris tabel atau daftar); **secondary** untuk aksi lain dan aksi per baris; **ghost** untuk Batal, Tutup, dan aksi tersier; **icon** (`IconButton`) hanya dengan label; **danger** hanya di dialog konfirmasi hapus; `onDark` hanya di atas `card-dark`.
+Hierarki: **primary** satu per halaman (pengecualian: aksi yang sama berulang di tiap grup, mis. "Buat Website" per hosting, ditandai `data-repeat`); **secondary** untuk aksi lain dan aksi per baris; **ghost** untuk Batal, Tutup, aksi tersier; **danger** untuk Hapus dan Perpanjang yang mendesak; `onDark` hanya di atas `card-dark`.
 
 | Varian | Tampilan | Dipakai untuk |
 |---|---|---|
-| Primary | Fill `brand-500`, teks `on-brand`, highlight tipis `shadow-raised`, hover `brand-600` | Satu aksi utama per area: Bayar sekarang, Pesan, Simpan |
-| Outline | Latar `surface`, border 1px `brand-600`, teks `brand-700`, hover `brand-50` | Aksi kedua yang tetap penting: Kelola, Perpanjang |
-| Secondary | Latar `surface`, border 1px `line-strong`, teks `ink`, hover `surface-subtle` | Aksi netral: Batal, Filter, Ekspor |
-| Text | Tanpa latar, teks `brand-700`, hover `brand-50` | Lihat semua, Ubah, aksi di header kartu |
-| Danger | Fill `critical`, teks `on-critical` | Hapus, Batalkan layanan. Selalu lewat konfirmasi |
-| Icon | Kotak sama sisi, varian Secondary atau Text, wajib `aria-label` | Tutup, menu titik tiga, salin |
+| Primary | Fill `brand-500`, teks `on-brand`, `shadow-raised`, hover `brand-600`. Tambah `btn-shine` untuk kilau saat hover di CTA utama | Bayar Sekarang, Buat Website, Simpan |
+| Secondary | Latar `surface`, border `line-2`, `shadow-item`, hover `surface-subtle` + border `line-strong` | Kelola, Detail, Lihat Semua |
+| Secondary aksen | Secondary dengan teks dan ikon `brand-600` | Beli Hosting Baru |
+| Ghost | Tanpa latar dan border, teks `ink-secondary`, hover `hover` | Batal, Tutup |
+| Danger | Fill `critical`, teks `on-critical` | Hapus Situs, Perpanjang (alert terminated) |
+| onDark | Fill `on-card-dark`, teks `card-dark` | Tombol di kartu aksen gelap |
 
-- Ukuran: sm 32 (padding x 12, `button`), md 40 (padding x 16, `button`, default desktop), lg 48 (padding x 20, `button-lg`, default mobile dan checkout).
-- Sudut `radius-sm` 10px (sm: `radius-xs` 6px). Ikon `icon-sm` di kiri label dengan jarak 8px.
-- Loading: label tetap, spinner menggantikan ikon kiri, tombol tidak bisa diklik ulang. Disabled: latar `surface-subtle`, teks `ink-muted`, tanpa border berwarna.
+- Ukuran: **sm** 32 (padding x 12, `radius-xs`, **teks 12px** `caption-strong`), **md** 40 (padding x 16, `radius-sm`, `button`), **lg** 48 (padding x 20, `button-lg`).
+- Label otomatis **Kapital Di Awal Kata**. Ikon di kiri atau kanan label, jarak 8px.
+- Nonaktif: opasitas 50%, kursor not-allowed.
 - Di mobile, tombol aksi utama form dan banner penuh lebar.
 
-### Card
+### IconButton
 
-- Latar `surface`, border 1px `line`, sudut `radius-lg` 18px, padding `card-padding` (mobile `card-padding-mobile`). Kartu produk punya sumur ilustrasi di atas: latar `surface-subtle`, sudut `radius-sm`, berjarak 8px dari tepi kartu.
-- Header: tile ikon produk `icon-tile` 40px (latar `brand-50`, ikon `brand-500`, sudut `radius-md`) + judul `title` + keterangan `caption` di `ink-muted`; aksi `Text` button di kanan ("Lihat semua").
-- Isi kartu adalah daftar baris dengan divider `line`, bukan kartu di dalam kartu. Baris yang bisa diklik dapat hover `surface-subtle`.
-- Kartu dengan data kosong menampilkan empty state ringkas di dalam kartu (ilustrasi kecil, satu kalimat, satu tombol Outline), atau disembunyikan di Home bila pelanggan belum punya produk itu.
-- Varian **Promo/Upsell**: latar `brand-50`, border `brand-200`, ilustrasi di kanan. Maksimal satu per halaman.
-- Varian **Terpilih** (pilih paket, pilih metode bayar): border 2px `brand-600`, latar `brand-50`.
+Tombol ikon tanpa tulisan, hanya untuk aksi yang sudah dikenal (Tutup, Salin, Ubah, menu titik tiga). Label wajib dan otomatis jadi tooltip. Varian ghost (default), secondary, primary (hanya tombol kirim chat); ukuran md 36 dan sm 32.
+
+### Badge
+
+Pill setinggi 20px, `caption-strong`. Tone: `ok` (Aktif), `warn` (Jatuh tempo), `crit` (Akan terminated, Suspend), `info` (Sedang deploy), `brand` (Baru, Populer), `neutral` (Berhenti, hitungan). Titik di depan untuk status layanan. Status selalu berupa kata, tidak pernah hanya warna.
 
 ### Banner
 
-- Penuh lebar di area konten, sudut `radius-sm` 10px, padding 12×16, border 1px `*-border`, latar `*-subtle`.
-- Isi: ikon status `icon-md` di kiri (warna status), judul `label` + deskripsi `body` di `ink-secondary`, aksi di kanan.
-- Varian: `info`, `success`, `warning`, `critical`, dan `brand` (pengumuman, fitur baru).
-- Aksi utama pakai Primary button size sm/md (mis. "Bayar sekarang"); aksi tambahan pakai Text button.
-- Banner yang terkait uang atau layanan berhenti (tagihan jatuh tempo, suspend) **tidak bisa ditutup**. Banner informasi dan pengumuman boleh punya tombol tutup (Icon button).
-- Di mobile: ikon dan teks di atas, tombol penuh lebar di bawah.
-- Maksimal dua banner bertumpuk. Lebih dari itu, gabungkan jadi satu ringkasan ("3 hal perlu kamu urus") yang mengarah ke daftar.
+- Penuh lebar, `radius-sm`, padding 12×16, border `*-border`, latar **gradasi lembut** `grad-brand`, `grad-warn`, `grad-crit`, `grad-info`, `grad-ok`.
+- Isi: ikon status 20px, judul tebal + deskripsi `ink-secondary`, aksi di kanan (sm). Tone `warn` dan `crit` memakai `role="alert"`.
+- **Alert ringkas** (mis. hosting akan terminated): satu kalimat tanpa judul, ikon di lingkaran `critical` dengan cincin `critical/15`, satu tombol Danger "Perpanjang".
+- Banner terkait uang atau layanan berhenti tidak bisa ditutup. Maksimal dua banner bertumpuk.
+
+### Card
+
+- Latar `surface`, border `line`, sudut **`radius-xl` 22**, tanpa bayangan saat diam. Kartu yang bisa diklik: hover border `brand-500` + terangkat 1px + `shadow-raised`.
+- `CardHeader`: judul `title` + deskripsi opsional `caption` `ink-muted` + aksi di kanan. Penjelasan istilah boleh lewat ikon (i) di samping judul alih-alih deskripsi.
+- Isi berupa **baris label–nilai** (`row-line`): label `ink-muted` di kiri, nilai tebal `tabular-nums` di kanan, garis pemisah tidak menyentuh tepi kartu, tombol Salin atau Ubah (ikon) di ujung baris.
+- `DarkCard`: latar `grad-dark`, teks `on-card-dark`, satu per halaman.
+
+### Input dan Field
+
+- `Field` membungkus label (`label`, 600), kontrol, dan hint (`caption` `ink-muted`) atau error (`caption-strong` `critical` dengan ikon segitiga). Tanda "(opsional)" di samping label.
+- `TextInput`, `TextArea`, `Select`: tinggi 40 (mobile 48, teks 16px), `radius-sm`, border `line-strong`, fokus border `brand-500` + ring `brand-50`. Error: border `critical`.
+- **Pencarian di toolbar**: bentuk pill, ikon kaca pembesar di kiri, border tipis `line-2` (hover `line-strong`), tanpa pembungkus putih.
+
+### Selection
+
+- `Switch` 36×20: aktif `brand-500`, mati `line-2`.
+- `RadioOption`: kartu pilihan, terpilih = border dan ring `brand-500`, latar `brand-50`; boleh membawa badge di kanan.
+
+### Tabs
+
+- `UnderlineTabs` untuk pindah isi halaman: garis bawah `brand-500` pada tab aktif, angka hitungan `ink-muted`.
+- `SegmentedTabs` untuk filter daftar: wadah `hover`, tab aktif `surface` + `shadow-item`.
+
+### Dropdown
+
+Menu titik tiga dan menu akun. Panel `radius-md`, border `line`, `shadow-overlay`, item 36px dengan ikon 16px; item berbahaya berwarna `critical`. Panel **dirender di ujung dokumen (portal, z-50)** sehingga selalu di depan kartu dan sidebar, dan membalik ke atas atau kiri bila tidak muat.
+
+### DataList (tabel)
+
+Tabel berbasis grid: header `caption-strong` `ink-muted` Kapital Di Awal Kata, baris `row-line`, kolom aksi selebar tetap supaya semua baris sejajar. Header bisa diurutkan (ikon panah, `aria-sort`). Di HP tiap baris menjadi kartu dengan label di samping nilai. Hover baris memakai `hover` (sedikit lebih gelap dari latar).
+
+### Pagination
+
+Ukuran halaman (Select pill) dan rentang "1 ke 10 dari 42" di kiri, navigasi IconButton sm di kanan. Disembunyikan bila data muat dalam satu halaman.
+
+### Progress dan donut pemakaian
+
+- `ProgressBar` 6px pill, tone brand, ok, warn, crit, animasi tumbuh saat muncul.
+- **Donut pemakaian resource** (Ringkasan hosting): piringan bergaris tepi dengan bayangan lembut, pita oranye (terpakai) bertepi `brand-600`, pita abu (sisa), lingkaran tengah terangkat berisi persentase. Hover bagian mana pun membesarkannya 7% dan mengganti angka tengah (terpakai/tersisa); angka di samping ikut berwarna oranye. Label resource di atas chart, satuan selalu ditulis ("0,3 Core").
+
+### Tooltip
+
+Latar `ink`, teks `surface` `caption`, `radius-sm`, muncul saat hover atau fokus. `InfoTip` (ikon i 14px) untuk menjelaskan istilah teknis dengan bahasa sederhana; tooltip kecil di atas tombol ikon (mis. "Buka WP Admin", "Pratinjau website").
+
+### Toast
+
+Pill gelap `ink` `radius-md` di bawah tengah layar, ikon centang `online` untuk sukses. Hilang otomatis setelah 3,5 detik.
+
+### Skeleton
+
+Blok `hover` beranimasi untuk data yang dimuat lebih dari 300ms, mengikuti bentuk isi aslinya (thumbnail, dua baris teks, tombol).
+
+### Dialog
+
+Modal `radius-xl`, `shadow-modal`, lebar maks 448px, latar belakang `ink/45`. Judul `heading`, deskripsi `ink-muted`, tombol Tutup ikon; footer Ghost (Batal) + Primary/Danger. Fokus terkunci di dalam dialog, Esc menutup. Di HP menjadi bottom sheet.
 
 ## Aset dan ikon
 
@@ -181,7 +238,7 @@ Panel dibangun dengan **Tailwind CSS v4**. Tema siap pakai ada di `project/tailw
 - Ukuran teks memakai nama style: `text-display`, `text-heading`, `text-title`, `text-body`, `text-label`, `text-button`, `text-caption`, `text-overline`. Masing-masing sudah membawa line height dan bobot.
 - Radius: `rounded-xs` 6, `rounded-sm` 10, `rounded-md` 12, `rounded-lg` 18, `rounded-xl` 22, `rounded-pill`. Bayangan: `shadow-raised`, `shadow-overlay`, `shadow-modal`.
 - Breakpoint: `sm:` `md:` `lg:` `xl:` `2xl:`, mobile-first. Contoh judul halaman: `text-display-mobile md:text-display`.
-- Tema: `data-theme="light"` atau `data-theme="dark"` di `<html>` untuk pilihan pengguna; tanpa atribut = Auto (ikut sistem). Warna semantik berganti otomatis, jadi jangan menulis `dark:bg-...` untuk warna yang sudah punya token. Ubah token di `tokens.json`, lalu jalankan `design-system/build-tailwind.py` untuk membuat ulang `tailwind.css`.
+- Tema: `data-theme="light"` atau `data-theme="dark"` di `<html>` untuk pilihan pengguna; tanpa atribut = Auto (ikut sistem). Warna semantik berganti otomatis, jadi jangan menulis `dark:bg-...` untuk warna yang sudah punya token. Ubah token di `tokens.json` (utilitas tambahan di `utilities.css`), lalu jalankan `npm --prefix app run tokens`: script membuat ulang `tailwind.css` lewat `design-system/build-tailwind.py` dan menyalinnya ke `app/src/styles/theme.css`, jadi design system dan app selalu identik.
 - Jangan menulis nilai mentah (`bg-[#EC652A]`, `p-[13px]`). Kalau butuh nilai baru, tambahkan token dulu.
 - Pola berulang (tombol, kartu, banner) dibungkus jadi komponen, bukan disalin sebagai rangkaian class.
 
