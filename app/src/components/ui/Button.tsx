@@ -2,12 +2,12 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Link, type LinkProps } from 'react-router-dom'
 import { cn } from './cn'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
-type Size = 'sm' | 'md' | 'lg'
+export type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
+export type Size = 'sm' | 'md' | 'lg'
 
-const base = 'inline-flex items-center justify-center gap-2 font-bold whitespace-nowrap border transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none'
+const base = 'inline-flex items-center justify-center gap-2 font-bold capitalize whitespace-nowrap border transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none'
 const sizes: Record<Size, string> = {
-  sm: 'h-8 px-3 rounded-xs text-button',
+  sm: 'h-8 px-3 rounded-xs text-caption-strong',
   md: 'h-10 px-4 rounded-sm text-button',
   lg: 'h-12 px-5 rounded-sm text-button-lg',
 }
@@ -17,15 +17,18 @@ const variants: Record<Variant, string> = {
   ghost: 'bg-transparent text-ink-secondary border-transparent hover:bg-hover hover:text-ink',
   danger: 'bg-critical text-on-critical border-transparent hover:opacity-90',
 }
-export const buttonClass = (variant: Variant = 'secondary', size: Size = 'md', full?: boolean) =>
-  cn(base, sizes[size], variants[variant], full && 'w-full')
+/** Tombol terang di atas kartu gelap (satu-satunya tempat secondary berlatar terang penuh). */
+const onDarkClass = 'bg-on-card-dark text-card-dark border-transparent hover:opacity-90'
 
-type Common = { variant?: Variant; size?: Size; full?: boolean; className?: string; children?: ReactNode }
+export const buttonClass = (variant: Variant = 'secondary', size: Size = 'md', full?: boolean, onDark?: boolean) =>
+  cn(base, sizes[size], onDark ? onDarkClass : variants[variant], full && 'w-full')
 
-export function Button({ variant, size, full, className, type = 'button', ...rest }: Common & ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button type={type} className={cn(buttonClass(variant, size, full), className)} {...rest} />
+type Common = { variant?: Variant; size?: Size; full?: boolean; onDark?: boolean; className?: string; children?: ReactNode }
+
+export function Button({ variant = 'secondary', size, full, onDark, className, type = 'button', ...rest }: Common & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type={type} data-variant={variant} data-on-dark={onDark ? 'true' : undefined} className={cn(buttonClass(variant, size, full, onDark), className)} {...rest} />
 }
 
-export function LinkButton({ variant, size, full, className, ...rest }: Common & LinkProps) {
-  return <Link className={cn(buttonClass(variant, size, full), className)} {...rest} />
+export function LinkButton({ variant = 'secondary', size, full, onDark, className, ...rest }: Common & LinkProps) {
+  return <Link data-variant={variant} data-on-dark={onDark ? 'true' : undefined} className={cn(buttonClass(variant, size, full, onDark), className)} {...rest} />
 }

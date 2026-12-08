@@ -1,0 +1,57 @@
+/* Jagoan UI — utilitas tambahan (gradasi, ilustrasi, animasi, pola baris). Ditempel apa adanya oleh build-tailwind.py ke akhir tailwind.css. */
+
+/* Gradasi untuk sorotan (banner, peringatan tagihan, kartu gelap). Berbasis token, jadi ikut berubah di mode gelap. */
+@utility grad-brand { background-image: linear-gradient(105deg, var(--jh-brand-50) 0%, color-mix(in srgb, var(--jh-brand-200) 55%, var(--jh-brand-50)) 100%); }
+@utility grad-warn { background-image: linear-gradient(105deg, var(--jh-warning-subtle) 0%, color-mix(in srgb, var(--jh-warning-border) 55%, var(--jh-warning-subtle)) 100%); }
+@utility grad-crit { background-image: linear-gradient(105deg, var(--jh-critical-subtle) 0%, color-mix(in srgb, var(--jh-critical-border) 55%, var(--jh-critical-subtle)) 100%); }
+@utility grad-info { background-image: linear-gradient(105deg, var(--jh-info-subtle) 0%, color-mix(in srgb, var(--jh-info-border) 55%, var(--jh-info-subtle)) 100%); }
+@utility grad-ok { background-image: linear-gradient(105deg, var(--jh-success-subtle) 0%, color-mix(in srgb, var(--jh-success-border) 55%, var(--jh-success-subtle)) 100%); }
+@utility grad-dark {
+  background-image:
+    radial-gradient(90% 140% at 100% 0%, color-mix(in srgb, var(--jh-brand-500) 42%, transparent) 0%, transparent 60%),
+    linear-gradient(135deg, color-mix(in srgb, var(--jh-card-dark) 82%, var(--jh-brand-500)) 0%, var(--jh-card-dark) 48%, color-mix(in srgb, var(--jh-card-dark) 75%, black) 100%);
+}
+
+/* Panel ilustrasi produk: warna jenuh supaya menonjol dari latar. Dekoratif, jadi memakai warna tetap yang aman di mode terang dan gelap. */
+@utility art-brand { background-image: radial-gradient(70% 90% at 85% 0%, #FFB48A66, transparent 70%), linear-gradient(135deg, #F27A44 0%, #D9531A 100%); }
+@utility art-info { background-image: radial-gradient(70% 90% at 85% 0%, #9DBBFF55, transparent 70%), linear-gradient(135deg, #3E72D6 0%, #1F4390 100%); }
+@utility art-ok { background-image: radial-gradient(70% 90% at 85% 0%, #7CE3B455, transparent 70%), linear-gradient(135deg, #1FA06C 0%, #0F6444 100%); }
+@utility art-night { background-image: radial-gradient(70% 90% at 85% 0%, #F07A4555, transparent 70%), linear-gradient(135deg, #3A2C25 0%, #1A1513 100%); }
+@utility art-dots { background-image: radial-gradient(#ffffff2e 1.2px, transparent 1.4px); background-size: 16px 16px; }
+
+@utility promo-sunrise { --promo-accent: #D9531A; background-image: radial-gradient(40% 130% at 94% 0%, #FF9A5C70, transparent 70%), radial-gradient(30% 90% at 62% 120%, #FFC79A66, transparent 70%), linear-gradient(110deg, #FFF4EC 0%, #FFDDC4 100%); }
+@utility promo-ocean { --promo-accent: #2F5FC4; background-image: radial-gradient(40% 130% at 94% 0%, #6C9BFF66, transparent 70%), radial-gradient(30% 90% at 62% 120%, #A9C4FF66, transparent 70%), linear-gradient(110deg, #EEF4FF 0%, #D2E2FF 100%); }
+@utility promo-forest { --promo-accent: #14805A; background-image: radial-gradient(40% 130% at 94% 0%, #3FC08A66, transparent 70%), radial-gradient(30% 90% at 62% 120%, #8FE0BC66, transparent 70%), linear-gradient(110deg, #ECF9F2 0%, #C9EDDB 100%); }
+@utility promo-ticket { background-color: var(--promo-accent); color: #fff; }
+@utility promo-accent { color: var(--promo-accent); }
+@keyframes promo-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes btn-shine { from { transform: translateX(-130%) skewX(-20deg); } to { transform: translateX(330%) skewX(-20deg); } }
+/* Tombol utama: kilau cahaya melintas dan bayangan hangat saat kursor di atasnya. */
+@utility btn-shine {
+  position: relative; overflow: hidden; isolation: isolate; transition: box-shadow 0.25s ease, background-color 0.15s ease;
+  &::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none; background: linear-gradient(100deg, transparent, #ffffff66, transparent); transform: translateX(-130%) skewX(-20deg); }
+  &:hover { box-shadow: 0 6px 18px #EC652A59; }
+  &:hover::after { animation: btn-shine 0.75s ease-out; }
+  @media (prefers-reduced-motion: reduce) { &:hover::after { animation: none; } }
+}
+@keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 #14805A66; } 70%, 100% { box-shadow: 0 0 0 7px #14805A00; } }
+/* Muncul dari bawah; jeda diatur lewat style animation-delay agar kartu masuk berurutan. */
+@utility fade-up { animation: fade-up 0.45s ease-out both; @media (prefers-reduced-motion: reduce) { animation: none; } }
+@utility bar-grow { transform-origin: left; animation: bar-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; @media (prefers-reduced-motion: reduce) { animation: none; } }
+@utility live-dot { animation: pulse-ring 1.8s ease-out infinite; @media (prefers-reduced-motion: reduce) { animation: none; } }
+/* Garis pemisah baris yang tidak menyentuh tepi kartu; tepat di bawah judul kartu garisnya penuh. */
+@utility row-line {
+  position: relative;
+  &:not(:first-child)::before { content: ''; position: absolute; top: 0; left: 1.25rem; right: 1.25rem; height: 1px; background: var(--color-line); pointer-events: none; }
+  :not(.row-line) + &:not(:first-child)::before { left: 0; right: 0; }
+}
+@utility promo-in { animation: promo-in 0.35s ease-out; }
+
+/* Penanda fitur AI: garis tepi bergradasi (oranye → ungu → biru), isi tetap warna permukaan. */
+@utility ai-border {
+  border-color: transparent;
+  background: linear-gradient(var(--color-surface), var(--color-surface)) padding-box, linear-gradient(120deg, #F27A44, #B65CE0 55%, #4F7BFF) border-box;
+  &:hover { background: linear-gradient(var(--color-surface-subtle), var(--color-surface-subtle)) padding-box, linear-gradient(120deg, #F27A44, #B65CE0 55%, #4F7BFF) border-box; }
+}

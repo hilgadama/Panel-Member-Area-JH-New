@@ -10,13 +10,13 @@ export function DataList<T extends { id: string }>({ rows, columns, actions, lab
   const template = columns.map((c) => c.width ?? 'minmax(0,1fr)').join(' ') + (actions ? ` ${actionsWidth}` : '')
   vars['--cols'] = template
   return (
-    <div role="table" aria-label={label} className="overflow-hidden rounded-lg border border-line">
-      <div role="row" style={vars} className="hidden gap-4 bg-surface-subtle px-5 py-2.5 text-overline font-bold uppercase text-ink-muted md:grid md:[grid-template-columns:var(--cols)]">
+    <div role="table" aria-label={label} className="overflow-hidden rounded-xl border border-line bg-surface">
+      <div role="row" style={vars} className="hidden gap-4 border-b border-line px-5 pb-2.5 pt-3.5 text-caption-strong font-semibold capitalize text-ink-muted md:grid md:[grid-template-columns:var(--cols)]">
         {columns.map((c) => <div key={c.header} role="columnheader">{c.header}</div>)}
         {actions && <div role="columnheader" className="sr-only">Aksi</div>}
       </div>
       {rows.map((r) => (
-        <div key={r.id} role="row" style={vars} className="grid grid-cols-1 gap-x-4 gap-y-1.5 border-t border-line px-4 py-3.5 md:items-center md:px-5 md:[grid-template-columns:var(--cols)]">
+        <div key={r.id} role="row" style={vars} className="grid grid-cols-1 gap-x-4 gap-y-1.5 row-line px-4 py-3.5 md:items-center md:px-5 md:[grid-template-columns:var(--cols)]">
           {columns.map((c) => (
             <div key={c.header} role="cell" className={cn('flex min-w-0 items-center justify-between gap-3 md:block', c.primary && 'max-md:flex-col max-md:items-start max-md:justify-start', c.className)}>
               {!c.primary && <span className="text-caption text-ink-muted md:hidden">{c.header}</span>}

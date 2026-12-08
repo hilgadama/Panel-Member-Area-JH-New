@@ -1,34 +1,68 @@
-import { Cpu, Globe, Home, LifeBuoy, Mail, Plug, Receipt, Server, Sparkles, User, type LucideIcon } from 'lucide-react'
+import { Cpu, Globe, Home, Mail, Plug, Puzzle, Server, type LucideIcon } from 'lucide-react'
 import { useApi, useApiContext } from '../../api/ApiProvider'
 import { useAsync } from '../../api/useAsync'
 
 export type CountKey = 'hosting' | 'domain' | 'email' | 'tiket' | 'tagihan'
-export type NavItem = { id: string; label: string; to: string; icon: LucideIcon; end?: boolean; badge?: 'Segera' | 'Baru'; count?: CountKey }
-export type NavGroup = { label?: string; items: NavItem[] }
+export type NavChild = { id: string; label: string; to?: string; action?: 'chat'; end?: boolean; match?: (pathname: string) => boolean }
+/** `to` pada induk yang punya anak: mengklik induk membuka halaman utamanya sekaligus membuka dropdown. `toLabel` menamai halaman itu di flyout dan menu HP. */
+export type NavNode = { id: string; label: string; icon: LucideIcon; to?: string; toLabel?: string; /** Induk tetap membuka halaman utamanya saat diklik, tetapi tidak diulang sebagai item di flyout dan menu HP. */ hideSelf?: boolean; end?: boolean; match?: (pathname: string) => boolean; children?: NavChild[]; badge?: 'Baru' }
+export type NavGroup = { label?: string; items: NavNode[] }
 
+/** Pohon menu: satu-satunya sumber untuk sidebar, flyout rail, bottom nav, pencarian, dan crumbs. */
 export const navGroups: NavGroup[] = [
-  { items: [{ id: 'ringkasan', label: 'Ringkasan', to: '/', icon: Home, end: true }] },
   {
-    label: 'Layanan',
     items: [
-      { id: 'hosting', label: 'Website & Hosting', to: '/hosting', icon: Server, count: 'hosting' },
-      { id: 'domain', label: 'Domain', to: '/domain', icon: Globe, count: 'domain' },
-      { id: 'vps', label: 'Cloud VPS', to: '/vps', icon: Cpu, badge: 'Segera' },
-      { id: 'email', label: 'Email', to: '/email', icon: Mail, count: 'email' },
-      { id: 'ai', label: 'AI Builder', to: '/ai-builder', icon: Sparkles, badge: 'Baru' },
-    ],
-  },
-  {
-    label: 'Akun',
-    items: [
-      { id: 'tagihan', label: 'Tagihan', to: '/tagihan', icon: Receipt, count: 'tagihan' },
-      { id: 'tiket', label: 'Tiket bantuan', to: '/tiket', icon: LifeBuoy, count: 'tiket' },
+      { id: 'beranda', label: 'Beranda', to: '/', icon: Home, end: true },
+      {
+        id: 'hosting', label: 'Website dan Aplikasi', icon: Server, to: '/hosting', toLabel: 'Hosting saya', hideSelf: true,
+        match: (p) => p === '/hosting' || (p.startsWith('/hosting/') && !/^\/hosting\/(migrasi)(\/|$)/.test(p)),
+        children: [
+          { id: 'website-cms', label: 'Website Siap Pakai', to: '/website/cms' },
+          { id: 'website-aplikasi', label: 'Aplikasi & Tools', to: '/website/aplikasi' },
+          { id: 'website-source', label: 'Website Custom', to: '/website/source-code' },
+          { id: 'hosting-migrasi', label: 'Migrasi', to: '/hosting/migrasi' },
+        ],
+      },
+      {
+        id: 'domain', label: 'Domain', icon: Globe, to: '/domain', toLabel: 'Domain saya',
+        match: (p) => p === '/domain' || (p.startsWith('/domain/') && !/^\/domain\/(daftar|transfer|dns)(\/|$)/.test(p)),
+        children: [
+          { id: 'domain-daftar', label: 'Cari domain', to: '/domain/daftar' },
+          { id: 'domain-transfer', label: 'Transfer', to: '/domain/transfer' },
+          { id: 'domain-dns', label: 'DNS', to: '/domain/dns' },
+        ],
+      },
+      { id: 'vps', label: 'VPS', icon: Cpu, to: '/vps', match: (p) => p === '/vps' || p.startsWith('/vps/') },
+      { id: 'email', label: 'Email', icon: Mail, to: '/email', match: (p) => p === '/email' || p.startsWith('/email/') },
+      { id: 'addon', label: 'Addon', to: '/addon', icon: Puzzle },
       { id: 'integrasi', label: 'Integrasi', to: '/integrasi', icon: Plug },
-      { id: 'profil', label: 'Profil & keamanan', to: '/profil', icon: User },
     ],
   },
 ]
-export const allNavItems = navGroups.flatMap((g) => g.items)
+
+export function isChildActive(child: NavChild, pathname: string): boolean {
+  if (!child.to) return false
+  if (child.match) return child.match(pathname)
+  if (child.end) return pathname === child.to
+  return pathname === child.to || pathname.startsWith(child.to + '/')
+}
+
+export function isNodeActive(node: NavNode, pathname: string): boolean {
+  if (!node.to) return false
+  if (node.match) return node.match(pathname)
+  return node.end ? pathname === node.to : pathname === node.to || pathname.startsWith(node.to + '/')
+}
+
+/** Induk beranak yang harus terbuka untuk halaman ini (halaman induknya sendiri atau salah satu anak). */
+export function activeGroupId(pathname: string): string | undefined {
+  return navGroups.flatMap((g) => g.items).find((n) => n.children && (isNodeActive(n, pathname) || n.children.some((c) => isChildActive(c, pathname))))?.id
+}
+
+/** Semua tujuan yang punya rute, untuk pencarian ⌘K. */
+export const allNavTargets: { id: string; label: string; to: string; hint: string }[] = navGroups.flatMap((g) => g.items).flatMap((n) => [
+  ...(n.to ? [{ id: n.id, label: n.toLabel ?? n.label, to: n.to, hint: n.toLabel ? n.label : 'Menu' }] : []),
+  ...(n.children ?? []).flatMap((c) => (c.to ? [{ id: c.id, label: c.label, to: c.to, hint: n.label }] : [])),
+])
 
 export function useNavCounts(): Record<CountKey, number> {
   const api = useApi()

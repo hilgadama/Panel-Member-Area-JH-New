@@ -12,7 +12,7 @@
   --jh-brand-600: #DD5A20;
   --jh-brand-700: #B8461A;
   --jh-on-brand: #FFFFFF;
-  --jh-canvas: #F4F2EF;
+  --jh-canvas: #F8F6F3;
   --jh-surface: #FFFFFF;
   --jh-surface-subtle: #FAF8F6;
   --jh-line: #ECE8E4;
@@ -37,6 +37,20 @@
   --jh-hover: #1f1d1b0d;
   --jh-line-2: #DED8D2;
   --jh-online: #1F9D55;
+  --jh-sidebar: #2D2825;
+  --jh-sidebar-sub: #FAF8F6;
+  --jh-sidebar-ink: #F2EEEA;
+  --jh-sidebar-muted: #BDB3AA;
+  --jh-sidebar-hover: #EC652A29;
+  --jh-sidebar-active: #EC652A3D;
+  --jh-sidebar-child: #FFFFFF1A;
+  --jh-sidebar-raised: #3A3330;
+  --jh-tint-peach: #FDF0E8;
+  --jh-tint-cream: #FBF3DC;
+  --jh-tint-mint: #E6F3EA;
+  --jh-tint-sky: #E8EFFB;
+  --jh-card-dark: #26211E;
+  --jh-on-card-dark: #F2EEEA;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -47,10 +61,10 @@
     --jh-brand-600: #F38A5B;
     --jh-brand-700: #F59368;
     --jh-on-brand: #1A120D;
-    --jh-canvas: #0F0E0D;
-    --jh-surface: #171615;
-    --jh-surface-subtle: #1E1C1B;
-    --jh-line: #2A2725;
+    --jh-canvas: #151312;
+    --jh-surface: #201C1A;
+    --jh-surface-subtle: #282321;
+    --jh-line: #302B28;
     --jh-line-strong: #736B65;
     --jh-ink: #EDEAE6;
     --jh-ink-secondary: #D6D0CA;
@@ -69,8 +83,22 @@
     --jh-info-subtle: #1A2235;
     --jh-info-border: #2B3A5C;
     --jh-hover: #fff0e60f;
-    --jh-line-2: #36322F;
+    --jh-line-2: #3D3733;
     --jh-online: #4ADE80;
+    --jh-sidebar: #0F0D0C;
+    --jh-sidebar-sub: #201C1A;
+    --jh-sidebar-ink: #EDEAE6;
+    --jh-sidebar-muted: #A39C96;
+    --jh-sidebar-hover: #F07A4529;
+    --jh-sidebar-active: #F07A453D;
+    --jh-sidebar-child: #FFFFFF14;
+    --jh-sidebar-raised: #221D1A;
+    --jh-tint-peach: #2A1A12;
+    --jh-tint-cream: #2E2712;
+    --jh-tint-mint: #15291D;
+    --jh-tint-sky: #1A2235;
+    --jh-card-dark: #2B221D;
+    --jh-on-card-dark: #EDEAE6;
     color-scheme: dark;
   }
 }
@@ -82,10 +110,10 @@
   --jh-brand-600: #F38A5B;
   --jh-brand-700: #F59368;
   --jh-on-brand: #1A120D;
-  --jh-canvas: #0F0E0D;
-  --jh-surface: #171615;
-  --jh-surface-subtle: #1E1C1B;
-  --jh-line: #2A2725;
+  --jh-canvas: #151312;
+  --jh-surface: #201C1A;
+  --jh-surface-subtle: #282321;
+  --jh-line: #302B28;
   --jh-line-strong: #736B65;
   --jh-ink: #EDEAE6;
   --jh-ink-secondary: #D6D0CA;
@@ -104,8 +132,22 @@
   --jh-info-subtle: #1A2235;
   --jh-info-border: #2B3A5C;
   --jh-hover: #fff0e60f;
-  --jh-line-2: #36322F;
+  --jh-line-2: #3D3733;
   --jh-online: #4ADE80;
+  --jh-sidebar: #0F0D0C;
+  --jh-sidebar-sub: #201C1A;
+  --jh-sidebar-ink: #EDEAE6;
+  --jh-sidebar-muted: #A39C96;
+  --jh-sidebar-hover: #F07A4529;
+  --jh-sidebar-active: #F07A453D;
+  --jh-sidebar-child: #FFFFFF14;
+  --jh-sidebar-raised: #221D1A;
+  --jh-tint-peach: #2A1A12;
+  --jh-tint-cream: #2E2712;
+  --jh-tint-mint: #15291D;
+  --jh-tint-sky: #1A2235;
+  --jh-card-dark: #2B221D;
+  --jh-on-card-dark: #EDEAE6;
   color-scheme: dark;
 }
 
@@ -143,16 +185,43 @@
   --color-hover: var(--jh-hover);
   --color-line-2: var(--jh-line-2);
   --color-online: var(--jh-online);
+  --color-sidebar: var(--jh-sidebar);
+  --color-sidebar-sub: var(--jh-sidebar-sub);
+  --color-sidebar-ink: var(--jh-sidebar-ink);
+  --color-sidebar-muted: var(--jh-sidebar-muted);
+  --color-sidebar-hover: var(--jh-sidebar-hover);
+  --color-sidebar-active: var(--jh-sidebar-active);
+  --color-sidebar-child: var(--jh-sidebar-child);
+  --color-sidebar-raised: var(--jh-sidebar-raised);
+  --color-tint-peach: var(--jh-tint-peach);
+  --color-tint-cream: var(--jh-tint-cream);
+  --color-tint-mint: var(--jh-tint-mint);
+  --color-tint-sky: var(--jh-tint-sky);
+  --color-card-dark: var(--jh-card-dark);
+  --color-on-card-dark: var(--jh-on-card-dark);
 }
 
 @theme {
   --font-sans: Karla, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Semua teks memakai Karla, termasuk kode dan nilai teknis, agar konsisten. */
+  --font-mono: "Karla Variable", Karla, system-ui, sans-serif;
   --text-*: initial;
+  --text-display-xl: 56px;
+  --text-display-xl--line-height: 56px;
+  --text-display-xl--font-weight: 700;
+  --text-display-xl--letter-spacing: -0.02em;
+  --text-hero: 38px;
+  --text-hero--line-height: 46px;
+  --text-hero--font-weight: 700;
+  --text-hero--letter-spacing: -0.01em;
   --text-display: 32px;
   --text-display--line-height: 40px;
   --text-display--font-weight: 700;
   --text-display--letter-spacing: -0.01em;
+  --text-page: 24px;
+  --text-page--line-height: 32px;
+  --text-page--font-weight: 700;
+  --text-page--letter-spacing: -0.01em;
   --text-heading: 20px;
   --text-heading--line-height: 28px;
   --text-heading--font-weight: 700;
@@ -243,4 +312,62 @@
   [data-theme="dark"] :focus-visible { outline-color: var(--color-brand-500); }
   @media (width < 48rem) { input, select, textarea { font-size: 16px; line-height: 24px; } }
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+}
+
+/* Jagoan UI — utilitas tambahan (gradasi, ilustrasi, animasi, pola baris). Ditempel apa adanya oleh build-tailwind.py ke akhir tailwind.css. */
+
+/* Gradasi untuk sorotan (banner, peringatan tagihan, kartu gelap). Berbasis token, jadi ikut berubah di mode gelap. */
+@utility grad-brand { background-image: linear-gradient(105deg, var(--jh-brand-50) 0%, color-mix(in srgb, var(--jh-brand-200) 55%, var(--jh-brand-50)) 100%); }
+@utility grad-warn { background-image: linear-gradient(105deg, var(--jh-warning-subtle) 0%, color-mix(in srgb, var(--jh-warning-border) 55%, var(--jh-warning-subtle)) 100%); }
+@utility grad-crit { background-image: linear-gradient(105deg, var(--jh-critical-subtle) 0%, color-mix(in srgb, var(--jh-critical-border) 55%, var(--jh-critical-subtle)) 100%); }
+@utility grad-info { background-image: linear-gradient(105deg, var(--jh-info-subtle) 0%, color-mix(in srgb, var(--jh-info-border) 55%, var(--jh-info-subtle)) 100%); }
+@utility grad-ok { background-image: linear-gradient(105deg, var(--jh-success-subtle) 0%, color-mix(in srgb, var(--jh-success-border) 55%, var(--jh-success-subtle)) 100%); }
+@utility grad-dark {
+  background-image:
+    radial-gradient(90% 140% at 100% 0%, color-mix(in srgb, var(--jh-brand-500) 42%, transparent) 0%, transparent 60%),
+    linear-gradient(135deg, color-mix(in srgb, var(--jh-card-dark) 82%, var(--jh-brand-500)) 0%, var(--jh-card-dark) 48%, color-mix(in srgb, var(--jh-card-dark) 75%, black) 100%);
+}
+
+/* Panel ilustrasi produk: warna jenuh supaya menonjol dari latar. Dekoratif, jadi memakai warna tetap yang aman di mode terang dan gelap. */
+@utility art-brand { background-image: radial-gradient(70% 90% at 85% 0%, #FFB48A66, transparent 70%), linear-gradient(135deg, #F27A44 0%, #D9531A 100%); }
+@utility art-info { background-image: radial-gradient(70% 90% at 85% 0%, #9DBBFF55, transparent 70%), linear-gradient(135deg, #3E72D6 0%, #1F4390 100%); }
+@utility art-ok { background-image: radial-gradient(70% 90% at 85% 0%, #7CE3B455, transparent 70%), linear-gradient(135deg, #1FA06C 0%, #0F6444 100%); }
+@utility art-night { background-image: radial-gradient(70% 90% at 85% 0%, #F07A4555, transparent 70%), linear-gradient(135deg, #3A2C25 0%, #1A1513 100%); }
+@utility art-dots { background-image: radial-gradient(#ffffff2e 1.2px, transparent 1.4px); background-size: 16px 16px; }
+
+@utility promo-sunrise { --promo-accent: #D9531A; background-image: radial-gradient(40% 130% at 94% 0%, #FF9A5C70, transparent 70%), radial-gradient(30% 90% at 62% 120%, #FFC79A66, transparent 70%), linear-gradient(110deg, #FFF4EC 0%, #FFDDC4 100%); }
+@utility promo-ocean { --promo-accent: #2F5FC4; background-image: radial-gradient(40% 130% at 94% 0%, #6C9BFF66, transparent 70%), radial-gradient(30% 90% at 62% 120%, #A9C4FF66, transparent 70%), linear-gradient(110deg, #EEF4FF 0%, #D2E2FF 100%); }
+@utility promo-forest { --promo-accent: #14805A; background-image: radial-gradient(40% 130% at 94% 0%, #3FC08A66, transparent 70%), radial-gradient(30% 90% at 62% 120%, #8FE0BC66, transparent 70%), linear-gradient(110deg, #ECF9F2 0%, #C9EDDB 100%); }
+@utility promo-ticket { background-color: var(--promo-accent); color: #fff; }
+@utility promo-accent { color: var(--promo-accent); }
+@keyframes promo-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes btn-shine { from { transform: translateX(-130%) skewX(-20deg); } to { transform: translateX(330%) skewX(-20deg); } }
+/* Tombol utama: kilau cahaya melintas dan bayangan hangat saat kursor di atasnya. */
+@utility btn-shine {
+  position: relative; overflow: hidden; isolation: isolate; transition: box-shadow 0.25s ease, background-color 0.15s ease;
+  &::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none; background: linear-gradient(100deg, transparent, #ffffff66, transparent); transform: translateX(-130%) skewX(-20deg); }
+  &:hover { box-shadow: 0 6px 18px #EC652A59; }
+  &:hover::after { animation: btn-shine 0.75s ease-out; }
+  @media (prefers-reduced-motion: reduce) { &:hover::after { animation: none; } }
+}
+@keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 #14805A66; } 70%, 100% { box-shadow: 0 0 0 7px #14805A00; } }
+/* Muncul dari bawah; jeda diatur lewat style animation-delay agar kartu masuk berurutan. */
+@utility fade-up { animation: fade-up 0.45s ease-out both; @media (prefers-reduced-motion: reduce) { animation: none; } }
+@utility bar-grow { transform-origin: left; animation: bar-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; @media (prefers-reduced-motion: reduce) { animation: none; } }
+@utility live-dot { animation: pulse-ring 1.8s ease-out infinite; @media (prefers-reduced-motion: reduce) { animation: none; } }
+/* Garis pemisah baris yang tidak menyentuh tepi kartu; tepat di bawah judul kartu garisnya penuh. */
+@utility row-line {
+  position: relative;
+  &:not(:first-child)::before { content: ''; position: absolute; top: 0; left: 1.25rem; right: 1.25rem; height: 1px; background: var(--color-line); pointer-events: none; }
+  :not(.row-line) + &:not(:first-child)::before { left: 0; right: 0; }
+}
+@utility promo-in { animation: promo-in 0.35s ease-out; }
+
+/* Penanda fitur AI: garis tepi bergradasi (oranye → ungu → biru), isi tetap warna permukaan. */
+@utility ai-border {
+  border-color: transparent;
+  background: linear-gradient(var(--color-surface), var(--color-surface)) padding-box, linear-gradient(120deg, #F27A44, #B65CE0 55%, #4F7BFF) border-box;
+  &:hover { background: linear-gradient(var(--color-surface-subtle), var(--color-surface-subtle)) padding-box, linear-gradient(120deg, #F27A44, #B65CE0 55%, #4F7BFF) border-box; }
 }

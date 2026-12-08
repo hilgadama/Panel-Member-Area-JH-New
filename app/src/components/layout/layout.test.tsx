@@ -26,23 +26,6 @@ describe('AppShell: sidebar', () => {
     await userEvent.click(screen.getByRole('button', { name: /sidebar/i }))
     expect(aside).toHaveAttribute('data-collapsed', 'true')
   })
-  it('menu utama punya tautan ke tiap halaman dan menandai halaman aktif', () => {
-    renderApp(<AppShell crumbs={crumbs}>isi</AppShell>, { route: '/domain' })
-    const nav = screen.getByRole('navigation', { name: 'Menu utama' })
-    expect(within(nav).getByRole('link', { name: /Domain/ })).toHaveAttribute('href', '/domain')
-    expect(within(nav).getByRole('link', { name: /Domain/ })).toHaveAttribute('aria-current', 'page')
-    expect(within(nav).getByRole('link', { name: /Tagihan/ })).toHaveAttribute('href', '/tagihan')
-  })
-  it('tidak punya tombol Pesan layanan di sidebar', () => {
-    renderApp(<AppShell crumbs={crumbs}>isi</AppShell>)
-    const nav = screen.getByRole('navigation', { name: 'Menu utama' })
-    expect(within(nav.closest('aside')!).queryByRole('link', { name: /Pesan layanan/ })).toBeNull()
-  })
-  it('menampilkan jumlah tagihan belum dibayar di menu Tagihan', async () => {
-    renderApp(<AppShell crumbs={crumbs}>isi</AppShell>)
-    const link = within(screen.getByRole('navigation', { name: 'Menu utama' })).getByRole('link', { name: /Tagihan/ })
-    expect(await within(link).findByText('3')).toBeInTheDocument()
-  })
 })
 
 describe('AppShell: pencarian dan menu akun', () => {
@@ -50,10 +33,10 @@ describe('AppShell: pencarian dan menu akun', () => {
     renderApp(<AppShell crumbs={crumbs}>isi</AppShell>)
     fireEvent.keyDown(document, { key: 'k', ctrlKey: true })
     const box = await screen.findByRole('combobox', { name: 'Cari layanan, domain, atau menu' })
-    await userEvent.type(box, 'tagih')
-    expect(screen.getByRole('option', { name: /Tagihan/ })).toBeInTheDocument()
+    await userEvent.type(box, 'transf')
+    expect(screen.getByRole('option', { name: /Transfer/ })).toBeInTheDocument()
     await userEvent.keyboard('{Enter}')
-    expect(screen.getByTestId('where')).toHaveTextContent('/tagihan')
+    expect(screen.getByTestId('where')).toHaveTextContent('/domain/transfer')
   })
   it('menu akun berisi Keluar dan pilihan contoh data yang mengganti skenario', async () => {
     function Probe() { return <span data-testid="sc">{useApiContext().scenario}</span> }

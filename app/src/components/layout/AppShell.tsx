@@ -9,6 +9,7 @@ export function AppShell({ crumbs, subnav, mobileNav, children }: { crumbs: Crum
   const hasSub = Boolean(subnav)
   const [override, setOverride] = useState<boolean | null>(null)
   const [palette, setPalette] = useState(false)
+  const [peek, setPeek] = useState(false)
   const collapsed = override ?? hasSub
   useEffect(() => setOverride(null), [hasSub])
   useEffect(() => {
@@ -22,12 +23,23 @@ export function AppShell({ crumbs, subnav, mobileNav, children }: { crumbs: Crum
     <ChatProvider>
     <div className="flex min-h-dvh bg-canvas text-ink">
       <a href="#konten" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-sm focus:bg-surface focus:px-3 focus:py-2">Lewati ke konten</a>
-      <Sidebar collapsed={collapsed} onToggle={() => setOverride(!collapsed)} onSearch={() => setPalette(true)} />
-      {subnav && <div className="hidden w-58 flex-none flex-col gap-0.5 border-l border-line px-2.5 py-3 md:flex">{subnav}</div>}
-      <div className="flex min-w-0 flex-1 flex-col bg-surface md:m-2 md:rounded-md md:border md:border-line">
-        <Topbar crumbs={crumbs} />
+      {/* Satu kartu gelap melayang: rail menu utama dan, bila ada, menu kedua menempel di sebelahnya tanpa sambungan putih. */}
+      <div className="sticky top-0 z-30 hidden h-dvh flex-none p-3 pr-0 md:block">
+        <div className="flex h-full rounded-xl bg-sidebar text-sidebar-ink">
+          {/* Rail yang diringkas membuka sementara (melayang di atas menu kedua) saat kursor di atasnya, lalu menutup lagi saat kursor keluar. */}
+          <div className={collapsed ? 'relative w-14 flex-none' : 'contents'} onMouseEnter={() => setPeek(true)} onMouseLeave={() => setPeek(false)}>
+            <div className={collapsed && peek ? 'absolute inset-y-0 left-0 z-30 rounded-xl bg-sidebar shadow-overlay' : 'contents'}>
+              <Sidebar collapsed={collapsed} peek={peek} onToggle={() => { setPeek(false); setOverride(!collapsed) }} />
+            </div>
+          </div>
+          {subnav && <div className="flex w-58 flex-none flex-col gap-0.5 rounded-r-xl border-l border-sidebar-child bg-sidebar-raised px-2.5 py-3">{subnav}</div>}
+        </div>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Topbar crumbs={crumbs} onSearch={() => setPalette(true)} />
         {mobileNav && <div className="md:hidden">{mobileNav}</div>}
-        <main id="konten" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-5 md:px-8 md:pb-12 md:pt-7">{children}</main>
+        <main id="konten" className="mx-auto w-full max-w-7xl flex-1 px-4 pb-6 pt-3 md:px-6 md:pb-10">{children}</main>
+        <footer className="mx-auto w-full max-w-7xl px-4 pb-28 text-center text-caption text-ink-muted md:px-6 md:pb-6">© {new Date().getFullYear()} Jagoan Hosting. Hak cipta dilindungi undang-undang.</footer>
       </div>
       <BottomNav />
       <ChatWidget />

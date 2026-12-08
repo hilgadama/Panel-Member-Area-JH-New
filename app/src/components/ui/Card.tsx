@@ -2,7 +2,12 @@ import type { HTMLAttributes } from 'react'
 import { cn } from './cn'
 
 export function Card({ className, ...rest }: HTMLAttributes<HTMLElement> & { as?: never }) {
-  return <section className={cn('min-w-0 rounded-lg border border-line bg-surface', className)} {...rest} />
+  return <section className={cn('min-w-0 rounded-xl border border-line', 'bg-surface', className)} {...rest} />
+}
+
+/** Kartu aksen gelap. Satu per halaman; tombol di dalamnya memakai `onDark`. */
+export function DarkCard({ className, ...rest }: HTMLAttributes<HTMLElement>) {
+  return <section className={cn('min-w-0 rounded-xl bg-card-dark grad-dark text-on-card-dark', className)} {...rest} />
 }
 export function CardHeader({ title, id, action, description }: { title: string; id?: string; action?: React.ReactNode; description?: string }) {
   return (
