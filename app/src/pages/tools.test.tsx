@@ -18,11 +18,11 @@ describe('Hosting: Migrasi dan Perpanjang', () => {
     await userEvent.click(within(dlg).getByRole('button', { name: 'Kirim permintaan' }))
     expect(await screen.findByText('Permintaan migrasi dikirim')).toBeInTheDocument()
   })
-  it('Perpanjang mendaftar empat hosting dan membuka dialog durasi', async () => {
+  it('Perpanjang mendaftar tiga hosting dan membuka dialog durasi', async () => {
     app('/hosting/perpanjang')
     expect(await screen.findByRole('heading', { name: 'Perpanjang hosting' })).toBeInTheDocument()
     const buttons = screen.getAllByRole('button', { name: /^Perpanjang/ })
-    expect(buttons).toHaveLength(4)
+    expect(buttons).toHaveLength(3)
     await userEvent.click(buttons[0])
     const dlg = await screen.findByRole('dialog')
     expect(within(dlg).getAllByRole('radio').length).toBeGreaterThanOrEqual(3)

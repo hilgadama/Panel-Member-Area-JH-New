@@ -18,7 +18,7 @@ import { PageSkeleton } from '../components/ui/Skeleton'
 import { UnderlineTabs } from '../components/ui/Tabs'
 import { useToast } from '../components/ui/Toast'
 import { formatRupiah, formatTanggal } from '../lib/format'
-import { OS_TEMPLATES, SNAPSHOT_LIMIT, VPS_PRODUCTS, planPrice, validateRule } from '../lib/vps'
+import { OS_TEMPLATES, SNAPSHOT_LIMIT, plansOf, planPrice, validateRule } from '../lib/vps'
 import { VPS_STATUS } from './vpsPages'
 
 const TABS = [
@@ -322,7 +322,7 @@ export function VpsPengaturan() {
   const toast = useToast()
   const [name, setName] = useState(sv.name)
   const [host, setHost] = useState(sv.hostname)
-  const plans = VPS_PRODUCTS.find((p) => p.name === sv.product)?.plans ?? []
+  const plans = plansOf(sv.product)
   const [plan, setPlan] = useState(sv.plan)
   const [os, setOs] = useState(sv.os)
   const [dlg, setDlg] = useState<'reinstall' | 'cancel' | null>(null)

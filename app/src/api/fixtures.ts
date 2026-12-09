@@ -9,13 +9,14 @@ export const TODAY = '2026-12-03'
 export const customer: Customer = { id: 'c1', name: 'Dorothy Rodriguez', firstName: 'Dorothy', email: 'dorothy@tokobatiksekar.com', phone: '812 3456 7890', setup: { emailVerified: true, billing: true, twoFactor: false } }
 
 export const services: Service[] = [
-  { id: 's1', kind: 'web', name: 'tokobatiksekar.com', meta: 'Web Hosting Superstar · 5 aplikasi', status: 'aktif', statusLabel: 'Aktif', until: '2026-12-18', action: 'Kelola', href: '/hosting/h1/aplikasi' },
-  { id: 's2', kind: 'web', name: 'api.tokobatiksekar.com', meta: 'Web Hosting Icon', status: 'akan-terminated', statusLabel: 'Akan terminated', until: '2026-12-05', action: 'Perpanjang', href: '/akun/tagihan' },
-  { id: 's3', kind: 'web', name: 'blog.tokobatiksekar.com', meta: 'Web Hosting Icon', status: 'aktif', statusLabel: 'Aktif', until: '2027-02-10', action: 'Kelola', href: '/hosting/h3/aplikasi' },
-  { id: 's4', kind: 'web', name: 'katalog.rumahkopisekar.id', meta: 'Web Hosting Icon', status: 'aktif', statusLabel: 'Aktif', until: '2027-01-05', action: 'Kelola', href: '/hosting/h4/aplikasi' },
+  { id: 's1', kind: 'web', name: 'tokobatiksekar.com', meta: 'Web Hosting Superstar', status: 'aktif', statusLabel: 'Aktif', until: '2026-12-18', action: 'Kelola', href: '/hosting/h1/aplikasi', hostingId: 'h1' },
+  { id: 's2', kind: 'web', name: 'rumahkopisekar.id', meta: 'Web Hosting Icon', status: 'akan-terminated', statusLabel: 'Akan terminated', until: '2026-12-05', action: 'Perpanjang', href: '/akun/tagihan', hostingId: 'h2' },
+  { id: 's3', kind: 'web', name: 'tokoku.net', meta: 'Web Hosting Icon', status: 'aktif', statusLabel: 'Aktif', until: '2027-02-10', action: 'Kelola', href: '/hosting/h3/aplikasi', hostingId: 'h3' },
   { id: 's5', kind: 'domain', name: 'tokobatiksekar.com', meta: 'Domain · perpanjang otomatis aktif', status: 'aktif', statusLabel: 'Aktif', until: '2027-11-10', action: 'Kelola', href: '/domain' },
   { id: 's6', kind: 'domain', name: 'rumahkopisekar.id', meta: 'Domain Indonesia', status: 'menunggu-data', statusLabel: 'Menunggu data pemilik', until: null, action: 'Lengkapi', href: '/domain' },
   { id: 's7', kind: 'domain', name: 'batiksekar.id', meta: 'Domain Indonesia', status: 'aktif', statusLabel: 'Aktif', until: '2027-03-14', action: 'Kelola', href: '/domain' },
+  { id: 's9', kind: 'vps', name: 'web-prod', meta: 'Cloud VPS KVM 2 · Ubuntu 24.04', status: 'aktif', statusLabel: 'Aktif', until: '2027-04-21', action: 'Kelola', href: '/vps/v1' },
+  { id: 's10', kind: 'vps', name: 'kantor-win', meta: 'VPS Windows 1 · Windows Server 2022', status: 'aktif', statusLabel: 'Aktif', until: '2027-01-30', action: 'Kelola', href: '/vps/v2' },
   { id: 's8', kind: 'mail', name: '@tokobatiksekar.com', meta: 'Email Bisnis · 5 akun', status: 'aktif', statusLabel: 'Aktif', until: '2027-03-02', action: 'Kelola', href: '/email' },
 ]
 
@@ -39,21 +40,24 @@ export const tickets: Ticket[] = [
 ]
 
 export const announcements: Announcement[] = [
-  { id: 'a1', badge: 'Baru', title: 'Buat aplikasi Docker langsung dari panel', date: '2 Des 2026' },
-  { id: 'a2', badge: 'Info', title: 'Pemeliharaan server Singapura 8 Des, 01.00–03.00 WIB', date: '1 Des 2026' },
+  { id: 'a1', badge: 'Harga', title: 'Harga Web Hosting naik mulai 1 Januari 2027', detail: 'Layanan aktif tetap memakai harga lama sampai perpanjangan berikutnya.', date: '5 Des 2026' },
+  { id: 'a2', badge: 'Pemeliharaan', title: 'Pemeliharaan server Singapura 12 Des, 01.00–03.00 WIB', detail: 'Website di server ini sempat tidak bisa diakses sekitar 15 menit.', date: '3 Des 2026' },
+  { id: 'a3', badge: 'Lisensi', title: 'Lisensi cPanel diperbarui ke versi 2027', detail: 'Tidak ada yang perlu kamu lakukan.', date: '1 Des 2026' },
+  { id: 'a4', badge: 'Baru', title: 'Buat aplikasi Docker langsung dari panel', date: '28 Nov 2026' },
 ]
 
 export const attention: AttentionItem[] = [
-  { id: 'at1', kind: 'berhenti', title: 'Aplikasi Twibbon Kemerdekaan berhenti', detail: 'Container berhenti 2 jam lalu di hosting tokobatiksekar.com.', actionLabel: 'Lihat detail', href: '/hosting/h1/aplikasi' },
+  { id: 'at1', kind: 'ditahan', title: 'Pengiriman email info@tokobatiksekar.com ditahan', detail: 'Ada 1.200 email keluar dalam satu jam, kemungkinan akunnya dibobol. Pengiriman dibuka lagi setelah kata sandi diganti.', actionLabel: 'Ganti kata sandi', href: '/email' },
   { id: 'at2', kind: 'kuota', title: 'Storage tokobatiksekar.com hampir penuh', detail: '4,5 dari 5 GB terpakai. Upload file baru bisa gagal.', actionLabel: 'Upgrade paket', href: '/hosting/h1/pengaturan' },
+  { id: 'at4', kind: 'ssl', title: 'SSL blog.tokobatiksekar.com berakhir 3 hari lagi', detail: 'Perpanjangan otomatis gagal karena DNS belum mengarah ke Jagoan Hosting. Setelah berakhir, pengunjung melihat peringatan "tidak aman".', actionLabel: 'Perbaiki SSL', href: '/hosting/h1/aplikasi' },
+  { id: 'at6', kind: 'jatuh-tempo', title: 'Paket Web Hosting Icon akan segera berakhir dalam 2 hari', detail: 'Perpanjang sebelum 5 Des 2026 supaya website dan datanya tidak hilang.', actionLabel: 'Perpanjang', href: '/akun/tagihan' },
   { id: 'at3', kind: 'dokumen', title: 'rumahkopisekar.id menunggu data pemilik', detail: 'Domain .id aktif setelah KTP atau dokumen usaha diunggah.', actionLabel: 'Lengkapi data', href: '/domain' },
 ]
 
 export const hostings: HostingSummary[] = [
   { id: 'h1', serviceName: 'Hosting Toko Batik', domain: 'tokobatiksekar.com', plan: 'Superstar', priceMonthly: 75000, dueDate: '2026-12-18', status: 'aktif', statusLabel: 'Aktif' },
-  { id: 'h2', serviceName: 'Hosting API', domain: 'api.tokobatiksekar.com', plan: 'Icon', priceMonthly: 25000, dueDate: '2026-12-05', status: 'akan-terminated', statusLabel: 'Akan terminated' },
-  { id: 'h3', serviceName: 'Hosting Blog', domain: 'blog.tokobatiksekar.com', plan: 'Icon', priceMonthly: 25000, dueDate: '2027-02-10', status: 'aktif', statusLabel: 'Aktif' },
-  { id: 'h4', serviceName: 'Hosting Katalog Kopi', domain: 'katalog.rumahkopisekar.id', plan: 'Icon', priceMonthly: 25000, dueDate: '2027-01-05', status: 'aktif', statusLabel: 'Aktif' },
+  { id: 'h2', serviceName: 'Hosting Kopi Sekar', domain: 'rumahkopisekar.id', plan: 'Icon', priceMonthly: 25000, dueDate: '2026-12-05', status: 'akan-terminated', statusLabel: 'Akan terminated' },
+  { id: 'h3', serviceName: 'Hosting Blog', domain: 'tokoku.net', plan: 'Icon', priceMonthly: 25000, dueDate: '2027-02-10', status: 'aktif', statusLabel: 'Aktif' },
 ]
 
 export function hostingDetail(id: string): HostingDetail {
@@ -70,19 +74,19 @@ export function hostingDetail(id: string): HostingDetail {
 }
 
 export const apps: HostingApp[] = [
-  { id: 'ap1', name: 'Toko Batik Sekar', domain: 'tokobatiksekar.com', tech: 'WordPress', status: 'aktif' },
-  { id: 'ap2', name: 'Blog Batik Sekar', domain: 'blog.tokobatiksekar.com', tech: 'WordPress', status: 'aktif' },
-  { id: 'ap3', name: 'Twibbon Kemerdekaan', domain: 'twibbon.tokobatiksekar.com', tech: 'Docker', status: 'berhenti' },
-  { id: 'ap4', name: 'API Katalog', domain: 'api.tokobatiksekar.com', tech: 'Node.js', status: 'aktif' },
-  { id: 'ap5', name: 'Landing Promo', domain: 'b6c20d5d.panel-01.xcube.id', tech: 'Kode sendiri', status: 'deploy' },
-  { id: 'ap8', name: 'Promo Lebaran', domain: 'promo.tokobatiksekar.com', tech: 'WordPress', status: 'aktif' },
-  { id: 'ap9', name: 'Member Area', domain: 'member.tokobatiksekar.com', tech: 'Node.js', status: 'aktif' },
-  { id: 'ap10', name: 'Arsip Katalog 2025', domain: 'arsip.tokobatiksekar.com', tech: 'Kode sendiri', status: 'berhenti' },
-  { id: 'ap11', name: 'Toko Reseller', domain: 'reseller.tokobatiksekar.com', tech: 'CMS', app: 'PrestaShop', status: 'aktif' },
-  { id: 'ap12', name: 'Kasir Web', domain: 'kasir.tokobatiksekar.com', tech: 'Docker', status: 'aktif' },
-  { id: 'ap13', name: 'Undangan Digital', domain: 'undangan.tokobatiksekar.com', tech: 'Kode sendiri', status: 'aktif' },
-  { id: 'ap14', name: 'Galeri Motif', domain: 'galeri.tokobatiksekar.com', tech: 'WordPress', status: 'aktif' },
-  { id: 'ap15', name: 'Lacak Pesanan', domain: 'order.tokobatiksekar.com', tech: 'Node.js', status: 'aktif' },
+  { id: 'ap1', name: 'Toko Batik Sekar', domain: 'tokobatiksekar.com', tech: 'WordPress', status: 'aktif', screenshot: '/screenshots/toko-batik.jpg' },
+  { id: 'ap2', name: 'Blog Batik Sekar', domain: 'blog.tokobatiksekar.com', tech: 'WordPress', status: 'aktif', screenshot: '/screenshots/blog-batik.jpg' },
+  { id: 'ap3', name: 'Twibbon Kemerdekaan', domain: 'twibbon.tokobatiksekar.com', tech: 'Docker', status: 'aktif', screenshot: '/screenshots/twibbon.jpg' },
+  { id: 'ap4', name: 'API Katalog', domain: 'api.tokobatiksekar.com', tech: 'Node.js', status: 'aktif', screenshot: '/screenshots/api-docs.jpg' },
+  { id: 'ap5', name: 'Landing Promo', domain: 'b6c20d5d.panel-01.xcube.id', tech: 'Kode sendiri', status: 'deploy', screenshot: '/screenshots/landing.jpg' },
+  { id: 'ap8', name: 'Promo Lebaran', domain: 'promo.tokobatiksekar.com', tech: 'WordPress', status: 'aktif', screenshot: '/screenshots/promo.jpg' },
+  { id: 'ap9', name: 'Member Area', domain: 'member.tokobatiksekar.com', tech: 'Node.js', status: 'aktif', screenshot: '/screenshots/member.jpg' },
+  { id: 'ap10', name: 'Arsip Katalog 2025', domain: 'arsip.tokobatiksekar.com', tech: 'Kode sendiri', status: 'aktif', screenshot: '/screenshots/arsip.jpg' },
+  { id: 'ap11', name: 'Toko Reseller', domain: 'reseller.tokobatiksekar.com', tech: 'CMS', app: 'PrestaShop', status: 'aktif', screenshot: '/screenshots/reseller.jpg' },
+  { id: 'ap12', name: 'Kasir Web', domain: 'kasir.tokobatiksekar.com', tech: 'Docker', status: 'aktif', screenshot: '/screenshots/kasir.jpg' },
+  { id: 'ap13', name: 'Undangan Digital', domain: 'undangan.tokobatiksekar.com', tech: 'Kode sendiri', status: 'aktif', screenshot: '/screenshots/undangan.jpg' },
+  { id: 'ap14', name: 'Galeri Motif', domain: 'galeri.tokobatiksekar.com', tech: 'WordPress', status: 'aktif', screenshot: '/screenshots/galeri.jpg' },
+  { id: 'ap15', name: 'Lacak Pesanan', domain: 'order.tokobatiksekar.com', tech: 'Node.js', status: 'aktif', screenshot: '/screenshots/lacak.jpg' },
 ]
 
 export const domains: DomainItem[] = [

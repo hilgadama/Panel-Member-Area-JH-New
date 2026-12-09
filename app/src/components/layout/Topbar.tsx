@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useApi, useApiContext } from '../../api/ApiProvider'
 import { useAsync } from '../../api/useAsync'
 import { Badge } from '../ui/Badge'
+import { NEWS_TONE } from '../../pages/HomeNotices'
 import { Dropdown } from '../ui/Dropdown'
 import { Logo } from '../ui/Logo'
 import { cn } from '../ui/cn'
@@ -51,7 +52,7 @@ export function Topbar({ crumbs, onSearch }: { crumbs: Crumb[]; onSearch: () => 
             <div className="px-2.5 pb-1.5 pt-1 text-caption-strong font-semibold text-ink-muted">Kabar terbaru</div>
             {news?.map((n) => (
               <Link key={n.id} role="menuitem" to="/tiket" onClick={close} className="flex items-start gap-2.5 rounded-sm px-2.5 py-2 hover:bg-hover">
-                <Badge tone={n.badge === 'Baru' ? 'brand' : 'info'}>{n.badge}</Badge>
+                <Badge tone={NEWS_TONE[n.badge]}>{n.badge}</Badge>
                 <span className="min-w-0"><b className="block font-semibold">{n.title}</b><span className="text-caption text-ink-muted">{n.date}</span></span>
               </Link>
             )) ?? <div className="px-2.5 py-2 text-ink-muted">Memuat…</div>}

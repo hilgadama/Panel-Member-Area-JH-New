@@ -51,7 +51,7 @@ describe('Kerangka halaman', () => {
     await screen.findByRole('heading', { level: 1 })
     expect(stepTitle()).toBe('Pilih hosting')
     const sel = main().getByLabelText('Hosting')
-    expect(within(sel).queryByText('Hosting API')).toBeNull()
+    expect(within(sel).queryByText('Hosting Kopi Sekar')).toBeNull()
     await userEvent.selectOptions(sel, 'Hosting Blog')
     await next()
     expect(await main().findByRole('list', { name: 'Aplikasi' })).toBeInTheDocument()

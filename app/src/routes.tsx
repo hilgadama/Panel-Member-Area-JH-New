@@ -1,10 +1,13 @@
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { AiBuilderOrderPage } from './pages/aiBuilderOrder'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { PanelLayout } from './components/layout/PanelLayout'
 import { BelumDibuat } from './pages/BelumDibuat'
 import { SiteDetailLayout, SiteFiles, SiteInfo, SiteLogs } from './pages/siteDetail'
 import { HostingCache, HostingPhp, HostingWebServer } from './pages/hostingServer'
 import { SiteCron, SiteSsl, SiteVhost } from './pages/siteTools'
-import { HostingAplikasi, HostingBackup, HostingDatabase, HostingEmail, HostingFileManager, HostingFtp, HostingKeamanan, HostingPengaturan } from './pages/hosting'
+import { BuilderPage } from './pages/builder'
+import { HostingMysql, HostingPostgres } from './pages/hostingDatabase'
+import { HostingAplikasi, HostingBackup, HostingEmail, HostingFileManager, HostingFtp, HostingKeamanan, HostingPengaturan } from './pages/hosting'
 import { HostingRingkasan } from './pages/hostingOverview'
 import { WebsiteJenisPage, WebsitePage } from './pages/websitePages'
 import { AiBuilderPage, DomainPage, IntegrasiPage, ProfilPage, TagihanPage, TiketPage } from './pages/menu'
@@ -17,8 +20,13 @@ import { DaftarDomainPage, DomainDnsIndexPage, EarlyRenewalPage, TransferDomainP
 import { DomainDetailLayout, DomainDns, DomainNameserver, DomainPengaturan, DomainRingkasan } from './pages/domainDetail'
 import { MigrasiPage, PerpanjangPage } from './pages/hostingTools'
 import { Ringkasan } from './pages/Ringkasan'
+import { PemanduPage } from './pages/PemanduPaket'
 import { BuatWebsitePage } from './pages/buatWebsite'
 
+/** Alamat lama Detail Hosting kini bagian dari Ringkasan hosting. */
+function DetailKe({ tab }: { tab: string }) {
+  return <Navigate to={`/hosting/${useParams().id}?tab=${tab}`} replace />
+}
 function TagihanRedirect() {
   return <Navigate to={`/akun/tagihan${useLocation().search}`} replace />
 }
@@ -31,16 +39,20 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="buat-website/:jenis" element={<BuatWebsitePage />} />
+      <Route path="pilih-paket/:kebutuhan" element={<PemanduPage />} />
       <Route element={<PanelLayout />}>
         <Route index element={<Ringkasan />} />
         <Route path="hosting" element={<WebsitePage />} />
         <Route path="website/wordpress" element={<Navigate to="/website/cms" replace />} />
         <Route path="website/php" element={<Navigate to="/website/source-code" replace />} />
         <Route path="website/web-apps" element={<Navigate to="/website/aplikasi" replace />} />
+        <Route path="website/builder" element={<BuilderPage />} />
         <Route path="website/:jenis" element={<WebsiteJenisPage />} />
         <Route path="hosting/migrasi" element={<MigrasiPage />} />
         <Route path="hosting/perpanjang" element={<PerpanjangPage />} />
         <Route path="hosting/:id" element={<HostingRingkasan />} />
+        <Route path="hosting/:id/detail" element={<DetailKe tab="paket" />} />
+        <Route path="hosting/:id/detail/resource" element={<DetailKe tab="resource" />} />
         <Route path="hosting/:id/aplikasi" element={<HostingAplikasi />} />
         <Route path="hosting/:id/website/:appId" element={<SiteDetailLayout />}>
           <Route index element={<SiteInfo />} />
@@ -54,7 +66,8 @@ export function AppRoutes() {
         <Route path="hosting/:id/webserver" element={<HostingWebServer />} />
         <Route path="hosting/:id/webserver/php" element={<HostingPhp />} />
         <Route path="hosting/:id/cache" element={<HostingCache />} />
-        <Route path="hosting/:id/database" element={<HostingDatabase />} />
+        <Route path="hosting/:id/database" element={<HostingMysql />} />
+        <Route path="hosting/:id/database/postgresql" element={<HostingPostgres />} />
         <Route path="hosting/:id/ftp" element={<HostingFtp />} />
         <Route path="hosting/:id/email" element={<HostingEmail />} />
         <Route path="hosting/:id/file-manager" element={<HostingFileManager />} />
@@ -93,6 +106,7 @@ export function AppRoutes() {
           <Route path="pengaturan" element={<EmailPengaturan />} />
         </Route>
         <Route path="ai-builder" element={<AiBuilderPage />} />
+        <Route path="ai-builder/beli" element={<AiBuilderOrderPage />} />
         <Route path="akun" element={<ProfilPage tab="profil" />} />
         <Route path="akun/keamanan" element={<ProfilPage tab="keamanan" />} />
         <Route path="akun/aktivitas" element={<ProfilPage tab="aktivitas" />} />

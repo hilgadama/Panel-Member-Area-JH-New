@@ -2,7 +2,7 @@ import { Archive, ChevronRight, FileText, Folder, Mail, Server, Upload } from 'l
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useApi, useApiContext } from '../api/ApiProvider'
-import type { BackupItem, DatabaseItem, FtpAccount } from '../api/types'
+import type { BackupItem, FtpAccount } from '../api/types'
 import { useAsync } from '../api/useAsync'
 import { PageHeader } from '../components/layout/Page'
 import { ResourcePage } from '../components/resource/ResourcePage'
@@ -55,34 +55,6 @@ export function HostingBackup() {
             <p className="text-ink-secondary">File dan database hosting ini dikembalikan ke kondisi saat backup dibuat. Perubahan sesudahnya hilang.</p>
           </Dialog>
         }
-      />
-    </>
-  )
-}
-
-export function HostingDatabase() {
-  const id = useId()
-  const api = useApi()
-  const toast = useToast()
-  return (
-    <>
-      <ResourcePage<DatabaseItem>
-        title="Database" description="Database yang dipakai website dan aplikasimu."
-        load={() => api.listDatabases(id)} deps={[api, id]}
-        headerActions={<Button variant="secondary" onClick={() => toast.show('phpMyAdmin dibuka (contoh)')}>Buka phpMyAdmin</Button>}
-        empty={{ kind: 'kosong', title: 'Belum ada database', text: 'Buat database pertamamu untuk WordPress atau aplikasi lain.' }}
-        create={{
-          label: 'Buat database', title: 'Buat database baru', submit: 'Buat database',
-          fields: [{ name: 'name', label: 'Nama database', required: true, placeholder: 'contoh: toko_utama' }, { name: 'engine', label: 'Jenis', type: 'select', options: ['MySQL', 'PostgreSQL'] }],
-          make: (v) => ({ id: `db-${Date.now()}`, name: v.name, engine: v.engine as DatabaseItem['engine'], sizeMb: 0 }),
-          toast: (r) => `Database ${r.name} berhasil dibuat`,
-        }}
-        columns={[
-          { header: 'Nama', primary: true, cell: (r) => <span className="font-mono text-mono">{r.name}</span> },
-          { header: 'Jenis', cell: (r) => <Badge>{r.engine}</Badge> },
-          { header: 'Ukuran', cell: (r) => <span className="tabular-nums">{r.sizeMb} MB</span> },
-        ]}
-        actions={(r, ctx) => <Button size="sm" variant="ghost" onClick={() => ctx.confirmRemove(r, { title: `Hapus database ${r.name}?`, text: 'Semua tabel dan data di dalamnya ikut terhapus.', confirm: 'Hapus database', toast: `Database ${r.name} dihapus` })}>Hapus</Button>}
       />
     </>
   )

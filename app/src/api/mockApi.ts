@@ -1,8 +1,8 @@
-import type { PanelApi, Scenario } from './PanelApi'
+import type { AiOrder, EmailOrder, HostingOrder, PanelApi, Scenario, ServerOrder } from './PanelApi'
 import * as fx from './fixtures'
 import { TODAY } from './fixtures'
 import { planPrice } from '../lib/vps'
-import type { BackupItem, HostingSummary, EmailAccount, EmailAlias, EmailDnsRecord, EmailService, DnsRecord, VpsServer, VpsSnapshot, SshKey, FirewallRule, DomainItem, HostingApp, NameserverState, TransferItem, Invoice, MigrationItem, NewTicket, Ticket } from './types'
+import type { AiSite, BackupItem, HostingSummary, EmailAccount, EmailAlias, EmailDnsRecord, EmailService, DnsRecord, VpsServer, VpsSnapshot, SshKey, FirewallRule, DomainItem, HostingApp, NameserverState, TransferItem, Invoice, MigrationItem, NewTicket, Service, Ticket } from './types'
 
 type Options = { delay?: number }
 
@@ -11,7 +11,52 @@ export function createMockApi(scenario: Scenario, { delay = 650 }: Options = {})
   const baru = scenario === 'baru'
   let invoices: Invoice[] = baru ? [] : fx.invoices.map((i) => ({ ...i }))
   let tickets: Ticket[] = baru ? [] : fx.tickets.map((t) => ({ ...t }))
-  const apps: Record<string, HostingApp[]> = baru ? {} : { h1: fx.apps.map((a) => ({ ...a })), h3: [{ id: 'ap6', name: 'blog-berita', domain: 'blog.tokobatiksekar.com', tech: 'WordPress', status: 'aktif' }], h4: [{ id: 'ap7', name: 'katalog', domain: 'katalog.rumahkopisekar.id', tech: 'WordPress', status: 'aktif' }] }
+  /** Pesanan yang menunggu dibayar: dijalankan saat tagihannya lunas. */
+  const pending: Record<string, () => void> = {}
+  let aiSites: AiSite[] = baru ? [] : [
+    { id: 'ai1', name: 'Laundry Bersih Kilat', domain: 'lbk7x2q.jagoanbuilder.id', status: 'terbit', until: '2027-03-01' },
+    { id: 'ai2', name: 'Katering Bu Ratna', domain: 'k4rt9mz.jagoanbuilder.id', status: 'draf', until: '2027-05-14' },
+  ]
+  const until = (months: number) => new Date(Date.parse(TODAY) + months * 30 * 86_400_000).toISOString().slice(0, 10)
+  const fulfillAi = (o: AiOrder) => {
+    const n = aiSites.length + 1
+    const site: AiSite = { id: `ai-${Date.now()}`, name: o.name || `Website AI ${n}`, domain: `${Math.random().toString(36).slice(2, 9)}.jagoanbuilder.id`, status: 'belum-dibuat', until: until(o.months) }
+    aiSites = [site, ...aiSites]
+    services = [{ id: `s-${site.id}`, kind: 'web', name: site.domain, meta: `${o.plan} · hosting dan SSL termasuk`, status: 'aktif', statusLabel: 'Aktif', until: site.until, action: 'Kelola', href: '/ai-builder' }, ...services]
+  }
+  const addDomain = (id: string, name: string, price: number) => {
+    domains = [{ id: `d-${id}`, name, type: 'dibeli', status: 'aktif', statusLabel: 'Aktif', expires: until(12), priceYear: price, autoRenew: true, locked: true }, ...domains]
+    services = [...services, { id: `s-d-${id}`, kind: 'domain', name, meta: 'Domain · perpanjang otomatis aktif', status: 'aktif', statusLabel: 'Aktif', until: null, action: 'Kelola', href: '/domain' }]
+  }
+  const fulfillEmail = (id: string, o: EmailOrder) => {
+    const due = until(o.months)
+    if (o.newDomain) addDomain(id, o.domain, o.domainPrice)
+    const limit = { Starter: 5, Bisnis: 25, Pro: 100 }[o.plan]
+    svcBase.unshift({ id: `m-${id}`, domain: o.domain, domainId: o.newDomain ? `d-${id}` : null, plan: o.plan, accountLimit: limit, expires: due, priceYear: o.priceMonthly * 12 })
+    emailAccounts[`m-${id}`] = []
+    // Domain baru dibeli di sini, jadi DNS email langsung diatur otomatis.
+    if (o.newDomain) emailDns[`m-${id}`] = { mx: true, spf: true, dkim: true, dmarc: true, checks: 0 }
+    services = [{ id: `s-m-${id}`, kind: 'mail', name: o.domain, meta: `Email ${o.plan} · ${limit} akun`, status: 'aktif', statusLabel: 'Aktif', until: due, action: 'Kelola', href: `/email/${`m-${id}`}` }, ...services]
+  }
+  const fulfillServer = (id: string, o: ServerOrder) => {
+    const sid = `v-${id}`
+    const ip = `103.28.14.${100 + (servers.length % 150)}`
+    services = [{ id: `s-${sid}`, kind: 'vps', name: o.name, meta: `${o.product} ${o.plan} · ${o.os}`, status: 'aktif', statusLabel: 'Aktif', until: until(o.months), action: 'Kelola', href: `/vps/${sid}` }, ...services]
+    servers = [{ id: sid, name: o.name, product: o.product, plan: o.plan, os: o.os, hostname: o.name, ip, ptr: '', location: 'Jakarta', status: 'dipasang', uptimeDays: 0, expires: until(o.months), usage: { cpu: 0, ram: 0, disk: 4 }, windows: o.product === 'VPS Windows' }, ...servers]
+    setTimeout(() => { servers = servers.map((x) => (x.id === sid ? { ...x, status: 'berjalan' as const, usage: { cpu: 6, ram: 18, disk: 9 } } : x)); notify() }, 4000)
+  }
+  const fulfillHosting = (id: string, o: HostingOrder) => {
+    const due = until(o.months)
+    hostings = [{ id, serviceName: `Hosting ${o.domain}`, domain: o.domain, plan: o.plan, priceMonthly: o.priceMonthly, dueDate: due, status: 'aktif', statusLabel: 'Aktif' }, ...hostings]
+    services = [{ id: `s-${id}`, kind: 'web', name: o.domain, meta: `Web Hosting ${o.plan}`, status: 'aktif', statusLabel: 'Aktif', until: due, action: 'Kelola', href: `/hosting/${id}/aplikasi`, hostingId: id }, ...services]
+    if (o.newDomain) addDomain(id, o.domain, o.domainPrice)
+    if (o.site) {
+      const appId = `ap-${id}`
+      apps[id] = [{ id: appId, name: o.site.name, domain: o.domain, tech: o.site.tech, ...(o.site.app ? { app: o.site.app } : {}), status: 'deploy' }]
+      setTimeout(() => { apps[id] = (apps[id] ?? []).map((a) => (a.id === appId ? { ...a, status: 'aktif' } : a)); notify() }, 4000)
+    }
+  }
+  const apps: Record<string, HostingApp[]> = baru ? {} : { h1: fx.apps.map((a) => ({ ...a })), h2: [{ id: 'ap7', name: 'Katalog Kopi', domain: 'katalog.rumahkopisekar.id', tech: 'WordPress', status: 'aktif', screenshot: '/screenshots/katalog-kopi.jpg' }], h3: [{ id: 'ap6', name: 'Blog Tokoku', domain: 'tokoku.net', tech: 'WordPress', status: 'aktif', screenshot: '/screenshots/tokoku-blog.jpg' }] }
   const backups: Record<string, BackupItem[]> = {}
   let migrations: MigrationItem[] = []
   const backupsOf = (id: string) => (backups[id] ??= (['website', 'database', 'email'] as const).flatMap((scope, n) => [0, 1, 2].map((i) => ({ id: `bk-${id}-${scope}-${i}`, createdAt: `2026-12-0${3 - i}T02:10:00`, sizeMb: [842, 120, 310][n] - i * 6, kind: 'otomatis' as const, scope }))))
@@ -69,16 +114,20 @@ export function createMockApi(scenario: Scenario, { delay = 650 }: Options = {})
   const notify = () => listeners.forEach((f) => f())
   const wait = <T,>(v: T): Promise<T> => (delay > 0 ? new Promise((r) => setTimeout(() => r(v), delay)) : Promise.resolve(v))
   const live = <T,>(v: T[]): T[] => (baru ? [] : v)
+  let hostings: HostingSummary[] = live(fx.hostings)
+  let services: Service[] = live(fx.services)
+  const hostingOf = (id: string) => hostings.find((h) => h.id === id) ?? fx.hostings.find((h) => h.id === id)
   const names: Record<string, string> = {}
   const named = (h: HostingSummary): HostingSummary => (names[h.id] ? { ...h, serviceName: names[h.id] } : h)
 
   return {
     getCustomer: () => wait(scenario === 'baru' ? { ...fx.customer, setup: { emailVerified: true, billing: false, twoFactor: false } } : fx.customer),
-    listServices: () => wait(live(fx.services)),
+    listServices: () => wait(services.map((x) => ({ ...x }))),
     listInvoices: () => wait(invoices.map((i) => ({ ...i }))),
     async payInvoices(ids) {
       await wait(null)
       invoices = invoices.map((i) => (ids.includes(i.id) ? { ...i, status: 'lunas' as const } : i))
+      for (const id of ids) { pending[id]?.(); delete pending[id] }
       notify()
     },
     listTickets: () => wait(tickets.map((t) => ({ ...t }))),
@@ -92,10 +141,31 @@ export function createMockApi(scenario: Scenario, { delay = 650 }: Options = {})
     },
     listAnnouncements: () => wait(fx.announcements),
     listAttention: () => wait(live(fx.attention)),
-    listHostings: () => wait(live(fx.hostings).map(named)),
-    getHosting: async (id) => { const d = await wait(fx.hostingDetail(id)); return names[id] ? { ...d, serviceName: names[id] } : d },
+    listHostings: () => wait(hostings.map(named)),
+    getHosting: async (id) => { const own = hostings.find((h) => h.id === id); const d = await wait(own && !fx.hostings.some((h) => h.id === id) ? { ...fx.hostingDetail('h3'), ...own } : fx.hostingDetail(id)); return names[id] ? { ...d, serviceName: names[id] } : d },
     listApps: (id) => wait((apps[id] ?? []).map((a) => ({ ...a }))),
-    listAllApps: () => wait(Object.entries(apps).flatMap(([hid, list]) => list.map((a) => ({ ...a, hostingId: hid, hostingDomain: fx.hostings.find((h) => h.id === hid)?.domain ?? hid, hostingName: names[hid] ?? fx.hostings.find((h) => h.id === hid)?.serviceName ?? 'Web Hosting' })))),
+    listAllApps: () => wait(Object.entries(apps).flatMap(([hid, list]) => list.map((a) => ({ ...a, hostingId: hid, hostingDomain: hostingOf(hid)?.domain ?? hid, hostingName: names[hid] ?? hostingOf(hid)?.serviceName ?? 'Web Hosting' })))),
+    async placeOrder(o) {
+      await wait(null)
+      const id = `o-${Date.now()}`
+      const amount = o.priceMonthly * o.months + ((o.kind === 'hosting' || o.kind === 'email') && o.newDomain ? o.domainPrice : 0)
+      const what = o.kind === 'ai' ? { description: `${o.plan} ${o.months} bulan${o.name ? ` · ${o.name}` : ''}`, opens: { to: '/ai-builder', label: o.plan } }
+        : o.kind === 'hosting' ? { description: `Hosting ${o.plan} ${o.months} bulan · ${o.domain}${o.site ? ` · ${o.site.app ?? o.site.tech}` : ''}`, opens: o.wizard ? { to: `/buat-website/${o.wizard.jenis}?hosting=${id}${o.wizard.app ? `&app=${encodeURIComponent(o.wizard.app)}` : ''}${o.wizard.sumber ? `&sumber=${o.wizard.sumber}` : ''}`, label: `Hosting ${o.plan}` } : { to: o.site ? `/hosting/${id}/aplikasi` : '/hosting', label: `Hosting ${o.plan}` } }
+        : o.kind === 'email' ? { description: `Email ${o.plan} ${o.months} bulan · ${o.domain}${o.newDomain ? ' + domain baru' : ''}`, opens: { to: '/email', label: `Email ${o.plan}` } }
+        : { description: `${o.product} ${o.plan} ${o.months} bulan · ${o.name}`, opens: { to: '/vps', label: o.product === 'Server Game' ? `Server game ${o.plan}` : `${o.product} ${o.plan}` } }
+      const inv: Invoice = { id: `inv-${id}`, number: `INV-${20260000 + invoices.length + 1}`, amount, dueDate: TODAY, status: 'belum-dibayar', ...what }
+      pending[inv.id] = () => (o.kind === 'ai' ? fulfillAi(o) : o.kind === 'hosting' ? fulfillHosting(id, o) : o.kind === 'email' ? fulfillEmail(id, o) : fulfillServer(id, o))
+      invoices = [inv, ...invoices]
+      notify()
+      return inv
+    },
+    listAiSites: () => wait(aiSites.map((x) => ({ ...x }))),
+    async builderLoginUrl(siteId) {
+      await wait(null)
+      // Di server sungguhan: token sekali pakai berumur pendek, ditukar builder dengan sesi login.
+      const token = Math.random().toString(36).slice(2, 14)
+      return `https://builder.jagoanhosting.app/sso?token=${token}${siteId ? `&site=${siteId}` : ''}`
+    },
     async createApp(hostingId, input) {
       await wait(null)
       const created: HostingApp = { id: `ap-${Date.now()}-${(apps[hostingId] ?? []).length}`, name: input.name, domain: input.domain ?? `${input.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.panel-01.xcube.id`, tech: input.tech, ...(input.app ? { app: input.app } : {}), status: 'deploy' }
@@ -125,7 +195,7 @@ export function createMockApi(scenario: Scenario, { delay = 650 }: Options = {})
     async renameHosting(hostingId, name) { await wait(null); names[hostingId] = name.trim(); notify() },
     async upgradeHosting(hostingId, plan) {
       await wait(null)
-      const h = fx.hostings.find((x) => x.id === hostingId)
+      const h = hostingOf(hostingId)
       const inv: Invoice = { id: `inv-${Date.now()}`, number: `INV-${20260000 + invoices.length + 1}`, amount: 240000, dueDate: TODAY, status: 'belum-dibayar', description: `Upgrade hosting ${h?.domain ?? ''} ke paket ${plan}` }
       invoices = [inv, ...invoices]
       notify()
@@ -133,7 +203,7 @@ export function createMockApi(scenario: Scenario, { delay = 650 }: Options = {})
     },
     async renewHosting(hostingId, months) {
       await wait(null)
-      const h = fx.hostings.find((x) => x.id === hostingId)
+      const h = hostingOf(hostingId)
       const inv: Invoice = { id: `inv-${Date.now()}`, number: `INV-${20260000 + invoices.length + 1}`, amount: (h?.priceMonthly ?? 0) * months, dueDate: TODAY, status: 'belum-dibayar', description: `Perpanjangan hosting ${h?.domain ?? ''} ${months / 12} tahun` }
       invoices = [inv, ...invoices]
       notify()
@@ -298,7 +368,6 @@ export function createMockApi(scenario: Scenario, { delay = 650 }: Options = {})
     listTokens: () => wait(fx.tokens),
     listActivity: () => wait(fx.activity),
     listSessions: () => wait(fx.sessions),
-    listProjects: () => wait([]),
     subscribe(fn) { listeners.add(fn); return () => { listeners.delete(fn) } },
   }
 }

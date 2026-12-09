@@ -1,4 +1,4 @@
-import { MessageCircle, Send, X } from 'lucide-react'
+import { Send, X } from 'lucide-react'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { IconButton } from '../ui/IconButton'
 import { Logo } from '../ui/Logo'
@@ -66,10 +66,22 @@ export function ChatWidget() {
         </section>
       )}
       <button type="button" onClick={() => setOpen(!open)} aria-label="Chat dengan CS, sedang online" aria-expanded={open}
-        className="fixed bottom-6 right-6 z-40 grid size-13 cursor-pointer place-items-center rounded-pill border-0 bg-brand-500 text-on-brand shadow-overlay hover:bg-brand-600 max-md:bottom-20 max-md:right-4">
-        <MessageCircle size={22} strokeWidth={1.8} aria-hidden="true" />
-        <span aria-hidden="true" className="absolute right-0.5 top-0.5 size-3 rounded-pill border-2 border-surface bg-online" />
+        style={{ background: 'linear-gradient(140deg, var(--jh-meter-low), var(--jh-info))' }}
+        className="chat-fab group/chat fixed bottom-6 right-6 z-40 grid size-14 cursor-pointer place-items-center rounded-pill border-0 text-on-brand shadow-overlay ring-4 ring-info/15 transition-transform duration-200 hover:scale-105 motion-reduce:transition-none max-md:bottom-20 max-md:right-4">
+        {open ? <X size={22} strokeWidth={2.2} aria-hidden="true" /> : <ChatIcon />}
+        <span aria-hidden="true" className="absolute right-0.5 top-0.5 size-3.5 rounded-pill border-2 border-surface bg-online" />
       </button>
     </>
+  )
+}
+
+/** Ikon tombol chat: dua gelembung bertumpuk, titik mengetik di gelembung depan bergoyang saat hover. */
+function ChatIcon() {
+  return (
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M20 5h6a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-.5v3l-3.5-3H20a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4Z" fill="#FFFFFF" opacity="0.45" />
+      <path d="M7 9h12a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5h-6l-5 4v-4H7a5 5 0 0 1-5-5v-6a5 5 0 0 1 5-5Z" fill="#FFFFFF" />
+      {[8, 13, 18].map((x, i) => <circle key={x} className="chat-dot" style={{ animationDelay: `${i * 0.12}s` }} cx={x} cy="17" r="1.8" fill="#2F5FB3" />)}
+    </svg>
   )
 }

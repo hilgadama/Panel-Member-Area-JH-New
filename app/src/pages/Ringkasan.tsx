@@ -1,34 +1,41 @@
-import { AlertTriangle, Check, ChevronRight, Globe, Mail, Server } from 'lucide-react'
-import { useState } from 'react'
+import { ChevronDown, ChevronRight } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useApi, useApiContext } from '../api/ApiProvider'
-import { homeCondition, sortAttention, sortServices } from '../api/derive'
+import { homeCondition, sortAttention } from '../api/derive'
 import { TODAY } from '../api/fixtures'
-import type { AttentionItem, Customer, Invoice, Service, ServiceStatus, Ticket } from '../api/types'
+import type { Announcement, AttentionItem, Customer, HostingApp, Invoice, Service, ServiceStatus, Ticket } from '../api/types'
 import { useAsync } from '../api/useAsync'
-import { IllustrationWell } from '../components/art/Illustration'
 import { Badge, type Tone } from '../components/ui/Badge'
-import { Banner } from '../components/ui/Banner'
+import { ServiceThumb, thumbKind } from '../components/art/ServiceThumb'
+import { cn } from '../components/ui/cn'
 import { LinkButton } from '../components/ui/Button'
-import { Card, DarkCard } from '../components/ui/Card'
+import { Card } from '../components/ui/Card'
 import { Skeleton } from '../components/ui/Skeleton'
 import { SegmentedTabs } from '../components/ui/Tabs'
 import { accountProgress } from '../lib/account'
 import { formatRupiah, formatTanggal } from '../lib/format'
 import { sapaanAktif } from '../lib/sapaan'
+import { groupServices, sortByUrgency, statusOf, type ServiceGroup } from '../lib/serviceGroups'
+import { Pagination } from '../components/ui/Pagination'
 import { HomeBaru } from './HomeBaru'
+import { AnnouncementCard, fromAttention, NoticeStack, overdueIcon, twoFactorNotice, type Notice } from './HomeNotices'
+import { PromoCarousel } from './PromoCarousel'
+import { saranIntro, saranLayanan } from '../lib/saranLayanan'
+import { SaranSlider } from './HomeSaran'
 
 export const STATUS_TONE: Record<ServiceStatus, Tone> = { aktif: 'ok', 'akan-terminated': 'crit', 'menunggu-pembayaran': 'warn', 'menunggu-data': 'info', berhenti: 'crit', berakhir: 'neutral' }
-const KIND_ICON = { web: Server, domain: Globe, mail: Mail } as const
 
-type HomeData = { customer: Customer; services: Service[]; invoices: Invoice[]; tickets: Ticket[]; attention: AttentionItem[] }
+type HomeData = { customer: Customer; services: Service[]; invoices: Invoice[]; tickets: Ticket[]; attention: AttentionItem[]; announcements: Announcement[]; apps: Record<string, HostingApp[]>; hostingInfo: Record<string, { name: string; plan: string }> }
 
 export function Ringkasan() {
   const api = useApi()
   const { version } = useApiContext()
   const { data, loading } = useAsync<HomeData>(async () => {
-    const [customer, services, invoices, tickets, attention] = await Promise.all([api.getCustomer(), api.listServices(), api.listInvoices(), api.listTickets(), api.listAttention()])
-    return { customer, services, invoices, tickets, attention: sortAttention(attention) }
+    const [customer, services, invoices, tickets, attention, announcements, all, hostings] = await Promise.all([api.getCustomer(), api.listServices(), api.listInvoices(), api.listTickets(), api.listAttention(), api.listAnnouncements(), api.listAllApps(), api.listHostings()])
+    const apps: Record<string, HostingApp[]> = {}
+    for (const a of all) (apps[a.hostingId] ??= []).push(a)
+    return { customer, services, invoices, tickets, attention: sortAttention(attention), announcements, apps, hostingInfo: Object.fromEntries(hostings.map((h) => [h.id, { name: h.serviceName ?? '', plan: h.plan }])) }
   }, [api], version)
   if (loading || !data) return <HomeSkeleton />
   return homeCondition(data.services, data.invoices) === 'baru' ? <HomeBaru firstName={data.customer.firstName} /> : <HomeAktif data={data} />
@@ -40,110 +47,148 @@ function HomeSkeleton() {
       <div className="flex flex-col gap-2"><Skeleton className="h-7 w-72 max-w-full" /><Skeleton className="h-4 w-96 max-w-full" /></div>
       <Skeleton className="h-16 rounded-sm" />
       <div className="grid items-start gap-4 xl:grid-cols-3">
-        <div className="flex flex-col gap-4 xl:col-span-2"><Skeleton className="h-52 rounded-lg" /><Skeleton className="h-80 rounded-lg" /></div>
-        <div className="flex flex-col gap-4"><Skeleton className="h-52 rounded-lg" /><Skeleton className="h-36 rounded-lg" /></div>
+        <div className="xl:col-span-2"><Skeleton className="h-80 rounded-lg" /></div>
+        <Skeleton className="h-52 rounded-lg" />
       </div>
+      <Skeleton className="h-52 rounded-lg" />
     </div>
   )
 }
 
-/** Pengingat kelengkapan akun: kartu putih tenang, tidak berebut perhatian dengan tagihan dan layanan. */
-function AccountCard({ setup }: { setup: Customer['setup'] }) {
-  const { done, total, steps } = accountProgress(setup)
-  if (done === total) return null
+const TABS: { id: 'all' | Service['kind']; label: string }[] = [
+  { id: 'all', label: 'Semua' }, { id: 'web', label: 'Hosting' }, { id: 'domain', label: 'Domain' }, { id: 'mail', label: 'Email' }, { id: 'vps', label: 'VPS' },
+]
+
+function untilText(s: Service) {
+  return s.until ? formatTanggal(s.until) : s.status === 'menunggu-pembayaran' ? 'Aktif setelah dibayar' : 'Belum aktif'
+}
+
+function KindRow({ s, usedBy }: { s: Service; usedBy?: string }) {
+  if (s.hostingId) return null
+  const meta = s.kind === 'domain' ? (usedBy ? `${s.meta} · dipakai ${usedBy}` : `${s.meta} · belum ada hosting`) : s.meta
+  return <li className="row-line"><ServiceRow s={s} name={s.name} meta={meta} thumb={<ServiceThumb kind={thumbKind(s)} name={s.name} />} /></li>
+}
+
+/** Satu baris layanan. Tautan judul menutupi seluruh baris, jadi tombol di dalamnya (buka daftar website) tetap bisa diklik. */
+function ServiceRow({ s, name, meta, thumb, toggle }: { s: Service; name: string; meta?: string; thumb: ReactNode; toggle?: ReactNode }) {
   return (
-    <Card aria-labelledby="acc-h" className="flex flex-wrap items-center gap-x-8 gap-y-3 px-5 py-4">
-      <div className="flex min-w-60 flex-1 items-center gap-4">
-        <div className="relative grid size-11 shrink-0 place-items-center rounded-pill" style={{ background: `conic-gradient(var(--jh-brand-500) ${(done / total) * 360}deg, var(--jh-line) 0)` }} role="progressbar" aria-label="Kelengkapan akun" aria-valuenow={Math.round((done / total) * 100)} aria-valuemin={0} aria-valuemax={100}>
-          <span className="grid size-8 place-items-center rounded-pill bg-surface text-caption-strong font-bold tabular-nums">{done}/{total}</span>
-        </div>
-        <div><h2 id="acc-h" className="font-semibold">Lengkapi akunmu</h2><p className="text-caption text-ink-muted"><b className="tabular-nums">{done} dari {total} selesai</b>. Selesaikan sisanya supaya akunmu siap dipakai penuh.</p></div>
-      </div>
-      <ul className="flex flex-wrap gap-2">
-        {steps.map((st) => (
-          <li key={st.id}>
-            {st.done
-              ? <span className="inline-flex h-8 items-center gap-1.5 rounded-pill bg-success-subtle px-3 text-caption-strong font-semibold text-success"><Check size={14} strokeWidth={2.4} aria-hidden="true" />{st.label}</span>
-              : <LinkButton to={st.to} variant="secondary" size="sm">{st.label}<ChevronRight size={14} aria-hidden="true" /></LinkButton>}
-          </li>
-        ))}
-      </ul>
-    </Card>
+    <div className="relative flex items-center gap-x-4 gap-y-2 px-5 py-3 text-ink hover:bg-surface-subtle max-sm:flex-wrap">
+      {thumb}
+      <span className="min-w-0 flex-[2_1_0%] max-sm:min-w-40">
+        <Link to={s.href} className="block truncate font-semibold after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-sm focus-visible:after:ring-2 focus-visible:after:ring-brand-500">{name}</Link>
+        {meta && <span className="block truncate text-caption text-ink-muted">{meta}</span>}
+      </span>
+      <span className="flex-[1.2_1_0%] max-sm:flex-none"><Badge tone={STATUS_TONE[s.status]} dot>{s.statusLabel}</Badge></span>
+      <span className="flex-1 whitespace-nowrap text-caption text-ink-muted tabular-nums max-sm:flex-none">{untilText(s)}</span>
+      <span className="w-28 max-md:w-auto">{toggle}</span>
+      <span aria-hidden="true" className="inline-flex w-20 items-center justify-end gap-1 whitespace-nowrap font-bold text-brand-700 max-md:w-auto">{s.action}<ChevronRight size={14} /></span>
+    </div>
   )
 }
 
-/* ---------------- Kondisi 2: sudah punya layanan ---------------- */
+const SITE_LIMIT = 4
+
+/** Website di dalam hosting: tanpa status tagihan, karena itu milik hostingnya. */
+function SiteRow({ app, hostingId, root }: { app: HostingApp; hostingId: string; root: string }) {
+  const role = app.domain === root ? 'Website utama' : app.domain.endsWith(`.${root}`) ? 'Subdomain' : /\.xcube\.id$/.test(app.domain) ? 'Alamat sementara' : 'Domain tambahan'
+  const kind = app.tech === 'CMS' && app.app ? app.app : app.tech
+  return (
+    <div className="flex items-center gap-3 px-3 py-2.5">
+      <ServiceThumb small kind="site" name={app.domain} src={app.screenshot} />
+      <span className="min-w-0 flex-1"><b className="block truncate font-semibold">{app.domain}</b><span className="block truncate text-caption text-ink-muted">{role} · {kind}</span></span>
+      {app.status === 'deploy' && <Badge tone="info" dot>Sedang deploy</Badge>}
+      <LinkButton to={`/hosting/${hostingId}/website/${app.id}`} variant="secondary" size="sm" aria-label={`Kelola ${app.domain}`}>Kelola</LinkButton>
+    </div>
+  )
+}
+
+type HostingInfo = { name: string; plan: string }
+
+/** Baris hosting dengan daftar website yang bisa dibuka-tutup. */
+function HostingRows({ g, info }: { g: ServiceGroup; info?: HostingInfo }) {
+  const [open, setOpen] = useState(false)
+  const h = g.head
+  const panel = `sites-${g.id}`
+  const toggle = g.sites.length > 0 && (
+    <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}
+      className={cn('relative z-10 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-pill border px-3 text-caption-strong font-bold transition-colors', open ? 'border-ink bg-ink text-surface' : 'border-line-2 bg-surface text-ink-secondary hover:border-line-strong hover:text-ink')}>
+      {g.sites.length} website<ChevronDown size={14} aria-hidden="true" className={cn('transition-transform duration-200 motion-reduce:transition-none', open && 'rotate-180')} />
+    </button>
+  )
+  return (
+    <li className="row-line">
+      <ServiceRow s={statusOf(g)} name={info?.name || h.meta} meta={info ? `Paket ${info.plan}` : undefined} thumb={<ServiceThumb kind="hosting" name={h.name} />} toggle={toggle} />
+      {open && (
+        <div id={panel} className="promo-in mx-5 mb-3 overflow-hidden rounded-lg border border-line bg-surface">
+          <ul aria-label={`Website di hosting ${h.name}`} className="divide-y divide-line">
+            {g.sites.slice(0, SITE_LIMIT).map((a) => <li key={a.id}><SiteRow app={a} hostingId={h.hostingId!} root={h.name} /></li>)}
+          </ul>
+          {g.sites.length > SITE_LIMIT && (
+            <Link to={`/hosting/${h.hostingId}/aplikasi`} className="flex items-center justify-center gap-1 border-t border-line bg-surface-subtle py-2 text-caption-strong font-bold text-brand-700 hover:underline">Lihat semua {g.sites.length} website<ChevronRight size={12} aria-hidden="true" /></Link>
+          )}
+        </div>
+      )}
+    </li>
+  )
+}
+
+function GroupRows({ g, names }: { g: ServiceGroup; names: Record<string, HostingInfo> }) {
+  const h = g.head
+  if (h.hostingId) return <HostingRows g={g} info={names[h.hostingId]} />
+  return <KindRow s={h} />
+}
 
 function HomeAktif({ data }: { data: HomeData }) {
-  const [tab, setTab] = useState('all')
+  const [tab, setTab] = useState<string>('all')
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(5)
   const unpaid = data.invoices.filter((i) => i.status === 'belum-dibayar').sort((a, b) => a.dueDate.localeCompare(b.dueDate))
   const overdue = unpaid.filter((i) => i.dueDate < TODAY)
   const total = unpaid.reduce((t, i) => t + i.amount, 0)
   const todo = (overdue.length > 0 ? 1 : 0) + data.attention.length
-  const sorted = sortServices(data.services)
-  const counts = { all: sorted.length, web: sorted.filter((s) => s.kind === 'web').length, domain: sorted.filter((s) => s.kind === 'domain').length, mail: sorted.filter((s) => s.kind === 'mail').length }
-  const filtered = sorted.filter((s) => tab === 'all' || s.kind === tab)
-  const shown = filtered.slice(0, 5)
   const sapa = sapaanAktif(new Date(), data.customer.firstName, todo)
+  const twoFa = accountProgress(data.customer.setup).steps.find((st) => st.id === '2fa')
+
+  const notices: Notice[] = [
+    ...(overdue.length > 0 ? [{
+      id: 'tagihan', tone: 'crit' as const, icon: overdueIcon, category: 'Tagihan', tag: 'Lewat jatuh tempo', title: `${overdue.length} tagihan sudah lewat jatuh tempo`,
+      body: <>Total {unpaid.length} tagihan belum dibayar <b className="text-ink tabular-nums">{formatRupiah(total)}</b>. Bayar sekarang supaya layananmu tidak dihentikan sementara.</>,
+      action: { label: 'Bayar sekarang', to: '/akun/tagihan?bayar=semua', primary: true },
+    }] : []),
+    ...data.attention.map(fromAttention),
+    ...(twoFa && !twoFa.done ? [twoFactorNotice(twoFa.to)] : []),
+  ]
+
+  const groups = groupServices(data.services, data.apps)
+  const hostingGroups = groups.filter((g) => g.head.hostingId)
+  const counts: Record<string, number> = { all: groups.length, web: hostingGroups.length, domain: data.services.filter((x) => x.kind === 'domain').length, mail: data.services.filter((x) => x.kind === 'mail').length, vps: data.services.filter((x) => x.kind === 'vps').length }
+  const usedBy = (name: string) => groups.find((g) => g.head.hostingId && g.head.name === name)?.head.meta
+  const rows: { key: string; node: ReactNode }[] = tab === 'all' ? groups.map((g) => ({ key: g.id, node: <GroupRows key={g.id} g={g} names={data.hostingInfo} /> }))
+    : tab === 'web' ? hostingGroups.map((g) => ({ key: g.id, node: <HostingRows key={g.id} g={g} info={data.hostingInfo[g.head.hostingId!]} /> }))
+      : sortByUrgency(data.services.filter((x) => x.kind === tab)).map((x) => ({ key: x.id, node: <KindRow key={x.id} s={x} usedBy={usedBy(x.name)} /> }))
+  const pageRows = rows.slice((page - 1) * pageSize, page * pageSize)
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-display-mobile font-bold tracking-tight md:text-display">{sapa.judul}</h1>
-        <p className="mt-1 text-ink-muted">{sapa.sub}</p>
-      </div>
+      <h1 className="text-display-mobile font-bold tracking-tight md:text-display">{sapa.judul}</h1>
 
-      <AccountCard setup={data.customer.setup} />
-
-      {overdue.length > 0 && (
-        <Banner tone="warn" icon={<AlertTriangle size={20} strokeWidth={1.8} aria-hidden="true" />} title={`${overdue.length} tagihan sudah lewat jatuh tempo`}
-          actions={<><LinkButton to="/akun/tagihan" variant="ghost" size="sm">Lihat tagihan</LinkButton><LinkButton to="/akun/tagihan?bayar=semua" variant="primary" size="sm">Bayar sekarang</LinkButton></>}>
-          Total {unpaid.length} tagihan belum dibayar <b className="text-ink tabular-nums">{formatRupiah(total)}</b>. Bayar sekarang supaya layananmu tidak dihentikan sementara.
-        </Banner>
-      )}
+      <NoticeStack notices={notices} />
 
       <div className="grid items-start gap-4 xl:grid-cols-3">
-        <div className="flex min-w-0 flex-col gap-4 xl:col-span-2">
-          <Card aria-labelledby="svc-h">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-              <h2 id="svc-h" className="text-title font-semibold">Layanan kamu</h2>
-              <SegmentedTabs label="Filter layanan" value={tab} onChange={setTab} tabs={[
-                { id: 'all', label: 'Semua', count: counts.all }, { id: 'web', label: 'Website & Hosting', count: counts.web },
-                { id: 'domain', label: 'Domain', count: counts.domain }, { id: 'mail', label: 'Email', count: counts.mail },
-              ]} />
-            </div>
-            <div>
-              {shown.map((s) => {
-                const Icon = KIND_ICON[s.kind]
-                return (
-                  <Link key={s.id} to={s.href} className="flex flex-wrap items-center gap-x-4 gap-y-2 row-line px-5 py-3 text-ink hover:bg-surface-subtle">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-brand-50 text-brand-500"><Icon size={16} aria-hidden="true" /></span>
-                    <span className="min-w-40 flex-[2_1_0%]"><b className="block truncate font-semibold">{s.name}</b><span className="text-caption text-ink-muted">{s.meta}</span></span>
-                    <span className="flex-[1.2_1_0%]"><Badge tone={STATUS_TONE[s.status]} dot>{s.statusLabel}</Badge></span>
-                    <span className="flex-1 text-caption text-ink-muted tabular-nums">{s.until ? formatTanggal(s.until) : s.status === 'menunggu-pembayaran' ? 'Aktif setelah dibayar' : 'Belum aktif'}</span>
-                    <span className="inline-flex items-center gap-1 font-bold text-brand-700">{s.action}<ChevronRight size={14} aria-hidden="true" /></span>
-                  </Link>
-                )
-              })}
-              <div className="flex items-center justify-between gap-3 row-line px-5 py-3">
-                <span className="text-caption text-ink-muted">Menampilkan {shown.length} dari {filtered.length} layanan</span>
-                <Link to="/hosting" className="inline-flex items-center gap-1 font-bold text-brand-700">Lihat semua<ChevronRight size={14} aria-hidden="true" /></Link>
-              </div>
-            </div>
-          </Card>
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-4">
-          <DarkCard aria-labelledby="ai-h2" className="overflow-hidden p-2">
-            <div className="h-28 overflow-hidden rounded-sm"><IllustrationWell kind="ai" className="h-full" /></div>
-            <div className="flex flex-col gap-1.5 px-3 pb-3 pt-4">
-              <Badge tone="brand" className="self-start">Baru</Badge>
-              <h2 id="ai-h2" className="text-title font-semibold">Bikin website baru pakai AI Builder</h2>
-              <p className="opacity-80">Pasang langsung di hosting yang sudah kamu punya.</p>
-              <div className="pt-2"><LinkButton to="/ai-builder" onDark size="sm">Coba sekarang</LinkButton></div>
-            </div>
-          </DarkCard>
-        </div>
+        <Card aria-labelledby="svc-h" className="xl:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+            <h2 id="svc-h" className="text-title font-semibold">Layanan kamu</h2>
+            <SegmentedTabs label="Filter layanan" value={tab} onChange={(v) => { setTab(v); setPage(1) }}
+              tabs={TABS.filter((t) => t.id === 'all' || counts[t.id] > 0).map((t) => ({ id: t.id, label: t.label, count: counts[t.id] }))} />
+          </div>
+          <ul aria-label="Daftar layanan">{pageRows.map((r) => r.node)}</ul>
+          {rows.length > 5 && <div className="row-line px-5 pb-3"><Pagination id="svc" total={rows.length} page={page} pageSize={pageSize} sizes={[5, 10, 20]} onPage={setPage} onPageSize={(n) => { setPageSize(n); setPage(1) }} /></div>}
+        </Card>
+        <AnnouncementCard items={data.announcements} />
       </div>
+
+      <SaranSlider items={saranLayanan(data.services)} intro={saranIntro(data.services)} />
+
+      <PromoCarousel cta={overdue.length > 0 ? 'secondary' : 'primary'} />
     </div>
   )
 }

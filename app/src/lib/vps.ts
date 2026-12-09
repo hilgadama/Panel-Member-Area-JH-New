@@ -1,4 +1,5 @@
 import type { Plan } from '../pages/planCards'
+import { GAME_PLANS } from './game'
 
 export type VpsProductName = 'Cloud VPS KVM' | 'VPS Managed' | 'VPS Windows'
 export const VPS_PRODUCTS: { id: string; name: VpsProductName; text: string; plans: Plan[] }[] = [
@@ -9,7 +10,9 @@ export const VPS_PRODUCTS: { id: string; name: VpsProductName; text: string; pla
   { id: 'windows', name: 'VPS Windows', text: 'Windows Server siap pakai lewat Remote Desktop.', plans: [
     { name: 'Windows 1', spec: '2 vCPU · 4 GB RAM · 80 GB NVMe', price: 225000 }, { name: 'Windows 2', spec: '4 vCPU · 8 GB RAM · 160 GB NVMe', price: 395000 }, { name: 'Windows 4', spec: '8 vCPU · 16 GB RAM · 320 GB NVMe', price: 745000 } ] },
 ]
-export const planPrice = (product: VpsProductName, plan: string) => VPS_PRODUCTS.find((p) => p.name === product)?.plans.find((x) => x.name === plan)?.price ?? 0
+/** Server game tampil di menu VPS, jadi katalognya ikut dicari di sini. */
+export const plansOf = (product: VpsProductName | 'Server Game'): Plan[] => (product === 'Server Game' ? GAME_PLANS : VPS_PRODUCTS.find((p) => p.name === product)?.plans ?? [])
+export const planPrice = (product: VpsProductName | 'Server Game', plan: string) => plansOf(product).find((x) => x.name === plan)?.price ?? 0
 export const OS_TEMPLATES: Record<'linux' | 'windows', string[]> = {
   linux: ['Ubuntu 24.04', 'Debian 12', 'AlmaLinux 9'], windows: ['Windows Server 2022', 'Windows Server 2019'],
 }

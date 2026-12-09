@@ -8,7 +8,9 @@ const TITLES: Record<string, string> = {
 export type Section = { slug: string; label: string; crumb?: string; tab?: string; children?: Section[] }
 
 export const HOSTING_SECTIONS: Section[] = [
-  { slug: '', label: 'Ringkasan' }, { slug: 'aplikasi', label: 'Daftar Website' }, { slug: 'database', label: 'Database' }, { slug: 'ftp', label: 'FTP' },
+  { slug: '', label: 'Ringkasan' },
+  { slug: 'aplikasi', label: 'Daftar Website' },
+  { slug: 'database', label: 'Database', children: [{ slug: 'database', label: 'MySQL', tab: 'MySQL' }, { slug: 'database/postgresql', label: 'PostgreSQL' }] }, { slug: 'ftp', label: 'FTP' },
   { slug: 'webserver', label: 'Web Server', children: [{ slug: 'webserver', label: 'Konfigurasi', crumb: 'Web Server', tab: 'Web Server' }, { slug: 'webserver/php', label: 'PHP', crumb: 'PHP' }] },
   { slug: 'email', label: 'Email' }, { slug: 'backup', label: 'Backup' }, { slug: 'file-manager', label: 'File manager' }, { slug: 'cache', label: 'Cache' }, { slug: 'keamanan', label: 'Keamanan' }, { slug: 'pengaturan', label: 'Pengaturan' },
 ]
@@ -28,7 +30,7 @@ export function siteIdFrom(pathname: string): string | undefined {
 
 const SUB_TITLES: Record<string, string> = {
   'hosting/migrasi': 'Migrasi', 'website/cms': 'Website Siap Pakai', 'website/aplikasi': 'Aplikasi & Tools', 'website/source-code': 'Website Custom', 'domain/dns': 'DNS', 'hosting/perpanjang': 'Perpanjang', 'domain/daftar': 'Daftar domain', 'domain/transfer': 'Transfer',
-  'domain/eksternal': 'Domain eksternal', 'domain/early-renewal': 'Early renewal', 'vps/produk': 'Produk VPS', 'email/beli': 'Beli email', 'email/early-renewal': 'Early renewal',
+  'domain/eksternal': 'Domain eksternal', 'domain/early-renewal': 'Early renewal', 'vps/produk': 'Produk VPS', 'email/beli': 'Beli email', 'ai-builder/beli': 'Beli AI Builder', 'email/early-renewal': 'Early renewal',
 }
 const AKUN_TITLES: Record<string, string> = { '': 'Informasi akun', tagihan: 'Tagihan', keamanan: 'Keamanan', aktivitas: 'Aktivitas', notifikasi: 'Notifikasi', afiliasi: 'Afiliasi' }
 
