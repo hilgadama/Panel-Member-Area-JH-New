@@ -24,11 +24,11 @@ describe('Website dan Aplikasi: halaman utama', () => {
   it('hosting menampilkan jatuh tempo, tanpa harga, resource, dan lencana Aktif', async () => {
     app('/hosting')
     const first = (await main().findAllByRole('button', { expanded: true }))[0]
-    expect(main().getByText('Masa aktif tersisa: 15 hari')).toBeInTheDocument()
+    expect(main().queryByText('Masa aktif tersisa: 15 hari')).toBeNull()
     expect(main().queryByRole('progressbar')).toBeNull()
     expect(main().queryByText(/\/bln/)).toBeNull()
     expect(within(first.parentElement!).queryByText('Aktif')).toBeNull()
-    expect(main().getByText('Akan terminated', { selector: ':not(option)' })).toBeInTheDocument()
+    expect(main().getByText(/Berakhir dalam 2 hari/)).toBeInTheDocument()
   })
   it('baris hosting menampilkan nama layanan, paket, dan jumlah website, bukan domain', async () => {
     app('/hosting')
@@ -58,7 +58,7 @@ describe('Website dan Aplikasi: halaman utama', () => {
     const rows = dataRows()
     expect(rows.length).toBeGreaterThan(1)
     rows.forEach((r) => expect(r.textContent).toMatch(/blog/i))
-    expect(main().queryByText('Hosting API')).toBeNull()
+    expect(main().queryByText('Hosting Kopi Sekar')).toBeNull()
     await userEvent.clear(main().getByRole('searchbox', { name: 'Cari website' }))
     await userEvent.type(main().getByRole('searchbox', { name: 'Cari website' }), 'zzzz')
     expect(await main().findByText('Tidak ada website yang cocok')).toBeInTheDocument()
@@ -247,10 +247,10 @@ describe('Website dan Aplikasi: hosting akan terminated', () => {
   it('semua Buat website oranye, hosting terminated punya alert perpanjang, tanpa info website berhenti', async () => {
     app('/hosting')
     const creates = await main().findAllByRole('button', { name: /^Buat website di / })
-    expect(creates.length).toBe(4)
+    expect(creates.length).toBe(3)
     creates.forEach((b) => expect(b).toHaveAttribute('data-variant', 'primary'))
     expect(main().getByRole('alert')).toHaveTextContent('Hosting ini berhenti dalam 2 hari')
-    expect(main().getByRole('link', { name: 'Perpanjang Hosting API' })).toHaveAttribute('href', '/akun/tagihan')
+    expect(main().getByRole('link', { name: 'Perpanjang Hosting Kopi Sekar' })).toHaveAttribute('href', '/akun/tagihan')
     expect(main().queryByText(/website berhenti/)).toBeNull()
   })
 })
@@ -258,10 +258,10 @@ describe('Website dan Aplikasi: hosting akan terminated', () => {
 describe('Website dan Aplikasi: masa aktif', () => {
   it('hover sisa masa aktif menampilkan tanggal, klik membuka Ringkasan hosting', async () => {
     app('/hosting')
-    const link = await main().findByRole('link', { name: 'Masa aktif tersisa: 15 hari' })
-    expect(link).toHaveAttribute('href', '/hosting/h1')
+    const link = await main().findByRole('link', { name: 'Berakhir dalam 2 hari' })
+    expect(link).toHaveAttribute('href', '/hosting/h2')
     await userEvent.hover(link)
-    expect(screen.getByRole('tooltip')).toHaveTextContent('18 Des 2026')
+    expect(screen.getByRole('tooltip')).toHaveTextContent('5 Des 2026')
   })
 })
 
@@ -275,8 +275,9 @@ describe('Daftar website di hosting', () => {
     expect(row).toHaveTextContent('Docker')
     expect(within(main().getByRole('row', { name: /^Toko Batik Sekar/ })).getByRole('link', { name: 'Buka WP Admin tokobatiksekar.com' })).toBeInTheDocument()
     expect(within(row).queryByRole('link', { name: /WP Admin/ })).toBeNull()
-    await userEvent.selectOptions(main().getByRole('combobox', { name: 'Filter status website' }), 'berhenti')
-    expect(main().getAllByRole('row')).toHaveLength(3)
+    expect(within(main().getByRole('combobox', { name: 'Filter status website' })).queryByRole('option', { name: 'Berhenti' })).toBeNull()
+    await userEvent.selectOptions(main().getByRole('combobox', { name: 'Filter status website' }), 'deploy')
+    expect(main().getAllByRole('row')).toHaveLength(2)
     await userEvent.selectOptions(main().getByRole('combobox', { name: 'Filter status website' }), 'semua')
     await userEvent.type(main().getByRole('searchbox', { name: 'Cari website' }), 'prestashop')
     expect(main().getAllByRole('row')).toHaveLength(2)

@@ -10,7 +10,7 @@
     "test": "vitest run",
     "tokens": "python3 ../design-system/build-tailwind.py && cp ../design-system/project/tailwind.css src/styles/theme.css",
     "build:html": "tsc --noEmit && vite build --config vite.single.config.ts && node scripts/inline-html.mjs",
-    "ds:previews": "vite build --config vite.ds.config.ts && node dist-ds/ds-previews.js ../design-system/project/components"
+    "ds:previews": "vite build --config vite.dsbundle.config.ts && vite build --config vite.ds.config.ts && node dist-ds/ds-previews.js ../design-system/project/components"
   },
   "dependencies": {
     "@fontsource-variable/karla": "^5.3.0",

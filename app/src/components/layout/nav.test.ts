@@ -8,7 +8,7 @@ const children = navGroups.flatMap((g) => g.items).flatMap((n) => n.children ?? 
 describe('pohon menu', () => {
   it('urutannya sesuai susunan menu pemilik', () => {
     expect(navGroups).toHaveLength(1)
-    expect(navGroups[0].items.map((n) => n.label)).toEqual(['Beranda', 'Website dan Aplikasi', 'Domain', 'VPS', 'Email', 'Addon', 'Integrasi'])
+    expect(navGroups[0].items.map((n) => n.label)).toEqual(['Beranda', 'Website dan Aplikasi', 'Domain', 'AI Builder', 'VPS', 'Email', 'Addon', 'Integrasi'])
   })
   it('anak tiap grup sesuai daftar', () => {
     const labels = (id: string) => navGroups.flatMap((g) => g.items).find((n) => n.id === id)?.children?.map((c) => c.label)

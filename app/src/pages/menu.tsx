@@ -1,15 +1,16 @@
-import { Download, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowRight, Check, Download, ExternalLink, Plus, Sparkles } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useApi, useApiContext } from '../api/ApiProvider'
 import { TODAY } from '../api/fixtures'
-import type { AiProject, DomainItem, Invoice, Mailbox, McpToken, Ticket } from '../api/types'
+import type { AiSite, DomainItem, Invoice, Mailbox, McpToken, Ticket } from '../api/types'
 import { useAsync } from '../api/useAsync'
 import { PageHeader } from '../components/layout/Page'
 import { ResourcePage } from '../components/resource/ResourcePage'
 import { Badge, type Tone } from '../components/ui/Badge'
 import { Button, LinkButton } from '../components/ui/Button'
 import { Card, CardHeader } from '../components/ui/Card'
+import { DataList } from '../components/ui/DataList'
 import { Dialog } from '../components/ui/Dialog'
 import { Field, TextArea, TextInput } from '../components/ui/Field'
 import { PageSkeleton } from '../components/ui/Skeleton'
@@ -21,6 +22,8 @@ import { useToast } from '../components/ui/Toast'
 import { formatRupiah, formatTanggal } from '../lib/format'
 import { STATUS_TONE } from './Ringkasan'
 import { EarlyRenewalBody } from './domainTools'
+import { AI_PLAN } from '../lib/aiBuilder'
+import { ProductScene } from '../components/art/ProductScene'
 
 /* ---------------- Domain ---------------- */
 
@@ -92,34 +95,74 @@ export function MailboxesPage() {
 
 /* ---------------- AI Builder ---------------- */
 
+/** Belum berlangganan: satu kartu harga. Tombolnya membuka form order. */
+function AiPricing() {
+  return (
+    <>
+      <PageHeader title="AI Builder" description="Ceritakan bisnismu, AI menyiapkan draf website yang bisa kamu ubah sendiri." />
+      <Card aria-labelledby="ai-plan-h" className="group grid overflow-hidden md:grid-cols-2">
+        <div className="relative flex flex-col gap-3 bg-brand-50 p-6 md:p-8">
+          <Badge tone="brand" className="self-start"><Sparkles size={12} aria-hidden="true" />Kamu belum berlangganan</Badge>
+          <h2 id="ai-plan-h" className="text-heading font-bold tracking-tight">{AI_PLAN.name}</h2>
+          <p className="max-w-md text-ink-secondary">{AI_PLAN.note}</p>
+          <div className="my-2 h-36 max-w-xs"><ProductScene kind="hosting" /></div>
+          <p className="text-caption text-ink-muted"><b className="text-display-mobile font-bold text-ink tabular-nums">{formatRupiah(AI_PLAN.price)}</b>/bln</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <LinkButton to="/ai-builder/beli" variant="primary" size="lg">Langganan sekarang<ArrowRight size={18} aria-hidden="true" /></LinkButton>
+            <span className="text-caption text-ink-muted">Pilih 1, 12, atau 24 bulan. Hemat hingga 30%.</span>
+          </div>
+        </div>
+        <div className="flex flex-col gap-4 p-6 md:p-8">
+          <h3 className="text-title font-semibold">Yang kamu dapat</h3>
+          <ul className="flex flex-col gap-3">
+            {AI_PLAN.features.map((f) => <li key={f} className="flex items-start gap-3"><span aria-hidden="true" className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-pill bg-success-subtle text-success"><Check size={12} strokeWidth={3} /></span>{f}</li>)}
+          </ul>
+        </div>
+      </Card>
+    </>
+  )
+}
+
+const AI_STATUS: Record<AiSite['status'], ReactNode> = {
+  'belum-dibuat': <Badge tone="neutral" dot>Belum dibuat</Badge>,
+  draf: <Badge tone="brand" dot>Draf</Badge>,
+  terbit: <Badge tone="ok" dot>Diterbitkan</Badge>,
+}
+
+/** Builder ada di aplikasi terpisah. Tab dibuka dulu saat klik (supaya tidak diblokir browser), lalu diarahkan ke alamat bertoken login. */
+function useOpenBuilder() {
+  const api = useApi()
+  return async (siteId?: string) => {
+    const tab = window.open('', '_blank')
+    const url = await api.builderLoginUrl(siteId)
+    if (tab) { tab.opener = null; tab.location.href = url } else window.location.assign(url)
+  }
+}
+
+/** Website AI Builder yang sudah dibayar. Kosong berarti belum berlangganan, jadi yang tampil kartu harga. */
 export function AiBuilderPage() {
   const api = useApi()
+  const { version } = useApiContext()
+  const openBuilder = useOpenBuilder()
+  const { data: sites } = useAsync(() => api.listAiSites(), [api], version)
+  if (!sites) return <PageSkeleton />
+  if (sites.length === 0) return <AiPricing />
   return (
-    <ResourcePage<AiProject>
-      title="AI Builder" description="Ceritakan bisnismu, AI menyiapkan draf website yang bisa kamu ubah sendiri."
-      load={() => api.listProjects()} deps={[api]}
-      empty={{ kind: 'ai', title: 'Belum ada website dari AI Builder', text: 'Tulis beberapa kalimat tentang bisnismu. Draf pertama siap dalam hitungan detik.' }}
-      create={{
-        label: 'Buat website baru', title: 'Buat website baru', description: 'AI akan menyiapkan draf halaman, teks, dan susunan website.', submit: 'Buat draf',
-        fields: [
-          { name: 'name', label: 'Nama proyek', required: true, placeholder: 'contoh: Toko Batik Sekar' },
-          { name: 'about', label: 'Ceritakan bisnismu', type: 'textarea', required: true, placeholder: 'Apa yang kamu jual, untuk siapa, dan apa yang membuatmu berbeda?' },
-        ],
-        make: async (v) => { await new Promise((r) => setTimeout(r, 1200)); return { id: `p-${Date.now()}`, name: v.name, status: 'Draf siap' as const, createdAt: 'Baru saja' } },
-        toast: (r) => `Draf ${r.name} siap diubah`,
-      }}
-      columns={[
-        { header: 'Proyek', width: 'minmax(0,2fr)', primary: true, cell: (r) => <span className="block truncate">{r.name}</span> },
-        { header: 'Status', cell: (r) => <Badge tone={r.status === 'Draf siap' ? 'brand' : 'ok'} dot>{r.status}</Badge> },
-        { header: 'Dibuat', cell: (r) => <span className="text-ink-muted">{r.createdAt}</span> },
-      ]}
-      actions={(r, ctx) => (
-        <>
-          <Button size="sm" variant="secondary" onClick={() => ctx.toast('Editor AI Builder belum tersambung di tampilan contoh ini')}>Buka editor</Button>
-          <Button size="sm" variant="ghost" onClick={() => ctx.confirmRemove(r, { title: `Hapus ${r.name}?`, text: 'Draf website ini akan dihapus.', confirm: 'Hapus proyek', toast: `${r.name} dihapus` })}>Hapus</Button>
-        </>
-      )}
-    />
+    <>
+      <PageHeader title="AI Builder" description="Website yang kamu buat dengan AI. Desain dan isinya diatur di AI Builder, langsung masuk tanpa login lagi."
+        actions={<LinkButton to="/ai-builder/beli" variant="primary"><Plus size={16} aria-hidden="true" />Tambah AI Builder</LinkButton>} />
+      <DataList label="Website AI Builder" rows={sites} actionsWidth="11rem"
+        columns={[
+          { header: 'Website', width: 'minmax(0,2fr)', primary: true, cell: (r) => <span className="min-w-0"><span className="block truncate">{r.name}</span><span className="flex min-w-0 items-center gap-1.5 text-caption font-normal text-ink-muted"><span className="truncate">{r.domain}</span>{r.domain.endsWith('.jagoanbuilder.id') && <Badge tone="neutral">Sementara</Badge>}</span></span> },
+          { header: 'Status', cell: (r) => AI_STATUS[r.status] },
+          { header: 'Berlaku sampai', cell: (r) => <span className="tabular-nums">{formatTanggal(r.until)}</span> },
+        ]}
+        actions={(r) => (
+          <Button size="sm" variant="secondary" aria-label={`${r.status === 'belum-dibuat' ? 'Mulai buat' : 'Edit'} ${r.name} di AI Builder`} onClick={() => openBuilder(r.id)}>
+            {r.status === 'belum-dibuat' ? 'Mulai buat' : 'Edit di Builder'}<ExternalLink size={14} aria-hidden="true" />
+          </Button>
+        )} />
+    </>
   )
 }
 
@@ -133,6 +176,7 @@ const METHODS = [
 function PayDialog({ open, invoices, onClose }: { open: boolean; invoices: Invoice[]; onClose: () => void }) {
   const api = useApi()
   const toast = useToast()
+  const navigate = useNavigate()
   const [method, setMethod] = useState('qris')
   const [busy, setBusy] = useState(false)
   const total = invoices.reduce((t, i) => t + i.amount, 0)
@@ -140,8 +184,12 @@ function PayDialog({ open, invoices, onClose }: { open: boolean; invoices: Invoi
     setBusy(true)
     await api.payInvoices(invoices.map((i) => i.id))
     setBusy(false)
-    toast.show('Pembayaran diterima. Terima kasih!')
+    const opened = invoices.find((i) => i.opens)?.opens
     onClose()
+    if (opened) {
+      toast.show(`Pembayaran diterima. ${opened.label} sudah aktif.`)
+      navigate(opened.to)
+    } else toast.show('Pembayaran diterima. Terima kasih!')
   }
   return (
     <Dialog open={open} title="Bayar tagihan" description={`${invoices.length} tagihan`} onClose={onClose}
@@ -164,11 +212,18 @@ function PayButton({ invoices, label, defaultOpen, variant = 'primary' }: { invo
   return <><Button size={defaultOpen === undefined ? 'sm' : 'md'} variant={variant} onClick={() => setOpen(true)}>{label}</Button><PayDialog open={open} invoices={invoices} onClose={() => setOpen(false)} /></>
 }
 
+/** Dialog bayar yang langsung terbuka untuk satu tagihan, dipakai setelah memesan layanan baru (?bayar=<id>). */
+function AutoPay({ invoice }: { invoice: Invoice }) {
+  const [open, setOpen] = useState(true)
+  return <PayDialog open={open} invoices={[invoice]} onClose={() => setOpen(false)} />
+}
+
 export function TagihanPage() {
   const api = useApi()
   const { version } = useApiContext()
   const [params] = useSearchParams()
   const payAll = params.get('bayar') === 'semua'
+  const payOne = params.get('bayar') && !payAll ? params.get('bayar') : null
   const overdue = (i: Invoice) => i.status === 'belum-dibayar' && i.dueDate < TODAY
   return (
     <ResourcePage<Invoice>
@@ -183,11 +238,15 @@ export function TagihanPage() {
       }}
       before={(rows) => {
         const open = rows.filter((r) => r.status === 'belum-dibayar')
+        const target = payOne ? open.find((r) => r.id === payOne) : undefined
         return (
+          <>
+          {target && <AutoPay key={target.id} invoice={target} />}
           <Card aria-label="Ringkasan tagihan" className="mb-4 flex flex-wrap items-center gap-x-8 gap-y-2 px-5 py-4">
             <div><p className="text-caption text-ink-muted">Belum dibayar</p><p className="text-heading font-bold tabular-nums">{formatRupiah(open.reduce((t, i) => t + i.amount, 0))}</p></div>
             <div><p className="text-caption text-ink-muted">Lewat jatuh tempo</p><p className="text-heading font-bold tabular-nums">{rows.filter(overdue).length}</p></div>
           </Card>
+          </>
         )
       }}
       columns={[

@@ -1,4 +1,4 @@
-import { Cpu, Globe, Home, Mail, Plug, Puzzle, Server, type LucideIcon } from 'lucide-react'
+import { Cpu, Globe, Home, Mail, Plug, Puzzle, Server, Sparkles, type LucideIcon } from 'lucide-react'
 import { useApi, useApiContext } from '../../api/ApiProvider'
 import { useAsync } from '../../api/useAsync'
 
@@ -32,6 +32,7 @@ export const navGroups: NavGroup[] = [
           { id: 'domain-dns', label: 'DNS', to: '/domain/dns' },
         ],
       },
+      { id: 'ai-builder', label: 'AI Builder', to: '/ai-builder', icon: Sparkles },
       { id: 'vps', label: 'VPS', icon: Cpu, to: '/vps', match: (p) => p === '/vps' || p.startsWith('/vps/') },
       { id: 'email', label: 'Email', icon: Mail, to: '/email', match: (p) => p === '/email' || p.startsWith('/email/') },
       { id: 'addon', label: 'Addon', to: '/addon', icon: Puzzle },

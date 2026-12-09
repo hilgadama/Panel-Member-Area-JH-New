@@ -60,8 +60,8 @@ function HostingAccordions({ hostings, sites, hideEmpty, emptyTitle }: { hosting
                     {isOpen ? <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-ink-muted" /> : <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-ink-muted" />}
                     <span className="min-w-0"><b className="block truncate text-heading font-semibold transition-colors group-hover:text-brand-600">{name}</b><span className="mt-0.5 flex items-center gap-2 text-caption text-ink-muted"><span>Paket {h.plan}</span><span aria-hidden="true" className="h-3 w-px bg-line-2" /><span className="inline-flex items-center gap-1"><AppWindow size={13} aria-hidden="true" />{all.length} website</span></span></span>
                   </button>
-                  {h.status !== 'aktif' && <Badge tone={STATUS_TONE[h.status]} dot>{h.statusLabel}</Badge>}
-                  <ActiveUntil due={h.dueDate} hostingId={h.id} />
+                  {h.status !== 'aktif' && !gabung(h) && <Badge tone={STATUS_TONE[h.status]} dot>{h.statusLabel}</Badge>}
+                  <ActiveUntil due={h.dueDate} hostingId={h.id} statusLabel={gabung(h) ? h.statusLabel : undefined} />
                   {(h.status === 'aktif' || h.status === 'akan-terminated') && <CreateWebsite hostingId={h.id} group size="sm" ariaLabel={`Buat website di ${name}`} />}
                   <LinkButton to={`/hosting/${h.id}/aplikasi`} variant="secondary" size="sm" aria-label={`Detail Hosting ${name}`} className="group/detail !gap-0">Detail<span aria-hidden="true" className="inline-block max-w-0 overflow-hidden whitespace-nowrap pl-0 opacity-0 transition-all duration-200 group-hover/detail:max-w-20 group-hover/detail:pl-1 group-hover/detail:opacity-100 group-focus-visible/detail:max-w-20 group-focus-visible/detail:pl-1 group-focus-visible/detail:opacity-100 motion-reduce:transition-none">Hosting</span><ArrowRight size={14} aria-hidden="true" className="max-w-0 opacity-0 transition-all duration-200 group-hover/detail:ml-1.5 group-hover/detail:max-w-3.5 group-hover/detail:opacity-100 group-focus-visible/detail:ml-1.5 group-focus-visible/detail:max-w-3.5 group-focus-visible/detail:opacity-100 motion-reduce:transition-none" /></LinkButton>
                   <HostingMenu hosting={h} name={name} />
@@ -89,8 +89,11 @@ function HostingAccordions({ hostings, sites, hideEmpty, emptyTitle }: { hosting
   )
 }
 
-/** Sisa masa aktif hosting. Hover atau fokus menampilkan tanggal berlaku; klik membuka Ringkasan hosting yang memuat info masa aktif. */
-function ActiveUntil({ due, hostingId }: { due: string | null; hostingId: string }) {
+/** Sisa masa aktif hosting, hanya muncul saat tinggal 7 hari atau kurang. Hover atau fokus menampilkan tanggal berlaku; klik membuka Ringkasan hosting yang memuat info masa aktif. */
+/** Hosting yang akan terminated dan tinggal 7 hari atau kurang: status dan sisa waktu jadi satu lencana. */
+const gabung = (h: { status: string; dueDate: string | null }) => h.status === 'akan-terminated' && !!h.dueDate && selisihHari(h.dueDate, TODAY) <= 7
+
+function ActiveUntil({ due, hostingId, statusLabel }: { due: string | null; hostingId: string; statusLabel?: string }) {
   const [open, setOpen] = useState(false)
   const link = useRef<HTMLAnchorElement>(null)
   const panel = useRef<HTMLDivElement>(null)
@@ -98,18 +101,21 @@ function ActiveUntil({ due, hostingId }: { due: string | null; hostingId: string
   const tipId = useId()
   if (!due) return null
   const n = selisihHari(due, TODAY)
+  if (n > 7) return null
   return (
     <>
       <Link ref={link} to={`/hosting/${hostingId}`} aria-describedby={open ? tipId : undefined}
         onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
-        className={cn('rounded-xs px-1 py-0.5 text-caption tabular-nums underline decoration-dotted underline-offset-4 transition-colors hover:bg-hover max-md:hidden motion-reduce:transition-none', n <= 3 ? 'font-semibold text-critical' : n <= 7 ? 'font-semibold text-warning' : 'text-ink-muted hover:text-ink')}>
-        {sisaAktif(due, TODAY)}
+        className={statusLabel
+          ? 'inline-flex h-5 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill bg-critical-subtle px-2 text-caption-strong font-bold tabular-nums text-critical transition-colors hover:opacity-80 max-md:hidden motion-reduce:transition-none'
+          : cn('rounded-xs px-1 py-0.5 text-caption tabular-nums underline decoration-dotted underline-offset-4 transition-colors hover:bg-hover max-md:hidden motion-reduce:transition-none', n <= 3 ? 'font-semibold text-critical' : 'font-semibold text-warning')}>
+        {statusLabel ? <><i aria-hidden="true" className="size-1.5 rounded-pill bg-current" />{n > 1 ? `Berakhir dalam ${n} hari` : n === 1 ? 'Berakhir besok' : n === 0 ? 'Berakhir hari ini' : statusLabel}</> : sisaAktif(due, TODAY)}
       </Link>
       {open && (
         <FloatingPanel ref={panel} id={tipId} role="tooltip" style={pos} className="pointer-events-none w-64 p-3.5">
           <p className="text-caption text-ink-muted">Hosting berlaku sampai</p>
           <p className="mt-0.5 flex items-center gap-2 font-bold"><CalendarDays size={16} aria-hidden="true" className="text-brand-500" />{formatTanggal(due)}</p>
-          <p className="mt-2 text-caption text-ink-muted">Klik untuk melihat detail di Ringkasan hosting.</p>
+          <p className="mt-2 text-caption text-ink-muted">Mau perpanjang? Klik untuk lanjut ke Ringkasan hosting.</p>
         </FloatingPanel>
       )}
     </>

@@ -9,3 +9,41 @@
   html, body, #root { min-height: 100%; }
   body { -webkit-font-smoothing: antialiased; }
 }
+
+/* Ilustrasi kartu produk beranda (components/art/ProductScene.tsx): diam = gambar utuh, hover/fokus kartu = bergerak. */
+.scene * { transform-box: fill-box; transform-origin: center; }
+.scene .sc-type { transform-origin: right center; transform: scaleX(0); }
+.scene .sc-caret { opacity: 0; }
+.scene .sc-needle { transform: rotate(25deg); }
+.scene .sc-fill { transform-origin: left center; }
+@media (prefers-reduced-motion: no-preference) {
+  .group:is(:hover, :focus-within) .scene .sc-float { animation: sc-float 2.6s ease-in-out infinite; }
+  .group:is(:hover, :focus-within) .scene .sc-turn { animation: sc-turn 2.4s ease-in-out infinite; }
+  .group:is(:hover, :focus-within) .scene .sc-type { animation: sc-type 1.3s steps(13, end) both; }
+  .group:is(:hover, :focus-within) .scene .sc-caret { animation: sc-caret 0.8s steps(1) infinite; }
+  .group:is(:hover, :focus-within) .scene .sc-pop { animation: sc-pop 0.5s cubic-bezier(.3,1.5,.6,1) both; }
+  .group:is(:hover, :focus-within) .scene .sc-build { animation: sc-build 0.45s ease-out both; }
+  .group:is(:hover, :focus-within) .scene .sc-fill { animation: sc-fill 1.4s ease-in-out infinite; }
+  .group:is(:hover, :focus-within) .scene .sc-pulse { animation: sc-pulse 1.2s ease-out infinite; }
+  .group:is(:hover, :focus-within) .scene .sc-blink { animation: sc-blink 0.9s steps(1) infinite; }
+  .group:is(:hover, :focus-within) .scene .sc-dash { animation: sc-dash 0.9s linear infinite; }
+  .group:is(:hover, :focus-within) .scene .sc-needle { animation: sc-needle 1.6s cubic-bezier(.4,1.6,.5,1) both; }
+}
+@keyframes sc-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes sc-turn { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.15); } }
+@keyframes sc-type { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes sc-caret { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes sc-pop { from { opacity: 0; transform: scale(0.5) translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes sc-build { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes sc-fill { from { transform: scaleX(0); } 70%, to { transform: scaleX(1); } }
+@keyframes sc-pulse { 0% { opacity: 1; transform: scale(1); } 70% { opacity: 0.35; transform: scale(1.6); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes sc-blink { 0% { opacity: 1; } 50% { opacity: 0.2; } }
+@keyframes sc-dash { to { stroke-dashoffset: -24; } }
+@keyframes sc-needle { from { transform: rotate(-70deg); } 60% { transform: rotate(62deg); } to { transform: rotate(55deg); } }
+
+/* Titik mengetik di tombol chat (ChatWidget) */
+.chat-fab .chat-dot { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .chat-fab:hover .chat-dot { animation: chat-dot 0.9s ease-in-out infinite; }
+}
+@keyframes chat-dot { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-2.5px); } }

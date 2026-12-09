@@ -9,10 +9,11 @@ const aktif = () => createMockApi('aktif', { delay: 0 })
 const baru = () => createMockApi('baru', { delay: 0 })
 
 describe('mockApi skenario aktif', () => {
-  it('punya 8 layanan: 4 web, 3 domain, 1 email', async () => {
+  it('punya 9 layanan: 3 hosting, 3 domain, 1 email, 2 VPS', async () => {
     const s = await aktif().listServices()
-    expect(s).toHaveLength(8)
-    expect(s.filter((x) => x.kind === 'web')).toHaveLength(4)
+    expect(s).toHaveLength(9)
+    expect(s.filter((x) => x.kind === 'vps')).toHaveLength(2)
+    expect(s.filter((x) => x.kind === 'web')).toHaveLength(3)
     expect(s.filter((x) => x.kind === 'domain')).toHaveLength(3)
     expect(s.filter((x) => x.kind === 'mail')).toHaveLength(1)
   })
@@ -55,9 +56,9 @@ describe('derive', () => {
     expect(homeCondition(await b.listServices(), await b.listInvoices())).toBe('baru')
     expect(homeCondition(await a.listServices(), await a.listInvoices())).toBe('aktif')
   })
-  it('sortAttention: berhenti, kuota, dokumen, jatuh-tempo', () => {
+  it('sortAttention: ditahan, login, ssl, kuota, dokumen, jatuh-tempo', () => {
     const mk = (kind: AttentionItem['kind']): AttentionItem => ({ id: kind, kind, title: kind, detail: '', actionLabel: '', href: '/' })
-    expect(sortAttention([mk('dokumen'), mk('jatuh-tempo'), mk('berhenti'), mk('kuota')]).map((x) => x.kind)).toEqual(['berhenti', 'kuota', 'dokumen', 'jatuh-tempo'])
+    expect(sortAttention([mk('dokumen'), mk('jatuh-tempo'), mk('ssl'), mk('ditahan'), mk('kuota'), mk('login')]).map((x) => x.kind)).toEqual(['jatuh-tempo', 'ditahan', 'login', 'ssl', 'kuota', 'dokumen'])
   })
   it('sortServices menaruh yang butuh aksi dulu, lalu jatuh tempo terdekat', async () => {
     const s = sortServices(await aktif().listServices())

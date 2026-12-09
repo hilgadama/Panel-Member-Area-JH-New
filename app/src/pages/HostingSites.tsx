@@ -19,7 +19,7 @@ type SortKey = 'name' | 'domain' | 'jenis' | 'status'
 type Sort = { key: SortKey; dir: 'asc' | 'desc' }
 
 const jenisOf = (r: HostingApp) => r.app ?? r.tech
-const STATUS_ORDER = { aktif: 0, deploy: 1, berhenti: 2 } as const
+const STATUS_ORDER = { aktif: 0, deploy: 1 } as const
 
 /** Nama jenis website, tanpa logo. */
 function Jenis({ r }: { r: HostingApp }) {

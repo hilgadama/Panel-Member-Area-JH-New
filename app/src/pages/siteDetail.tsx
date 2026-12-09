@@ -12,7 +12,7 @@ import { SiteSkeleton } from '../components/ui/Skeleton'
 import { useToast } from '../components/ui/Toast'
 import { BelumDibuat } from './BelumDibuat'
 
-const STATUS = { aktif: { tone: 'ok', label: 'Aktif' }, berhenti: { tone: 'crit', label: 'Berhenti' }, deploy: { tone: 'info', label: 'Sedang deploy' } } as const
+const STATUS = { aktif: { tone: 'ok', label: 'Aktif' }, deploy: { tone: 'info', label: 'Sedang deploy' } } as const
 const SOURCE: Record<HostingApp['tech'], string> = { WordPress: 'Template', CMS: 'Template', Docker: 'Docker', 'Node.js': 'Source code', 'Kode sendiri': 'Source code' }
 
 /** Kerangka halaman satu website. Menu antarhalamannya ada di sidebar hosting, bukan tab. */
@@ -23,18 +23,12 @@ export function SiteDetailLayout() {
   const navigate = useNavigate()
   const { data, loading } = useAsync(() => api.listApps(id), [api, id])
   const { data: hosting } = useAsync(() => api.getHosting(id), [api, id])
-  const [override, setOverride] = useState<Partial<HostingApp>>({})
   const [confirm, setConfirm] = useState(false)
   const found = data?.find((a) => a.id === appId)
   if (loading || !data) return <SiteSkeleton />
   if (!found) return <BelumDibuat notFound />
-  const site = { ...found, ...override }
+  const site = found
   const st = STATUS[site.status]
-  const toggle = () => {
-    const next = { ...site, status: site.status === 'aktif' ? 'berhenti' as const : 'aktif' as const }
-    setOverride({ status: next.status }); void api.updateApp(id, next)
-    toast.show(site.status === 'aktif' ? `${site.domain} dihentikan` : `${site.domain} dijalankan`, 'info')
-  }
   const remove = async () => { await api.deleteApp(id, appId); toast.show(`${site.domain} dihapus`, 'info'); navigate(`/hosting/${id}/aplikasi`) }
   return (
     <div className="flex flex-col gap-4">
@@ -46,7 +40,6 @@ export function SiteDetailLayout() {
             <p className="flex flex-wrap items-center gap-2 text-caption text-ink-muted">{[...new Set([site.app ?? site.tech, SOURCE[site.tech]])].join(' · ')}<Badge tone={st.tone} dot>{st.label}</Badge></p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {site.status !== 'deploy' && <Button variant="secondary" size="sm" onClick={toggle}>{site.status === 'aktif' ? 'Hentikan' : 'Jalankan'}</Button>}
             <Button variant="ghost" size="sm" onClick={() => setConfirm(true)}>Hapus</Button>
           </div>
         </div>

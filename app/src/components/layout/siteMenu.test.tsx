@@ -11,7 +11,7 @@ const siteNav = () => within(screen.getByRole('navigation', { name: 'Menu websit
 describe('Sidebar: satu level per sidebar', () => {
   it('sidebar hosting hanya berisi menu hosting, tanpa daftar website, dengan satu dropdown', async () => {
     app('/hosting/h1')
-    await hostingNav().findByRole('link', { name: /Database/ })
+    await hostingNav().findByRole('link', { name: /^FTP/ })
     expect(hostingNav().getAllByRole('button', { name: /^Ganti / })).toHaveLength(1)
     expect(hostingNav().getByRole('button', { name: 'Ganti hosting' })).toBeInTheDocument()
     expect(hostingNav().queryByRole('link', { name: 'Log' })).toBeNull()
@@ -42,9 +42,9 @@ describe('Sidebar: satu level per sidebar', () => {
   })
   it('menu hosting: 11 item dengan Web Server berisi Konfigurasi dan PHP', async () => {
     app('/hosting/h1')
-    await hostingNav().findByRole('link', { name: /Database/ })
+    await hostingNav().findByRole('link', { name: /^FTP/ })
     const labels = ['Ringkasan', 'Daftar Website', 'Database', 'FTP', 'Web Server', 'Email', 'Backup', 'File manager', 'Cache', 'Keamanan', 'Pengaturan']
-    const seen = [...hostingNav().getAllByRole('link'), ...hostingNav().getAllByRole('button', { name: 'Web Server' })].map((e) => e.textContent ?? '')
+    const seen = [...hostingNav().getAllByRole('link'), ...hostingNav().getAllByRole('button', { name: /^(Web Server|Database|Detail Hosting)$/ })].map((e) => e.textContent ?? '')
     for (const l of labels) expect(seen.some((t) => t.startsWith(l))).toBe(true)
     expect(hostingNav().queryByRole('link', { name: 'PHP' })).toBeNull()
     await userEvent.click(hostingNav().getByRole('button', { name: 'Web Server' }))

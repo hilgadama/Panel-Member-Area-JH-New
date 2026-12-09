@@ -6,7 +6,7 @@ export function homeCondition(services: Service[], invoices: Invoice[]): 'baru' 
   return hasLive || hasOpenInvoice ? 'aktif' : 'baru'
 }
 
-const ORDER: AttentionItem['kind'][] = ['berhenti', 'kuota', 'dokumen', 'jatuh-tempo']
+const ORDER: AttentionItem['kind'][] = ['jatuh-tempo', 'ditahan', 'login', 'ssl', 'kuota', 'dokumen']
 export function sortAttention(items: AttentionItem[]): AttentionItem[] {
   return [...items].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind))
 }

@@ -1,4 +1,4 @@
-import { BookOpen, Monitor, Moon, PanelLeft, Sun } from 'lucide-react'
+import { Monitor, Moon, PanelLeft, Sun } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTheme } from '../../theme/ThemeProvider'
@@ -59,7 +59,6 @@ export function Sidebar({ collapsed: pinned, peek = false, onToggle }: { collaps
         {collapsed
           ? <IconButton label={`Tema: ${mode}. Klik untuk ganti ke ${next}`} icon={ThemeIcon} onClick={() => setMode(next)} className="text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink" />
           : <ThemeSwitch onDark />}
-        <Link to="/tiket" aria-label="Bantuan" title="Bantuan" className="grid size-9 place-items-center rounded-sm text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink"><BookOpen size={18} aria-hidden="true" /></Link>
       </div>
     </aside>
   )

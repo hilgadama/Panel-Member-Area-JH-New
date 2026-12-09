@@ -11,7 +11,7 @@ import { ThemedLogo } from '../components/ui/Logo'
 import { Skeleton } from '../components/ui/Skeleton'
 import { useToast } from '../components/ui/Toast'
 import { cn } from '../components/ui/cn'
-import { appPayload, finalDomain, initialState, isJenis, JENIS_TITLE, runtimeLabel, stepsFor, tempDomain, validateStep, type Jenis, type StepDef, type StepId, type WizardState } from '../lib/siteWizard'
+import { appPayload, finalDomain, initialState, CATALOG, isJenis, JENIS_TITLE, runtimeLabel, stepsFor, tempDomain, validateStep, type Jenis, type StepDef, type StepId, type WizardState } from '../lib/siteWizard'
 import { AppStep, ConfigStep, ImageStep, PickRow, RunStep, RuntimeStep, SourceStep, type StepProps } from './buatWebsiteSteps'
 
 const hostingName = (h?: HostingSummary) => (h ? (h.serviceName ?? 'Web Hosting') : '')
@@ -34,7 +34,7 @@ export function BuatWebsitePage() {
   const { data } = useAsync(async () => ({ hostings: await api.listHostings(), domains: await api.listDomains() }), [api], version)
   if (!isJenis(jenis)) return <Navigate to="/hosting" replace />
   if (!data) return <WizardSkeleton />
-  return <Wizard key={jenis} jenis={jenis} hostings={data.hostings} domains={data.domains} hostingParam={sp.get('hosting')} />
+  return <Wizard key={jenis} jenis={jenis} hostings={data.hostings} domains={data.domains} hostingParam={sp.get('hosting')} appParam={sp.get('app')} sumberParam={sp.get('sumber')} />
 }
 
 function DomainStep({ jenis, s, patch, errors, domains }: StepProps & { jenis: Jenis; domains: DomainItem[] }) {
@@ -93,14 +93,16 @@ function ReviewStep({ jenis, s, steps, hosting, goTo }: { jenis: Jenis; s: Wizar
   )
 }
 
-function Wizard({ jenis, hostings, domains, hostingParam }: { jenis: Jenis; hostings: HostingSummary[]; domains: DomainItem[]; hostingParam: string | null }) {
+function Wizard({ jenis, hostings, domains, hostingParam, appParam, sumberParam }: { jenis: Jenis; hostings: HostingSummary[]; domains: DomainItem[]; hostingParam: string | null; appParam: string | null; sumberParam: string | null }) {
   const api = useApi()
   const toast = useToast()
   const navigate = useNavigate()
   const active = hostings.filter((h) => h.status === 'aktif')
   const preset = active.find((h) => h.id === hostingParam)
-  const steps = stepsFor(jenis, !preset)
-  const [start] = useState(() => initialState(preset?.id ?? active[0]?.id ?? ''))
+  /** Pilihan yang dibawa dari Bantu pilih: aplikasi atau sumber kode sudah terisi, jadi langkah memilihnya dilewati. */
+  const carried = jenis === 'cms' ? CATALOG.some((c) => c.name === appParam) : false
+  const steps = stepsFor(jenis, !preset).filter((x) => !(carried && x.id === 'app'))
+  const [start] = useState<WizardState>(() => ({ ...initialState(preset?.id ?? active[0]?.id ?? ''), ...(carried && appParam ? { app: appParam } : {}), ...(jenis === 'source-code' && (sumberParam === 'git' || sumberParam === 'zip') ? { sourceKind: sumberParam } : {}) }))
   const [s, setS] = useState(start)
   const [idx, setIdx] = useState(0)
   const [errors, setErrors] = useState<Record<string, string>>({})

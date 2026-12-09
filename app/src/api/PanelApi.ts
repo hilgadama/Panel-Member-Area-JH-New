@@ -1,6 +1,6 @@
 import type {
-  ActivityItem, AiProject, Announcement, AttentionItem, Customer, DatabaseItem, DomainItem, FtpAccount, HostingApp, HostingDetail, HostingSummary,
-  Invoice, Mailbox, McpToken, NewApp, NewTicket, Service, SessionItem, SiteItem, Ticket, BackupItem, MigrationItem, DnsRecord, NameserverState, TransferItem, EmailService, EmailAccount, EmailAlias, EmailDnsRecord, VpsServer, VpsSnapshot, SshKey, FirewallRule, VpsDomain,
+  ActivityItem, AiSite, Announcement, AttentionItem, Customer, DatabaseItem, DomainItem, FtpAccount, HostingApp, HostingDetail, HostingSummary,
+  Invoice, Mailbox, McpToken, NewApp, NewTicket, Service, SessionItem, SiteItem, Ticket, BackupItem, MigrationItem, DnsRecord, NameserverState, TransferItem, EmailService, EmailPlanName, EmailAccount, EmailAlias, EmailDnsRecord, VpsServer, VpsSnapshot, SshKey, FirewallRule, VpsDomain,
 } from './types'
 
 /** Satu-satunya pintu data panel. Ganti `createMockApi` dengan implementasi yang memanggil API asli. */
@@ -87,9 +87,26 @@ export interface PanelApi {
   listTokens(): Promise<McpToken[]>
   listActivity(): Promise<ActivityItem[]>
   listSessions(): Promise<SessionItem[]>
-  listProjects(): Promise<AiProject[]>
+  /** Website AI Builder yang sudah dibayar. Kosong berarti belum berlangganan. */
+  listAiSites(): Promise<AiSite[]>
+  /** Alamat masuk ke builder.jagoanhosting.app yang sudah membawa sesi login (token sekali pakai). */
+  builderLoginUrl(siteId?: string): Promise<string>
   /** Dipanggil saat data bersama berubah (mis. tagihan dibayar). Mengembalikan fungsi berhenti. */
+  /** Bayar pesanan dari pencari paket: hosting (dan domain, dan website bila dipilih) langsung aktif. */
+  /** Pesan layanan baru: membuat tagihan belum dibayar. Layanannya aktif setelah tagihan dibayar. */
+  placeOrder(order: Order): Promise<Invoice>
   subscribe(fn: () => void): () => void
 }
 
 export type Scenario = 'baru' | 'aktif'
+export type HostingOrder = {
+  kind: 'hosting'; plan: string; priceMonthly: number; months: number
+  domain: string; newDomain: boolean; domainPrice: number
+  site?: { name: string; tech: HostingApp['tech']; app?: string }
+  /** Setelah dibayar, pelanggan diarahkan ke wizard Buat Website dengan pilihan ini sudah terisi. */
+  wizard?: { jenis: 'cms' | 'source-code'; app?: string; sumber?: 'git' | 'zip' }
+}
+export type AiOrder = { kind: 'ai'; plan: string; priceMonthly: number; months: number; /** Dari form order; kosong berarti dinamai otomatis. Alamatnya selalu domain sementara, domain sendiri dipasang nanti di AI Builder. */ name?: string }
+export type EmailOrder = { kind: 'email'; plan: EmailPlanName; priceMonthly: number; months: number; domain: string; newDomain: boolean; domainPrice: number }
+export type ServerOrder = { kind: 'server'; product: VpsServer['product']; plan: string; priceMonthly: number; months: number; os: string; name: string }
+export type Order = HostingOrder | AiOrder | EmailOrder | ServerOrder

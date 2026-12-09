@@ -33,7 +33,7 @@ Ikuti gaya bahasa jagoanhosting.com: santai, akrab, langsung ke manfaat. Contoh 
 Light adalah tema default. Dark tersedia sebagai pilihan pengguna (`data-theme="dark"` di `<html>`).
 
 **Brand**
-- `brand-500` adalah oranye Jagoan Hosting (#EC652A, sama dengan logo) dan **fill tombol primer**, dengan teks `on-brand`. Juga untuk ikon nav aktif, progress bar, dan aksen ilustrasi. Catatan aksesibilitas: teks putih di atasnya 3,25:1, di bawah AA untuk teks 14px. Ini pilihan brand yang disengaja: pakai bobot 700, label pendek, jangan untuk teks panjang.
+- `brand-500` adalah oranye Jagoan Hosting (#EC652A, sama dengan logo) dan **fill tombol primer**, dengan teks `on-brand` yang **selalu putih**. Oranye dan tulisan putihnya sama di tema terang dan gelap. Juga untuk ikon nav aktif, progress bar, dan aksen ilustrasi. Catatan aksesibilitas: teks putih di atasnya 3,25:1, di bawah AA untuk teks 14px. Ini pilihan brand yang disengaja: pakai bobot 700, label pendek, jangan untuk teks panjang.
 - `brand-600` untuk hover dan pressed tombol primer.
 - `brand-700` untuk teks link, tombol outline/text, dan focus ring di tema light.
 - `brand-100` dan `brand-200` hanya untuk ilustrasi (bidang peach dan garis putus-putus oranye).
@@ -54,7 +54,7 @@ Light adalah tema default. Dark tersedia sebagai pilihan pengguna (`data-theme="
 |---|---|---|
 | `ink` di `surface` | 14,7:1 | 15,9:1 |
 | `ink-muted` di `canvas` | 5,4:1 | 6,4:1 |
-| `on-brand` di `brand-500` | 3,25:1 (pilihan brand) | 6,67:1 |
+| `on-brand` (putih) di `brand-500` | 3,25:1 (pilihan brand) | 3,25:1 (sama) |
 | `brand-700` di `surface` | 5,34:1 | 7,63:1 |
 | `success` di `success-subtle` | 5,32:1 | 7,44:1 |
 | `warning` di `warning-subtle` | 4,93:1 | 8,29:1 |
@@ -122,7 +122,7 @@ Mobile-first. Breakpoint sama dengan default Tailwind: `bp-sm` 640, `bp-md` 768,
 
 ## Komponen
 
-Semua komponen di bawah sudah terimplementasi di app (`app/src/components/ui/`) dan punya kartu preview di `components/<Nama>/preview.html`. Kartu preview **dibuat otomatis dari komponen React aslinya** dengan `npm --prefix app run ds:previews`, memakai CSS app yang sama (`components/bundle.css`, otomatis dimuat di halaman design system), jadi tampilannya selalu sama dengan produk. Panduan tiap komponen (`components/<Nama>/README.md`) juga ditulis ulang dari bagian ini. Setelah mengubah komponen atau teks di bagian ini, jalankan perintah itu lagi.
+Semua komponen di bawah sudah terimplementasi di app (`app/src/components/ui/`) dan punya kartu preview di `components/<Nama>/preview.html`. Kartu preview **dibuat otomatis dari komponen React aslinya** dengan `npm --prefix app run ds:previews`, memakai CSS app yang sama (`components/bundle.css`, otomatis dimuat di halaman design system). Komponen yang sama juga dibundel ke `components/bundle.js` (namespace `JagoanUI`, React 18 dari halaman) dengan props di `components/index.d.ts`, sehingga di halaman design system preview-nya hidup: bisa diklik dan ikut tema Terang/Gelap. Bila skrip tidak jalan, HTML statisnya tetap tampil, jadi tampilannya selalu sama dengan produk. Panduan tiap komponen (`components/<Nama>/README.md`) juga ditulis ulang dari bagian ini. Setelah mengubah komponen atau teks di bagian ini, jalankan perintah itu lagi.
 
 Ukuran tinggi mengikuti hPanel (tombol 32/40/48px, input 40px).
 

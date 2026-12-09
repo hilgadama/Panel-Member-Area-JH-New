@@ -16,7 +16,7 @@ import { Skeleton } from '../components/ui/Skeleton'
 import { cn } from '../components/ui/cn'
 import { siWordpress } from 'simple-icons'
 
-export const SITE_STATUS = { aktif: { tone: 'ok', label: 'Aktif' }, berhenti: { tone: 'crit', label: 'Berhenti' }, deploy: { tone: 'info', label: 'Sedang deploy' } } as const
+export const SITE_STATUS = { aktif: { tone: 'ok', label: 'Aktif' }, deploy: { tone: 'info', label: 'Sedang deploy' } } as const
 
 export type SiteView = 'daftar' | 'kolom'
 const VIEW_KEY = 'jh-site-view'
@@ -35,7 +35,12 @@ export const siteTitle = (s: Pick<SiteItem, 'name' | 'domain'>) => s.name.trim()
 /** Inisial dari nama website: huruf awal dua kata pertama, atau dua huruf pertama bila satu kata. */
 const initials = (t: string) => { const w = t.split(/[\s._-]+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : t.slice(0, 2)).toUpperCase() }
 
-export function SiteThumb({ site, large }: { site: Pick<SiteItem, 'name' | 'domain' | 'tech'>; large?: boolean }) {
+export function SiteThumb({ site, large }: { site: Pick<SiteItem, 'name' | 'domain' | 'tech' | 'screenshot'>; large?: boolean }) {
+  if (site.screenshot) return (
+    <span role="img" aria-label={`Thumbnail ${site.domain}`} className={cn('relative block shrink-0 overflow-hidden border border-line bg-surface-subtle transition-transform duration-200 motion-reduce:transition-none', large ? 'aspect-[2/1] w-full rounded-lg group-hover:scale-[1.02]' : 'h-12 w-20 rounded-sm max-sm:w-16')}>
+      <img src={site.screenshot} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover object-top" />
+    </span>
+  )
   const hash = [...site.domain].reduce((a, c) => a + c.charCodeAt(0), 0)
   const Icon = ICON[site.tech]
   return (
