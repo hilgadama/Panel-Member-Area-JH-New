@@ -7,10 +7,8 @@ import { useAsync } from '../api/useAsync'
 import { TODAY } from '../api/fixtures'
 import { PageHeader } from '../components/layout/Page'
 import { Badge } from '../components/ui/Badge'
-import { Button } from '../components/ui/Button'
+import { Button, LinkButton } from '../components/ui/Button'
 import { Card, CardHeader } from '../components/ui/Card'
-import { Dialog } from '../components/ui/Dialog'
-import { Field, Select } from '../components/ui/Field'
 import { InfoTip } from '../components/ui/InfoTip'
 import { HostingHeaderSkeleton } from '../components/ui/Skeleton'
 import { Switch } from '../components/ui/Switch'
@@ -20,7 +18,7 @@ import { cn } from '../components/ui/cn'
 import { formatRupiah, formatTanggal, selisihHari } from '../lib/format'
 import { UpgradeDialog } from './HostingMenu'
 import { STATUS_TONE } from './Ringkasan'
-import { EditButton, LOKASI_LABEL, Ring, Row, fmt, server, type Lokasi } from './hostingOverview'
+import { RESOURCES, Ring, Row, UsageAlerts, fmt } from './hostingOverview'
 
 function useHosting() {
   const id = useParams().id ?? ''
@@ -29,22 +27,19 @@ function useHosting() {
   return useAsync(() => api.getHosting(id), [api, id], version).data
 }
 
-export function HostingInfoPaket({ embedded = false }: { embedded?: boolean } = {}) {
+export function HostingInfoPaket() {
   const h = useHosting()
   const navigate = useNavigate()
   const toast = useToast()
   const [ubah, setUbah] = useState(false)
   const [autoRenew, setAutoRenew] = useState(true)
-  const [pindah, setPindah] = useState(false)
-  const [lokasi, setLokasi] = useState<Lokasi>('jkt')
-  const [draft, setDraft] = useState<Lokasi>('jkt')
   if (!h) return <HostingHeaderSkeleton />
   const sisa = h.dueDate ? selisihHari(h.dueDate, TODAY) : null
   const name = h.serviceName ?? 'Web Hosting'
   const aktif = h.status === 'aktif'
   return (
     <>
-      {!embedded && <PageHeader title="Informasi Paket" description="Paket, masa aktif, dan server hosting ini. Perpanjang atau ganti paket dari sini." />}
+      <PageHeader title="Informasi Paket" description="Paket, masa aktif, dan server hosting ini. Perpanjang atau ganti paket dari sini." />
       <div className="@container">
         <div className="grid items-start gap-4 @4xl:grid-cols-2">
           <Card aria-labelledby="paket-h" className="fade-up">
@@ -52,7 +47,6 @@ export function HostingInfoPaket({ embedded = false }: { embedded?: boolean } = 
             <div className="border-t border-line">
               <Row label="Nama paket" value={`Hosting ${h.plan}`} />
               <Row label="Status" value="" action={<Badge tone={STATUS_TONE[h.status]} dot>{h.statusLabel}</Badge>} />
-              <Row label="Domain utama" value={h.domain} />
               <Row label="Harga" value={`${formatRupiah(h.priceMonthly)}/bulan`} />
               <Row label="Siklus tagihan" value="Bulanan" />
               <Row label="Dibuat pada" value="18 Des 2025" />
@@ -67,18 +61,6 @@ export function HostingInfoPaket({ embedded = false }: { embedded?: boolean } = 
             </div>
           </Card>
           <div className="flex flex-col gap-4">
-            <Card aria-labelledby="server-h" className="fade-up" style={{ animationDelay: '70ms' }}>
-              <div className="flex items-center gap-1.5 px-5 py-4">
-                <h2 id="server-h" className="text-title font-semibold">Server</h2>
-                <InfoTip term="Server">Alamat dan lokasi server hosting ini. Dipakai untuk menghubungkan domain, login FTP, SSH, dan email.</InfoTip>
-              </div>
-              <div className="border-t border-line">
-                <Row label="Nama server" value={server.name} />
-                <Row label="Lokasi server" value={LOKASI_LABEL[lokasi]} action={<EditButton label="Ubah lokasi server" onClick={() => { setDraft(lokasi); setPindah(true) }} />} />
-                <Row label="Alamat IP" value="103.150.197.24" copy tip="Alamat server hostingmu di internet. Dipakai saat mengarahkan domain lewat A record." />
-                <Row label="Nameserver" value={'ns1.jagoanhosting.com\nns2.jagoanhosting.com'} copy tip="Penunjuk yang mengatur ke mana domainmu mengarah. Isi di pengaturan domain bila domainmu dibeli di tempat lain." />
-              </div>
-            </Card>
             <Card aria-labelledby="spek-h" className="fade-up" style={{ animationDelay: '140ms' }}>
               <CardHeader id="spek-h" title="Yang Termasuk di Paket" />
               <div className="border-t border-line">
@@ -93,10 +75,6 @@ export function HostingInfoPaket({ embedded = false }: { embedded?: boolean } = 
           </div>
         </div>
       </div>
-      <Dialog open={pindah} title="Ubah lokasi server" description="Semua website, database, dan email di hosting ini ikut dipindahkan. Website bisa tidak bisa diakses sebentar saat proses pindah." onClose={() => setPindah(false)}
-        footer={<><Button variant="ghost" onClick={() => setPindah(false)}>Batal</Button><Button variant="primary" disabled={draft === lokasi} onClick={() => { setLokasi(draft); setPindah(false); toast.show(`Permintaan pindah ke ${LOKASI_LABEL[draft]} dikirim`) }}>Pindahkan</Button></>}>
-        <div className="pb-1"><Field id="lokasi-server" label="Lokasi baru"><Select id="lokasi-server" value={draft} onChange={(e) => setDraft(e.target.value as Lokasi)}>{(Object.keys(LOKASI_LABEL) as Lokasi[]).map((k) => <option key={k} value={k}>{LOKASI_LABEL[k]}</option>)}</Select></Field></div>
-      </Dialog>
       {ubah && <UpgradeDialog open mode="change" hosting={h} name={name} onClose={() => setUbah(false)} />}
     </>
   )
@@ -225,7 +203,7 @@ function UsageChart({ m, range }: { m: Metric; range: (typeof RANGES)[number] })
 
 const MAIN = ['CPU', 'RAM', 'Storage']
 
-export function HostingResource({ embedded = false }: { embedded?: boolean } = {}) {
+export function HostingResource() {
   const h = useHosting()
   const [range, setRange] = useState<Range>('24j')
   if (!h) return <HostingHeaderSkeleton />
@@ -233,16 +211,21 @@ export function HostingResource({ embedded = false }: { embedded?: boolean } = {
   const rentang = <SegmentedTabs label="Rentang waktu" tabs={RANGES.map(({ id, label }) => ({ id, label }))} value={range} onChange={(v) => setRange(v as Range)} />
   return (
     <div className="flex flex-col gap-4">
-      {embedded
-        ? <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-ink-muted">Riwayat pemakaian tiap resource dibanding batas paket.</p>{rentang}</div>
-        : <PageHeader title="Pemakaian Resource" description="Riwayat pemakaian tiap resource dibanding batas paket. Arahkan kursor ke grafik untuk melihat angka di waktu tertentu." actions={rentang} />}
+      <PageHeader title="Pemakaian Resource" description="Riwayat pemakaian tiap resource dibanding batas paket. Arahkan kursor ke grafik untuk melihat angka di waktu tertentu." actions={rentang} />
       <div key={range} className="flex flex-col gap-4">
+        <UsageAlerts usage={h.usage} action={h.status === 'aktif' ? <LinkButton to={`/hosting/${h.id}/paket`} size="sm">Upgrade paket</LinkButton> : undefined} />
         <Card aria-labelledby="utama-h" className="fade-up">
           <CardHeader id="utama-h" title="CPU, RAM, dan Storage" description="Pemakaian sekarang dibanding batas paket." />
           <div className="@container border-t border-line px-5 py-6">
             <div className="grid gap-6 @2xl:grid-cols-3 @2xl:gap-4">
               {h.usage.map((u) => <Ring key={u.label} u={u} />)}
             </div>
+          </div>
+        </Card>
+        <Card aria-labelledby="batas-h" className="fade-up">
+          <CardHeader id="batas-h" title="Detail Resource" description="Batas dan pemakaian tiap resource di paket ini." />
+          <div className="border-t border-line">
+            {RESOURCES.map((r, i) => <Row key={r.label} {...r} delay={350 + i * 60} />)}
           </div>
         </Card>
         <div className="@container">

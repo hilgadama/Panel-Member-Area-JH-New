@@ -1,0 +1,346 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alur Assessment dan AI Builder</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#F8F6F3;--card:#fff;--ink:#1F1D1B;--ink2:#4A4541;--muted:#6B6560;--line:#E6E0DA;--brand:#EC652A;--brandS:#FDF0E8;--info:#2F5FC4;--infoS:#EAF1FF;--ok:#14805A;--okS:#E6F6EE;--sys:#F1EEEA;--font:'Plus Jakarta Sans',system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#1B1816;--card:#26211F;--ink:#EDEAE6;--ink2:#D6D0CA;--muted:#A39C96;--line:#3A3430;--brand:#F07A45;--brandS:#3A2418;--info:#8FB0F5;--infoS:#1E2A44;--ok:#5FD1A3;--okS:#173326;--sys:#2E2926;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--font);padding:40px 16px 72px}
+main{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2{margin:0;line-height:1.2}h1{font-size:clamp(26px,4vw,36px);font-weight:800;letter-spacing:-.02em}h2{font-size:21px;font-weight:700}
+p{margin:0}.lead{color:var(--ink2);margin:8px 0 14px;max-width:70ch}section{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.scroll{overflow-x:auto}
+.fc{display:block;width:100%;height:auto;max-width:720px;margin:0 auto}
+.nd{stroke-width:1.5}.n-step{fill:var(--card);stroke:var(--ink2)}.n-pay{fill:var(--brandS);stroke:var(--brand)}.n-ext{fill:var(--infoS);stroke:var(--info)}.n-sys{fill:var(--sys);stroke:var(--muted);stroke-dasharray:5 3}.n-dec{fill:var(--card);stroke:var(--ink);stroke-width:2}.n-start{fill:var(--ink);stroke:var(--ink)}.n-end{fill:var(--okS);stroke:var(--ok)}
+.nt.w{fill:var(--bg)}.n-start~.x{}.nt{font:500 12.5px var(--font);fill:var(--ink)}.nt.b{font-weight:700}.n-start+text,.n-start~text{}
+.ed{fill:none;stroke:var(--muted);stroke-width:1.6}.el{font:700 11.5px var(--font);fill:var(--brand)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px;color:var(--ink2);font-size:13.5px}.legend span{display:inline-flex;align-items:center;gap:8px}.legend i{width:22px;height:14px;border-radius:5px;border:1.5px solid}
+ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+</style></head><body><main>
+<header><h1>Alur Assessment dan AI Builder</h1><p class="lead">Enam diagram alur: dua untuk Assessment (Bantu pilihkan), tiga untuk AI Builder dari panel, satu untuk AI Builder dari landing page.</p>
+<div class="legend"><span><i style="background:var(--card);border-color:var(--ink2)"></i>Langkah di panel</span><span><i style="background:var(--brandS);border-color:var(--brand)"></i>Pesanan dan pembayaran</span><span><i style="background:var(--infoS);border-color:var(--info)"></i>Di builder.jagoanhosting.app</span><span><i style="background:var(--sys);border-color:var(--muted);border-style:dashed"></i>Proses otomatis sistem</span><span><i style="background:var(--okS);border-color:var(--ok)"></i>Hasil akhir</span></div></header>
+<section id="a1"><h2>Assessment 1: rekomendasi paket saja</h2><p class="lead">Pelanggan hanya dibantu memilih paket. Website atau layanan dibuat sendiri setelah paket aktif. Berlaku untuk semua kebutuhan (website, aplikasi, email, game).</p><div class="scroll card"><svg viewBox="0 0 850 1012" role="img" aria-label="Assessment 1: rekomendasi paket saja" class="fc" style="min-width:640px"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<path d="M425 106 L425 150" class="ed" marker-end="url(#ar)"/>
+<path d="M425 214 L425 258" class="ed" marker-end="url(#ar)"/>
+<path d="M425 322 L425 366" class="ed" marker-end="url(#ar)"/>
+<path d="M425 430 L425 467" class="ed" marker-end="url(#ar)"/>
+<path d="M325 506 L273 506" class="ed" marker-end="url(#ar)"/>
+<text x="305" y="500" class="el" text-anchor="middle">Belum</text>
+<path d="M155 474 L155 290 L307 290" class="ed" marker-end="url(#ar)"/>
+<path d="M425 545 L425 582" class="ed" marker-end="url(#ar)"/>
+<text x="437" y="561" class="el" text-anchor="start">Cocok</text>
+<path d="M425 646 L425 690" class="ed" marker-end="url(#ar)"/>
+<path d="M425 754 L425 798" class="ed" marker-end="url(#ar)"/>
+<path d="M425 862 L425 906" class="ed" marker-end="url(#ar)"/>
+<path d="M543 938 L577 938" class="ed" marker-end="url(#ar)"/>
+<rect x="307" y="42" width="236" height="64" rx="32" class="nd n-start"/>
+<text x="425" y="70" class="nt b w" text-anchor="middle">Beranda</text>
+<text x="425" y="86" class="nt w" text-anchor="middle">Pelanggan klik Bantu pilihkan</text>
+<rect x="307" y="150" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="178" class="nt b" text-anchor="middle">Pilih kebutuhan</text>
+<text x="425" y="194" class="nt" text-anchor="middle">Website, aplikasi, email, game</text>
+<rect x="307" y="258" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="286" class="nt b" text-anchor="middle">Jawab 2-3 pertanyaan</text>
+<text x="425" y="302" class="nt" text-anchor="middle">Pilihan sarannya sudah terpilih</text>
+<rect x="307" y="366" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="394" class="nt b" text-anchor="middle">Tinjau rekomendasi</text>
+<text x="425" y="410" class="nt" text-anchor="middle">Paket, harga, ringkasan jawaban</text>
+<polygon points="425,467 525,506 425,545 325,506" class="nd n-dec"/>
+<text x="425" y="510" class="nt b" text-anchor="middle">Paketnya cocok?</text>
+<rect x="37" y="474" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="155" y="510" class="nt" text-anchor="middle">Ubah jawaban</text>
+<rect x="307" y="582" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="610" class="nt b" text-anchor="middle">Khusus email</text>
+<text x="425" y="626" class="nt" text-anchor="middle">Isi nama domain</text>
+<rect x="307" y="690" width="236" height="64" rx="12" class="nd n-pay"/>
+<text x="425" y="718" class="nt b" text-anchor="middle">Buat pesanan</text>
+<text x="425" y="734" class="nt" text-anchor="middle">dan tagihan</text>
+<rect x="307" y="798" width="236" height="64" rx="12" class="nd n-pay"/>
+<text x="425" y="834" class="nt" text-anchor="middle">Bayar tagihan</text>
+<rect x="307" y="906" width="236" height="64" rx="32" class="nd n-end"/>
+<text x="425" y="934" class="nt b" text-anchor="middle">Paket aktif</text>
+<text x="425" y="950" class="nt" text-anchor="middle">Muncul di menu layanan</text>
+<rect x="577" y="906" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="695" y="934" class="nt b" text-anchor="middle">Website dibuat sendiri</text>
+<text x="695" y="950" class="nt" text-anchor="middle">lewat Buat Website</text>
+</svg></div></section>
+<section id="a2"><h2>Assessment 2: rekomendasi paket sekaligus buat website otomatis</h2><p class="lead">Kondisi sekarang. Untuk kebutuhan Bikin website, pelanggan mengisi data website di akhir pertanyaan, lalu website dipasang otomatis setelah bayar. Kebutuhan lain ikut alur Assessment 1.</p><div class="scroll card"><svg viewBox="0 0 850 1120" role="img" aria-label="Assessment 2: rekomendasi paket sekaligus buat website otomatis" class="fc" style="min-width:640px"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<path d="M425 106 L425 150" class="ed" marker-end="url(#ar)"/>
+<path d="M425 214 L425 258" class="ed" marker-end="url(#ar)"/>
+<path d="M425 322 L425 359" class="ed" marker-end="url(#ar)"/>
+<path d="M425 437 L425 474" class="ed" marker-end="url(#ar)"/>
+<text x="437" y="453" class="el" text-anchor="start">Ya</text>
+<path d="M525 398 L577 398" class="ed" marker-end="url(#ar)"/>
+<text x="545" y="392" class="el" text-anchor="middle">Bukan</text>
+<path d="M695 430 L695 614 L543 614" class="ed" marker-end="url(#ar)"/>
+<path d="M425 538 L425 582" class="ed" marker-end="url(#ar)"/>
+<path d="M425 646 L425 690" class="ed" marker-end="url(#ar)"/>
+<path d="M425 754 L425 798" class="ed" marker-end="url(#ar)"/>
+<path d="M425 862 L425 906" class="ed" marker-end="url(#ar)"/>
+<path d="M425 970 L425 1014" class="ed" marker-end="url(#ar)"/>
+<path d="M307 1046 L273 1046" class="ed" marker-end="url(#ar)"/>
+<rect x="307" y="42" width="236" height="64" rx="32" class="nd n-start"/>
+<text x="425" y="70" class="nt b w" text-anchor="middle">Beranda</text>
+<text x="425" y="86" class="nt w" text-anchor="middle">Pelanggan klik Bantu pilihkan</text>
+<rect x="307" y="150" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="186" class="nt" text-anchor="middle">Pilih kebutuhan</text>
+<rect x="307" y="258" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="294" class="nt" text-anchor="middle">Jawab 2-3 pertanyaan</text>
+<polygon points="425,359 525,398 425,437 325,398" class="nd n-dec"/>
+<text x="425" y="394" class="nt b" text-anchor="middle">Kebutuhannya</text>
+<text x="425" y="410" class="nt b" text-anchor="middle">Bikin website?</text>
+<rect x="577" y="366" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="695" y="394" class="nt b" text-anchor="middle">Email, game, aplikasi</text>
+<text x="695" y="410" class="nt" text-anchor="middle">Ikut alur Assessment 1</text>
+<rect x="307" y="474" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="502" class="nt b" text-anchor="middle">Isi data website</text>
+<text x="425" y="518" class="nt" text-anchor="middle">Nama, admin, email, sandi</text>
+<rect x="307" y="582" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="610" class="nt b" text-anchor="middle">Tinjau rekomendasi</text>
+<text x="425" y="626" class="nt" text-anchor="middle">Bisa ubah tiap bagian</text>
+<rect x="307" y="690" width="236" height="64" rx="12" class="nd n-pay"/>
+<text x="425" y="718" class="nt b" text-anchor="middle">Buat pesanan</text>
+<text x="425" y="734" class="nt" text-anchor="middle">dan tagihan</text>
+<rect x="307" y="798" width="236" height="64" rx="12" class="nd n-pay"/>
+<text x="425" y="834" class="nt" text-anchor="middle">Bayar tagihan</text>
+<rect x="307" y="906" width="236" height="64" rx="12" class="nd n-sys"/>
+<text x="425" y="934" class="nt b" text-anchor="middle">Sistem memasang WordPress</text>
+<text x="425" y="950" class="nt" text-anchor="middle">di domain sementara</text>
+<rect x="307" y="1014" width="236" height="64" rx="32" class="nd n-end"/>
+<text x="425" y="1042" class="nt b" text-anchor="middle">Website jadi</text>
+<text x="425" y="1058" class="nt" text-anchor="middle">Muncul di Website dan Aplikasi</text>
+<rect x="37" y="1014" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="155" y="1042" class="nt b" text-anchor="middle">Notifikasi Websitemu siap</text>
+<text x="155" y="1058" class="nt" text-anchor="middle">Buka WP Admin atau Kelola</text>
+</svg></div></section>
+<section id="b1"><h2>AI Builder dari panel, Flow 1: bayar dulu, buat website lewat Kelola</h2><p class="lead">Dari kartu harga di panel, pelanggan membayar dulu. Layanan lalu muncul di tabel menu AI Builder. Kelola membuka builder.jagoanhosting.app untuk membuat websitenya, dan tombol Beli hosting dan domain disiapkan karena paket AI Builder belum termasuk hosting.</p><div class="scroll card"><svg viewBox="0 0 850 1228" role="img" aria-label="AI Builder dari panel, Flow 1: bayar dulu, buat website lewat Kelola" class="fc" style="min-width:640px"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<path d="M425 106 L425 150" class="ed" marker-end="url(#ar)"/>
+<path d="M425 214 L425 258" class="ed" marker-end="url(#ar)"/>
+<path d="M425 322 L425 366" class="ed" marker-end="url(#ar)"/>
+<path d="M425 430 L425 467" class="ed" marker-end="url(#ar)"/>
+<path d="M525 506 L577 506" class="ed" marker-end="url(#ar)"/>
+<text x="545" y="500" class="el" text-anchor="middle">Belum</text>
+<path d="M695 474 L695 398 L543 398" class="ed" marker-end="url(#ar)"/>
+<path d="M425 545 L425 582" class="ed" marker-end="url(#ar)"/>
+<text x="437" y="561" class="el" text-anchor="start">Berhasil</text>
+<path d="M425 646 L425 690" class="ed" marker-end="url(#ar)"/>
+<path d="M425 754 L425 798" class="ed" marker-end="url(#ar)"/>
+<path d="M425 862 L425 906" class="ed" marker-end="url(#ar)"/>
+<path d="M425 970 L425 1007" class="ed" marker-end="url(#ar)"/>
+<path d="M525 1046 L577 1046" class="ed" marker-end="url(#ar)"/>
+<text x="545" y="1040" class="el" text-anchor="middle">Belum</text>
+<path d="M695 1078 L695 1154 L543 1154" class="ed" marker-end="url(#ar)"/>
+<text x="707" y="1094" class="el" text-anchor="start">Setelah bayar</text>
+<path d="M425 1085 L425 1122" class="ed" marker-end="url(#ar)"/>
+<text x="437" y="1101" class="el" text-anchor="start">Sudah</text>
+<rect x="307" y="42" width="236" height="64" rx="32" class="nd n-start"/>
+<text x="425" y="70" class="nt b w" text-anchor="middle">Kartu harga AI Builder</text>
+<text x="425" y="86" class="nt w" text-anchor="middle">di Beranda atau menu AI Builder</text>
+<rect x="307" y="150" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="186" class="nt" text-anchor="middle">Pilih paket AI Builder</text>
+<rect x="307" y="258" width="236" height="64" rx="12" class="nd n-pay"/>
+<text x="425" y="286" class="nt b" text-anchor="middle">Buat pesanan dan tagihan</text>
+<text x="425" y="302" class="nt" text-anchor="middle">Bayar dulu</text>
+<rect x="307" y="366" width="236" height="64" rx="12" class="nd n-pay"/>
+<text x="425" y="402" class="nt" text-anchor="middle">Bayar tagihan</text>
+<polygon points="425,467 525,506 425,545 325,506" class="nd n-dec"/>
+<text x="425" y="502" class="nt b" text-anchor="middle">Pembayaran</text>
+<text x="425" y="518" class="nt b" text-anchor="middle">berhasil?</text>
+<rect x="577" y="474" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="695" y="502" class="nt b" text-anchor="middle">Tagihan tetap terbuka</text>
+<text x="695" y="518" class="nt" text-anchor="middle">Bisa bayar lagi</text>
+<rect x="307" y="582" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="610" class="nt b" text-anchor="middle">Layanan muncul di tabel AI Builder</text>
+<text x="425" y="626" class="nt" text-anchor="middle">Tombol: Kelola, Beli hosting dan domain</text>
+<rect x="307" y="690" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="726" class="nt" text-anchor="middle">Pelanggan klik Kelola</text>
+<rect x="307" y="798" width="236" height="64" rx="12" class="nd n-ext"/>
+<text x="425" y="826" class="nt b" text-anchor="middle">builder.jagoanhosting.app</text>
+<text x="425" y="842" class="nt" text-anchor="middle">Terbuka dalam kondisi sudah login</text>
+<rect x="307" y="906" width="236" height="64" rx="12" class="nd n-ext"/>
+<text x="425" y="934" class="nt b" text-anchor="middle">Buat website dengan AI</text>
+<text x="425" y="950" class="nt" text-anchor="middle">Prompt, edit, preview</text>
+<polygon points="425,1007 525,1046 425,1085 325,1046" class="nd n-dec"/>
+<text x="425" y="1042" class="nt b" text-anchor="middle">Punya hosting</text>
+<text x="425" y="1058" class="nt b" text-anchor="middle">aktif?</text>
+<rect x="577" y="1014" width="236" height="64" rx="12" class="nd n-pay"/>
+<text x="695" y="1042" class="nt b" text-anchor="middle">Beli hosting dan domain</text>
+<text x="695" y="1058" class="nt" text-anchor="middle">Tombol di tabel atau di builder</text>
+<rect x="307" y="1122" width="236" height="64" rx="32" class="nd n-end"/>
+<text x="425" y="1150" class="nt b" text-anchor="middle">Publish</text>
+<text x="425" y="1166" class="nt" text-anchor="middle">Website live</text>
+</svg></div></section>
+<section id="b2"><h2>AI Builder dari panel, Flow 2: onboarding dulu, bayar belakangan</h2><p class="lead">Klik kartu harga membuka halaman sendiri seperti onboarding AI Builder di Hostinger. Pelanggan menjawab pertanyaan, memilih domain, melihat preview, dan baru membayar saat klik Submit atau Beli.</p><div class="scroll card"><svg viewBox="0 0 850 1336" role="img" aria-label="AI Builder dari panel, Flow 2: onboarding dulu, bayar belakangan" class="fc" style="min-width:640px"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<path d="M425 106 L425 150" class="ed" marker-end="url(#ar)"/>
+<path d="M425 214 L425 258" class="ed" marker-end="url(#ar)"/>
+<path d="M425 322 L425 366" class="ed" marker-end="url(#ar)"/>
+<path d="M425 430 L425 467" class="ed" marker-end="url(#ar)"/>
+<path d="M525 506 L577 506" class="ed" marker-end="url(#ar)"/>
+<text x="545" y="500" class="el" text-anchor="middle">Ya</text>
+<path d="M425 545 L425 582" class="ed" marker-end="url(#ar)"/>
+<text x="437" y="561" class="el" text-anchor="start">Belum</text>
+<path d="M695 538 L695 722 L543 722" class="ed" marker-end="url(#ar)"/>
+<path d="M425 646 L425 690" class="ed" marker-end="url(#ar)"/>
+<path d="M425 754 L425 798" class="ed" marker-end="url(#ar)"/>
+<path d="M425 862 L425 899" class="ed" marker-end="url(#ar)"/>
+<path d="M325 938 L273 938" class="ed" marker-end="url(#ar)"/>
+<text x="305" y="932" class="el" text-anchor="middle">Belum</text>
+<path d="M155 906 L155 290 L307 290" class="ed" marker-end="url(#ar)"/>
+<path d="M425 977 L425 1014" class="ed" marker-end="url(#ar)"/>
+<text x="437" y="993" class="el" text-anchor="start">Sesuai</text>
+<path d="M425 1078 L425 1122" class="ed" marker-end="url(#ar)"/>
+<path d="M425 1186 L425 1230" class="ed" marker-end="url(#ar)"/>
+<rect x="307" y="42" width="236" height="64" rx="32" class="nd n-start"/>
+<text x="425" y="70" class="nt b w" text-anchor="middle">Pelanggan klik kartu</text>
+<text x="425" y="86" class="nt w" text-anchor="middle">harga AI Builder di panel</text>
+<rect x="307" y="150" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="178" class="nt b" text-anchor="middle">Halaman onboarding sendiri</text>
+<text x="425" y="194" class="nt" text-anchor="middle">Bukan dialog, ada progres langkah</text>
+<rect x="307" y="258" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="286" class="nt b" text-anchor="middle">Pertanyaan 1</text>
+<text x="425" y="302" class="nt" text-anchor="middle">Mau membuat website apa?</text>
+<rect x="307" y="366" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="394" class="nt b" text-anchor="middle">Pertanyaan 2</text>
+<text x="425" y="410" class="nt" text-anchor="middle">Nama usaha, gaya, warna, bahasa</text>
+<polygon points="425,467 525,506 425,545 325,506" class="nd n-dec"/>
+<text x="425" y="502" class="nt b" text-anchor="middle">Punya domain</text>
+<text x="425" y="518" class="nt b" text-anchor="middle">sendiri?</text>
+<rect x="577" y="474" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="695" y="502" class="nt b" text-anchor="middle">Pakai domain sendiri</text>
+<text x="695" y="518" class="nt" text-anchor="middle">Tulis nama domainnya</text>
+<rect x="307" y="582" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="610" class="nt b" text-anchor="middle">Pakai domain sementara</text>
+<text x="425" y="626" class="nt" text-anchor="middle">Bisa diganti nanti</text>
+<rect x="307" y="690" width="236" height="64" rx="12" class="nd n-sys"/>
+<text x="425" y="718" class="nt b" text-anchor="middle">AI membuat draf website</text>
+<text x="425" y="734" class="nt" text-anchor="middle">Animasi memuat</text>
+<rect x="307" y="798" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="834" class="nt" text-anchor="middle">Preview hasil</text>
+<polygon points="425,899 525,938 425,977 325,938" class="nd n-dec"/>
+<text x="425" y="942" class="nt b" text-anchor="middle">Sudah sesuai?</text>
+<rect x="37" y="906" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="155" y="934" class="nt b" text-anchor="middle">Ubah jawaban</text>
+<text x="155" y="950" class="nt" text-anchor="middle">atau buat ulang</text>
+<rect x="307" y="1014" width="236" height="64" rx="12" class="nd n-pay"/>
+<text x="425" y="1042" class="nt b" text-anchor="middle">Klik Submit atau Beli</text>
+<text x="425" y="1058" class="nt" text-anchor="middle">Ringkasan pesanan</text>
+<rect x="307" y="1122" width="236" height="64" rx="12" class="nd n-pay"/>
+<text x="425" y="1150" class="nt b" text-anchor="middle">Bayar produk AI Builder</text>
+<text x="425" y="1166" class="nt" text-anchor="middle">Pembayaran baru terjadi di sini</text>
+<rect x="307" y="1230" width="236" height="64" rx="32" class="nd n-end"/>
+<text x="425" y="1266" class="nt" text-anchor="middle">Lanjut ke Setelah beli</text>
+</svg></div></section>
+<section id="b3"><h2>AI Builder dari panel, Flow 2 lanjutan: setelah beli</h2><p class="lead">Setelah bayar, layanan muncul di tabel dengan status Draf. Ada tiga tombol di barisnya. Karena paket AI Builder belum termasuk hosting, tombol Beli hosting dan domain mengarahkan pelanggan melengkapi syarat publish.</p><div class="scroll card"><svg viewBox="0 0 850 796" role="img" aria-label="AI Builder dari panel, Flow 2 lanjutan: setelah beli" class="fc" style="min-width:640px"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<path d="M425 106 L425 150" class="ed" marker-end="url(#ar)"/>
+<path d="M425 214 L425 258" class="ed" marker-end="url(#ar)"/>
+<path d="M425 322 L425 344 L155 344 L155 366" class="ed" marker-end="url(#ar)"/>
+<path d="M425 322 L425 366" class="ed" marker-end="url(#ar)"/>
+<path d="M425 322 L425 344 L695 344 L695 366" class="ed" marker-end="url(#ar)"/>
+<path d="M425 430 L425 474" class="ed" marker-end="url(#ar)"/>
+<path d="M425 538 L425 582" class="ed" marker-end="url(#ar)"/>
+<path d="M425 646 L425 690" class="ed" marker-end="url(#ar)"/>
+<path d="M155 430 L155 722 L307 722" class="ed" marker-end="url(#ar)"/>
+<text x="167" y="446" class="el" text-anchor="start">Setelah hosting aktif</text>
+<path d="M695 430 L695 722 L543 722" class="ed" marker-end="url(#ar)"/>
+<text x="707" y="446" class="el" text-anchor="start">Setelah hosting aktif</text>
+<rect x="307" y="42" width="236" height="64" rx="32" class="nd n-start"/>
+<text x="425" y="70" class="nt b w" text-anchor="middle">Pembayaran AI Builder</text>
+<text x="425" y="86" class="nt w" text-anchor="middle">berhasil</text>
+<rect x="307" y="150" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="178" class="nt b" text-anchor="middle">Layanan muncul di tabel AI Builder</text>
+<text x="425" y="194" class="nt" text-anchor="middle">Status Draf, belum terbit</text>
+<rect x="307" y="258" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="286" class="nt b" text-anchor="middle">Pelanggan memilih tombol</text>
+<text x="425" y="302" class="nt" text-anchor="middle">di baris layanan</text>
+<rect x="37" y="366" width="236" height="64" rx="12" class="nd n-ext"/>
+<text x="155" y="394" class="nt b" text-anchor="middle">Edit halaman</text>
+<text x="155" y="410" class="nt" text-anchor="middle">Buka builder, sudah login</text>
+<rect x="307" y="366" width="236" height="64" rx="12" class="nd n-pay"/>
+<text x="425" y="394" class="nt b" text-anchor="middle">Beli hosting dan domain</text>
+<text x="425" y="410" class="nt" text-anchor="middle">Halaman beli di panel</text>
+<rect x="577" y="366" width="236" height="64" rx="12" class="nd n-ext"/>
+<text x="695" y="394" class="nt b" text-anchor="middle">Hubungkan domain</text>
+<text x="695" y="410" class="nt" text-anchor="middle">Buka builder, sudah login</text>
+<rect x="307" y="474" width="236" height="64" rx="12" class="nd n-pay"/>
+<text x="425" y="502" class="nt b" text-anchor="middle">Pilih hosting dan domain</text>
+<text x="425" y="518" class="nt" text-anchor="middle">Lalu bayar tagihan</text>
+<rect x="307" y="582" width="236" height="64" rx="12" class="nd n-sys"/>
+<text x="425" y="610" class="nt b" text-anchor="middle">Hosting aktif dan otomatis</text>
+<text x="425" y="626" class="nt" text-anchor="middle">tertaut ke AI Builder</text>
+<rect x="307" y="690" width="236" height="64" rx="32" class="nd n-end"/>
+<text x="425" y="718" class="nt b" text-anchor="middle">Publish dari builder</text>
+<text x="425" y="734" class="nt" text-anchor="middle">Status menjadi Terpublikasi</text>
+</svg></div></section>
+<section id="c1"><h2>AI Builder dari landing page: prompt, preview, publish</h2><p class="lead">Pelanggan mencoba AI Builder dulu tanpa login. Saat klik Publish, mereka diarahkan membeli. Karena website baru bisa terbit kalau punya hosting, halaman beli menyarankan paket AI Builder + Hosting dalam satu tagihan.</p><div class="scroll card"><svg viewBox="0 0 850 1336" role="img" aria-label="AI Builder dari landing page: prompt, preview, publish" class="fc" style="min-width:640px"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<path d="M425 106 L425 150" class="ed" marker-end="url(#ar)"/>
+<path d="M425 214 L425 258" class="ed" marker-end="url(#ar)"/>
+<path d="M425 322 L425 366" class="ed" marker-end="url(#ar)"/>
+<path d="M425 430 L425 467" class="ed" marker-end="url(#ar)"/>
+<path d="M525 506 L577 506" class="ed" marker-end="url(#ar)"/>
+<text x="545" y="500" class="el" text-anchor="middle">Belum</text>
+<path d="M695 538 L695 614 L525 614" class="ed" marker-end="url(#ar)"/>
+<path d="M425 545 L425 575" class="ed" marker-end="url(#ar)"/>
+<text x="437" y="561" class="el" text-anchor="start">Sudah</text>
+<path d="M325 614 L155 614 L155 690" class="ed" marker-end="url(#ar)"/>
+<text x="305" y="608" class="el" text-anchor="middle">Belum</text>
+<path d="M425 653 L425 690" class="ed" marker-end="url(#ar)"/>
+<text x="437" y="669" class="el" text-anchor="start">Sudah</text>
+<path d="M425 754 L425 791" class="ed" marker-end="url(#ar)"/>
+<path d="M525 830 L577 830" class="ed" marker-end="url(#ar)"/>
+<text x="545" y="824" class="el" text-anchor="middle">Belum</text>
+<path d="M695 862 L695 938 L543 938" class="ed" marker-end="url(#ar)"/>
+<path d="M425 869 L425 906" class="ed" marker-end="url(#ar)"/>
+<text x="437" y="885" class="el" text-anchor="start">Sudah</text>
+<path d="M155 754 L155 938 L307 938" class="ed" marker-end="url(#ar)"/>
+<path d="M425 970 L425 1014" class="ed" marker-end="url(#ar)"/>
+<path d="M425 1078 L425 1122" class="ed" marker-end="url(#ar)"/>
+<path d="M425 1186 L425 1230" class="ed" marker-end="url(#ar)"/>
+<rect x="307" y="42" width="236" height="64" rx="32" class="nd n-start"/>
+<text x="425" y="70" class="nt b w" text-anchor="middle">Pelanggan di landing page</text>
+<text x="425" y="86" class="nt w" text-anchor="middle">builder.jagoanhosting.app</text>
+<rect x="307" y="150" width="236" height="64" rx="12" class="nd n-ext"/>
+<text x="425" y="178" class="nt b" text-anchor="middle">Ketik prompt</text>
+<text x="425" y="194" class="nt" text-anchor="middle">Belum perlu login</text>
+<rect x="307" y="258" width="236" height="64" rx="12" class="nd n-ext"/>
+<text x="425" y="286" class="nt b" text-anchor="middle">AI membuat website</text>
+<text x="425" y="302" class="nt" text-anchor="middle">Preview</text>
+<rect x="307" y="366" width="236" height="64" rx="12" class="nd n-ext"/>
+<text x="425" y="402" class="nt" text-anchor="middle">Klik Publish</text>
+<polygon points="425,467 525,506 425,545 325,506" class="nd n-dec"/>
+<text x="425" y="510" class="nt b" text-anchor="middle">Sudah login?</text>
+<rect x="577" y="474" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="695" y="502" class="nt b" text-anchor="middle">Masuk atau daftar akun</text>
+<text x="695" y="518" class="nt" text-anchor="middle">Draf disimpan, tidak hilang</text>
+<polygon points="425,575 525,614 425,653 325,614" class="nd n-dec"/>
+<text x="425" y="610" class="nt b" text-anchor="middle">Punya hosting</text>
+<text x="425" y="626" class="nt b" text-anchor="middle">aktif?</text>
+<rect x="37" y="690" width="236" height="64" rx="12" class="nd n-pay"/>
+<text x="155" y="710" class="nt b" text-anchor="middle">Halaman beli paket publish</text>
+<text x="155" y="726" class="nt" text-anchor="middle">Saran: AI Builder + Hosting</text>
+<text x="155" y="742" class="nt" text-anchor="middle">satu tagihan</text>
+<rect x="307" y="690" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="726" class="nt" text-anchor="middle">Pilih hosting tujuan</text>
+<polygon points="425,791 525,830 425,869 325,830" class="nd n-dec"/>
+<text x="425" y="826" class="nt b" text-anchor="middle">Sudah punya</text>
+<text x="425" y="842" class="nt b" text-anchor="middle">AI Builder?</text>
+<rect x="577" y="798" width="236" height="64" rx="12" class="nd n-pay"/>
+<text x="695" y="834" class="nt" text-anchor="middle">Bayar AI Builder saja</text>
+<rect x="307" y="906" width="236" height="64" rx="12" class="nd n-step"/>
+<text x="425" y="934" class="nt b" text-anchor="middle">Pilih domain</text>
+<text x="425" y="950" class="nt" text-anchor="middle">Sementara, sendiri, atau beli baru</text>
+<rect x="307" y="1014" width="236" height="64" rx="12" class="nd n-pay"/>
+<text x="425" y="1050" class="nt" text-anchor="middle">Bayar tagihan</text>
+<rect x="307" y="1122" width="236" height="64" rx="12" class="nd n-sys"/>
+<text x="425" y="1150" class="nt b" text-anchor="middle">Sistem memasang dan</text>
+<text x="425" y="1166" class="nt" text-anchor="middle">mempublikasikan otomatis</text>
+<rect x="307" y="1230" width="236" height="64" rx="32" class="nd n-end"/>
+<text x="425" y="1258" class="nt b" text-anchor="middle">Website live</text>
+<text x="425" y="1274" class="nt" text-anchor="middle">Muncul di AI Builder dan Hosting</text>
+</svg></div></section>
+<section><h2>Catatan dan hal yang perlu diputuskan</h2><div class="card"><ul>
+<li>Paket AI Builder belum termasuk hosting. Di panel, ini diselesaikan lewat tombol Beli hosting dan domain di baris layanan (dan di builder saat Publish). Draf bisa diedit kapan saja, tapi baru terbit setelah hosting aktif.</li>
+<li>Di alur landing page, saran utamanya bundel AI Builder + Hosting satu tagihan. Pelanggan yang sudah punya keduanya langsung publish tanpa bayar lagi.</li>
+<li>Draf website dari prompt atau onboarding harus tersimpan di akun supaya tidak hilang saat pelanggan masuk, daftar, atau membayar.</li>
+<li>Tombol di panel yang membuka builder.jagoanhosting.app perlu login otomatis (token sekali pakai) supaya pelanggan tidak masuk dua kali.</li>
+<li>Assessment 1 dan 2 sama sampai pertanyaan selesai. Bedanya hanya langkah Isi data website dan pemasangan WordPress otomatis, yang hanya berlaku untuk kebutuhan Bikin website.</li>
+</ul></div></section>
+</main></body></html>

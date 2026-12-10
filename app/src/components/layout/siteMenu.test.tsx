@@ -18,6 +18,14 @@ describe('Sidebar: satu level per sidebar', () => {
     expect(hostingNav().queryByText(/Website di hosting ini/)).toBeNull()
     expect(hostingNav().getByRole('link', { name: /^Daftar Website/ })).toHaveAttribute('href', '/hosting/h1/aplikasi')
   })
+  it('dropdown Ganti hosting tidak memakai kolom cari bila hostingnya 5 atau kurang, dan lebarnya tetap', async () => {
+    app('/hosting/h1')
+    await userEvent.click(await hostingNav().findByRole('button', { name: 'Ganti hosting' }))
+    const menu = await screen.findByRole('menu', { name: 'Ganti hosting' })
+    expect(within(menu).getAllByRole('menuitem').length).toBeLessThanOrEqual(5)
+    expect(within(menu).queryByRole('textbox')).toBeNull()
+    expect(menu.className).not.toContain('w-full')
+  })
   it('sidebar website berisi menu website, satu dropdown website, dan tautan naik ke hosting', async () => {
     app('/hosting/h1/website/ap1')
     await siteNav().findByRole('link', { name: 'Log' })
@@ -43,7 +51,7 @@ describe('Sidebar: satu level per sidebar', () => {
   it('menu hosting: 11 item dengan Web Server berisi Konfigurasi dan PHP', async () => {
     app('/hosting/h1')
     await hostingNav().findByRole('link', { name: /^FTP/ })
-    const labels = ['Ringkasan', 'Daftar Website', 'Database', 'FTP', 'Web Server', 'Email', 'Backup', 'File manager', 'Cache', 'Keamanan', 'Pengaturan']
+    const labels = ['Dashboard', 'Daftar Website', 'Database', 'FTP', 'Web Server', 'Email', 'Backup', 'File manager', 'Cache', 'Keamanan', 'Pengaturan']
     const seen = [...hostingNav().getAllByRole('link'), ...hostingNav().getAllByRole('button', { name: /^(Web Server|Database|Detail Hosting)$/ })].map((e) => e.textContent ?? '')
     for (const l of labels) expect(seen.some((t) => t.startsWith(l))).toBe(true)
     expect(hostingNav().queryByRole('link', { name: 'PHP' })).toBeNull()

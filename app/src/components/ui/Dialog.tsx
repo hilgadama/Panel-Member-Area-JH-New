@@ -4,7 +4,7 @@ import { IconButton } from './IconButton'
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
 
-export function Dialog({ open, title, description, onClose, children, footer }: { open: boolean; title: string; description?: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
+export function Dialog({ open, title, description, onClose, children, footer }: { open: boolean; title: string; description?: string; onClose: () => void; children?: ReactNode; footer?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const titleId = useId()
   // onClose sering berupa fungsi baru tiap render; jangan jalankan ulang efek fokus karenanya.
@@ -37,7 +37,7 @@ export function Dialog({ open, title, description, onClose, children, footer }: 
           <div className="min-w-0"><h2 id={titleId} className="text-heading font-bold">{title}</h2>{description && <p className="mt-1 text-ink-muted">{description}</p>}</div>
           <IconButton label="Tutup" icon={X} onClick={onClose} className="-mr-2" />
         </div>
-        <div className="flex-1 overflow-auto px-6 py-3">{children}</div>
+        {children ? <div className="flex-1 overflow-auto px-6 py-3">{children}</div> : <div className="h-2" />}
         {footer && <div className="flex justify-end gap-2 px-6 pb-5 pt-3 max-md:[&>*]:flex-1">{footer}</div>}
       </div>
     </div>

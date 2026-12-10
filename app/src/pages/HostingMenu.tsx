@@ -70,13 +70,13 @@ export function HostingMenu({ hosting, name }: { hosting: HostingSummary; name: 
         triggerClassName="size-8 justify-center rounded-xs border border-line-2 bg-surface px-0 shadow-item hover:bg-surface-subtle">
         {(done) => (
           <>
-            <Item icon={Pencil} onClick={() => { done(); setDraft(name); setDialog('rename') }}>Ubah nama layanan</Item>
+            <Item icon={Pencil} onClick={() => { done(); setDraft(name); setDialog('rename') }}>Ubah Nama Hosting</Item>
             <Item icon={CalendarClock} onClick={() => { done(); navigate(`/hosting/perpanjang?hosting=${hosting.id}`) }}>Perpanjang</Item>
             {aktif && <Item icon={ArrowUpCircle} onClick={() => { done(); setDialog('upgrade') }}>Upgrade paket</Item>}
           </>
         )}
       </Dropdown>
-      <Dialog open={dialog === 'rename'} title="Ubah nama layanan" description="Nama ini hanya tampil di panel kamu." onClose={close}
+      <Dialog open={dialog === 'rename'} title="Ubah Nama Hosting" description="Nama ini hanya tampil di panel kamu." onClose={close}
         footer={<><Button variant="ghost" onClick={close}>Batal</Button><Button variant="primary" disabled={!draft.trim()} onClick={async () => { await api.renameHosting(hosting.id, draft); toast.show(`Nama layanan diubah menjadi ${draft.trim()}`); close() }}>Simpan</Button></>}>
         <div className="pb-1"><Field id="nama-layanan" label="Nama layanan"><TextInput id="nama-layanan" value={draft} maxLength={40} onChange={(e) => setDraft(e.target.value)} /></Field></div>
       </Dialog>

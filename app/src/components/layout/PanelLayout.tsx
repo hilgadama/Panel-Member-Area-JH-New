@@ -4,6 +4,7 @@ import { useApi } from '../../api/ApiProvider'
 import { useAsync } from '../../api/useAsync'
 import { AppShell } from './AppShell'
 import { crumbsFor, domainIdFrom, siteIdFrom, emailIdFrom, hostingIdFrom, vpsIdFrom } from './crumbs'
+import { DomainSubNav, DomainTabs } from './DomainNav'
 import { HostingSubNav, HostingTabs } from './HostingNav'
 
 export function PanelLayout() {
@@ -26,7 +27,7 @@ export function PanelLayout() {
     document.title = `${crumbs[crumbs.length - 1].label} · Jagoan Panel`
   }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <AppShell crumbs={crumbs} subnav={hostingId ? <HostingSubNav /> : undefined} mobileNav={hostingId ? <HostingTabs /> : undefined}>
+    <AppShell crumbs={crumbs} subnav={hostingId ? <HostingSubNav /> : domainId ? <DomainSubNav /> : undefined} mobileNav={hostingId ? <HostingTabs /> : domainId ? <DomainTabs /> : undefined}>
       <Outlet />
     </AppShell>
   )

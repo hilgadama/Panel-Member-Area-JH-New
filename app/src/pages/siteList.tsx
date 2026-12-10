@@ -138,7 +138,6 @@ export function SiteMenu({ site }: { site: SiteItem }) {
       </Dialog>
       <Dialog open={dialog === 'delete'} title={`Hapus ${site.domain}?`} description="File dan database website ini ikut terhapus dan tidak bisa dikembalikan." onClose={close}
         footer={<><Button variant="ghost" onClick={close}>Batal</Button><Button variant="danger" onClick={async () => { await api.deleteApp(site.hostingId, site.id); toast.show(`${site.domain} dihapus`); close() }}>Hapus situs</Button></>}>
-        <span className="sr-only">Konfirmasi penghapusan</span>
       </Dialog>
     </>
   )

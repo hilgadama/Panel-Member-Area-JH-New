@@ -5,7 +5,7 @@ import { AppRoutes } from './routes'
 import { renderApp } from './test/render'
 
 const AKUN = ['/akun', '/akun/keamanan', '/akun/aktivitas', '/akun/tagihan', '/akun/notifikasi', '/akun/afiliasi']
-const DETAIL = ['/domain/d1', '/domain/d1/dns', '/domain/d1/nameserver', '/domain/d1/pengaturan', '/hosting/h1/backup', '/email/s1', '/email/s1/dns', '/email/s1/pengaturan', '/vps/v1', '/vps/v1/konsol', '/vps/v1/snapshot', '/vps/v1/firewall', '/vps/v1/jaringan', '/vps/v1/pengaturan', '/vps/v2', '/vps/v2/konsol', '/vps/v2/firewall', '/website/cms', '/website/aplikasi', '/website/source-code', '/domain/dns', '/buat-website/cms?hosting=h1', '/buat-website/docker?hosting=h1', '/buat-website/source-code']
+const DETAIL = ['/domain/d1', '/domain/d1/dns', '/domain/d1/nameserver', '/domain/d1/kontak', '/domain/d1/forwarding', '/domain/d1/transfer', '/domain/d1/perpanjang', '/hosting/h1/backup', '/email/s1', '/email/s1/dns', '/email/s1/pengaturan', '/vps/v1', '/vps/v1/konsol', '/vps/v1/snapshot', '/vps/v1/firewall', '/vps/v1/jaringan', '/vps/v1/pengaturan', '/vps/v2', '/vps/v2/konsol', '/vps/v2/firewall', '/website/cms', '/website/aplikasi', '/website/source-code', '/domain/dns', '/buat-website/cms?hosting=h1', '/buat-website/docker?hosting=h1', '/buat-website/source-code']
 const targets = [...new Set([...DETAIL, ...allNavTargets.map((t) => t.to).filter((t) => t.startsWith('/')), ...AKUN])]
 
 afterEach(() => vi.restoreAllMocks())

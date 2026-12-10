@@ -13,7 +13,7 @@ describe('pohon menu', () => {
   it('anak tiap grup sesuai daftar', () => {
     const labels = (id: string) => navGroups.flatMap((g) => g.items).find((n) => n.id === id)?.children?.map((c) => c.label)
     expect(labels('hosting')).toEqual(['Website Siap Pakai', 'Aplikasi & Tools', 'Website Custom', 'Migrasi'])
-    expect(labels('domain')).toEqual(['Cari domain', 'Transfer', 'DNS'])
+    expect(labels('domain')).toEqual(['Cari domain', 'Transfer'])
     expect(labels('vps')).toBeUndefined()
     expect(labels('email')).toBeUndefined()
   })

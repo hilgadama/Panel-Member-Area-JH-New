@@ -1,5 +1,5 @@
-import { Activity, BellRing, BookOpen, ChevronDown, ChevronRight, Gift, LogOut, Receipt, Search, ShieldCheck, User, Bell } from 'lucide-react'
-import { Fragment } from 'react'
+import { Activity, BellRing, BookOpen, CheckCheck, ChevronDown, ChevronRight, Gift, LogOut, Receipt, Search, ShieldCheck, User, Bell } from 'lucide-react'
+import { Fragment, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApi, useApiContext } from '../../api/ApiProvider'
 import { useAsync } from '../../api/useAsync'
@@ -22,6 +22,9 @@ export function Topbar({ crumbs, onSearch }: { crumbs: Crumb[]; onSearch: () => 
   const { data: customer } = useAsync(() => api.getCustomer(), [api])
   const { data: news } = useAsync(() => api.listAnnouncements(), [api])
   const unpaid = useNavCounts().tagihan
+  const [read, setRead] = useState<Set<string>>(() => new Set())
+  const unread = news?.filter((n) => !read.has(n.id)).length ?? 0
+  const markRead = (...ids: string[]) => setRead((x) => new Set([...x, ...ids]))
   const initials = (customer?.name ?? 'DR').split(' ').map((p) => p[0]).slice(0, 2).join('')
   return (
     <header className="flex h-14 flex-none items-center gap-2 px-4 md:px-6">
@@ -45,17 +48,29 @@ export function Topbar({ crumbs, onSearch }: { crumbs: Crumb[]; onSearch: () => 
         className="flex h-9 cursor-pointer items-center gap-2 rounded-pill border border-line bg-surface px-3 text-ink-muted hover:text-ink md:min-w-44">
         <Search size={16} aria-hidden="true" /><span className="max-md:sr-only">Cari</span><kbd className="ml-auto hidden rounded-xs bg-surface-subtle px-1.5 font-sans text-caption md:block">⌘K</kbd>
       </button>
-      <Dropdown label="Notifikasi, 2 belum dibaca" panelClassName="w-80 max-w-[calc(100vw-1.5rem)]"
-        trigger={<span className="relative grid size-6 place-items-center"><Bell size={18} aria-hidden="true" /><span className="absolute right-0.5 top-0.5 size-2 rounded-pill border-2 border-surface bg-brand-500" /></span>}>
+      <Dropdown label={unread > 0 ? `Notifikasi, ${unread} belum dibaca` : 'Notifikasi, semua sudah dibaca'} panelClassName="w-96 max-w-[calc(100vw-1.5rem)]"
+        trigger={<span className="relative grid size-6 place-items-center"><Bell size={18} aria-hidden="true" />{unread > 0 && <span className="absolute right-0.5 top-0.5 size-2 rounded-pill border-2 border-surface bg-brand-500" />}</span>}>
         {(close) => (
           <div className="flex flex-col">
-            <div className="px-2.5 pb-1.5 pt-1 text-caption-strong font-semibold text-ink-muted">Kabar terbaru</div>
-            {news?.map((n) => (
-              <Link key={n.id} role="menuitem" to="/tiket" onClick={close} className="flex items-start gap-2.5 rounded-sm px-2.5 py-2 hover:bg-hover">
-                <Badge tone={NEWS_TONE[n.badge]}>{n.badge}</Badge>
-                <span className="min-w-0"><b className="block font-semibold">{n.title}</b><span className="text-caption text-ink-muted">{n.date}</span></span>
-              </Link>
-            )) ?? <div className="px-2.5 py-2 text-ink-muted">Memuat…</div>}
+            <div className="flex items-center justify-between gap-3 px-2.5 pb-1.5 pt-1">
+              <span className="font-semibold">Kabar terbaru{unread > 0 && <span className="ml-2 inline-grid h-5 min-w-5 place-items-center rounded-pill bg-brand-500 px-1.5 align-middle text-caption-strong font-bold tabular-nums text-on-brand">{unread}</span>}</span>
+              <button type="button" role="menuitem" disabled={unread === 0} onClick={() => markRead(...(news ?? []).map((n) => n.id))}
+                className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-sm px-2 text-caption-strong font-bold text-brand-700 hover:bg-hover disabled:cursor-default disabled:text-ink-muted disabled:hover:bg-transparent">
+                <CheckCheck size={14} aria-hidden="true" />Tandai sudah dibaca
+              </button>
+            </div>
+            {news?.map((n) => {
+              const fresh = !read.has(n.id)
+              return (
+                <Link key={n.id} role="menuitem" to="/tiket" onClick={() => { markRead(n.id); close() }} className="flex items-start gap-3 rounded-sm px-2.5 py-2.5 hover:bg-hover">
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2"><Badge tone={NEWS_TONE[n.badge]}>{n.badge}</Badge><span className="text-caption text-ink-muted">{n.date}</span></span>
+                    <b className={cn('mt-1 block', fresh ? 'font-semibold text-ink' : 'font-medium text-ink-secondary')}>{n.title}</b>
+                  </span>
+                  <span aria-hidden="true" className={cn('mt-2 size-2 shrink-0 rounded-pill', fresh ? 'bg-brand-500' : 'bg-transparent')} />
+                </Link>
+              )
+            }) ?? <div className="px-2.5 py-2 text-ink-muted">Memuat…</div>}
           </div>
         )}
       </Dropdown>

@@ -2,7 +2,6 @@ import { AlertTriangle, CalendarClock, ChevronDown, MailWarning, FileText, HardD
 import { useId, useState, type ReactNode } from 'react'
 import type { Announcement, AttentionItem } from '../api/types'
 import { Badge, type Tone } from '../components/ui/Badge'
-import { Banner } from '../components/ui/Banner'
 import { LinkButton } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { cn } from '../components/ui/cn'
@@ -40,7 +39,7 @@ const GLOW: Record<Notice['tone'], string> = { crit: 'to-critical-subtle', warn:
 const VISIBLE = 2
 
 /**
- * Pemberitahuan penting di beranda. Satu saja: banner biasa. Lebih dari satu: daftar baris yang bisa dibuka.
+ * Pemberitahuan penting di beranda: daftar baris yang bisa dibuka, walau hanya ada satu.
  * Selama belum dibuka, label ikon + teks (mis. "Segera berakhir") ada di kanan, dekat panah, dan judul tebal;
  * setelah dibuka labelnya hilang dan judul meredup, dianggap sudah dibaca.
  */
@@ -50,15 +49,6 @@ export function NoticeStack({ notices }: { notices: Notice[] }) {
   const [more, setMore] = useState(false)
   const uid = useId()
   if (notices.length === 0) return null
-  if (notices.length === 1) {
-    const n = notices[0]
-    return (
-      <Banner tone={n.tone} icon={<n.icon size={20} strokeWidth={1.8} aria-hidden="true" />} title={n.title}
-        actions={<LinkButton to={n.action.to} variant={n.action.primary ? 'primary' : 'secondary'} size="sm">{n.action.label}</LinkButton>}>
-        {n.body}
-      </Banner>
-    )
-  }
   const toggle = (id: string) => { setOpen(open === id ? null : id); setSeen((x) => new Set(x).add(id)) }
   return (
     <section aria-labelledby={`${uid}-h`} className="rounded-xl border border-line bg-surface p-4">
@@ -86,8 +76,8 @@ export function NoticeStack({ notices }: { notices: Notice[] }) {
                 </button>
               </h3>
               {isOpen && (
-                <div id={panel} className="promo-in flex flex-col items-start gap-3 px-4 pb-4">
-                  <p className="max-w-xl text-ink-secondary">{n.body}</p>
+                <div id={panel} className="promo-in flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 pb-4 pl-12">
+                  <p className="min-w-60 max-w-xl flex-1 text-ink-secondary">{n.body}</p>
                   <LinkButton to={n.action.to} variant={n.tone === 'crit' ? 'danger' : n.action.primary ? 'primary' : 'secondary'} size="sm">{n.action.label}</LinkButton>
                 </div>
               )}

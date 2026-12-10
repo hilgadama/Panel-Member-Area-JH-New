@@ -9,23 +9,26 @@ import { BuilderPage } from './pages/builder'
 import { HostingMysql, HostingPostgres } from './pages/hostingDatabase'
 import { HostingAplikasi, HostingBackup, HostingEmail, HostingFileManager, HostingFtp, HostingKeamanan, HostingPengaturan } from './pages/hosting'
 import { HostingRingkasan } from './pages/hostingOverview'
-import { WebsiteJenisPage, WebsitePage } from './pages/websitePages'
-import { AiBuilderPage, DomainPage, IntegrasiPage, ProfilPage, TagihanPage, TiketPage } from './pages/menu'
+import { HostingInfoPaket, HostingResource } from './pages/hostingDetail'
+import { BeliHostingPage, WebsiteJenisPage, WebsitePage } from './pages/websitePages'
+import { InvoicePage } from './pages/invoicePages'
+import { AiBuilderPage, IntegrasiPage, ProfilPage, TagihanPage, TiketPage } from './pages/menu'
 import { VpsDetailLayout, VpsFirewall, VpsJaringan, VpsKonsol, VpsPengaturan, VpsRingkasan, VpsSnapshotPage } from './pages/vpsDetail'
 import { VpsPage, VpsProdukPage } from './pages/vpsPages'
 import { EmailAkun, EmailBeliPage, EmailDetailLayout, EmailDns, EmailListPage, EmailPengaturan } from './pages/emailPages'
 import { AddonPage } from './pages/AddonPage'
 import { AfiliasiPage, NotifikasiPage } from './pages/account'
-import { DaftarDomainPage, DomainDnsIndexPage, EarlyRenewalPage, TransferDomainPage } from './pages/domainTools'
-import { DomainDetailLayout, DomainDns, DomainNameserver, DomainPengaturan, DomainRingkasan } from './pages/domainDetail'
+import { DaftarDomainPage, EarlyRenewalPage, TransferDomainPage } from './pages/domainTools'
+import { DomainPage } from './pages/domainList'
+import { DomainDetailLayout, DomainDns, DomainForwarding, DomainKontak, DomainNameserver, DomainPerpanjang, DomainIndex, DomainTransfer } from './pages/domainDetail'
 import { MigrasiPage, PerpanjangPage } from './pages/hostingTools'
 import { Ringkasan } from './pages/Ringkasan'
 import { PemanduPage } from './pages/PemanduPaket'
 import { BuatWebsitePage } from './pages/buatWebsite'
 
-/** Alamat lama Detail Hosting kini bagian dari Ringkasan hosting. */
-function DetailKe({ tab }: { tab: string }) {
-  return <Navigate to={`/hosting/${useParams().id}?tab=${tab}`} replace />
+/** Alamat lama Detail Hosting kini halaman detail yang dibuka dari Dashboard hosting. */
+function DetailKe({ to }: { to: 'paket' | 'resource' }) {
+  return <Navigate to={`/hosting/${useParams().id}/${to}`} replace />
 }
 function TagihanRedirect() {
   return <Navigate to={`/akun/tagihan${useLocation().search}`} replace />
@@ -48,11 +51,14 @@ export function AppRoutes() {
         <Route path="website/web-apps" element={<Navigate to="/website/aplikasi" replace />} />
         <Route path="website/builder" element={<BuilderPage />} />
         <Route path="website/:jenis" element={<WebsiteJenisPage />} />
+        <Route path="hosting/beli" element={<BeliHostingPage />} />
         <Route path="hosting/migrasi" element={<MigrasiPage />} />
         <Route path="hosting/perpanjang" element={<PerpanjangPage />} />
         <Route path="hosting/:id" element={<HostingRingkasan />} />
-        <Route path="hosting/:id/detail" element={<DetailKe tab="paket" />} />
-        <Route path="hosting/:id/detail/resource" element={<DetailKe tab="resource" />} />
+        <Route path="hosting/:id/paket" element={<HostingInfoPaket />} />
+        <Route path="hosting/:id/resource" element={<HostingResource />} />
+        <Route path="hosting/:id/detail" element={<DetailKe to="paket" />} />
+        <Route path="hosting/:id/detail/resource" element={<DetailKe to="resource" />} />
         <Route path="hosting/:id/aplikasi" element={<HostingAplikasi />} />
         <Route path="hosting/:id/website/:appId" element={<SiteDetailLayout />}>
           <Route index element={<SiteInfo />} />
@@ -77,15 +83,18 @@ export function AppRoutes() {
         <Route path="domain" element={<DomainPage />} />
         <Route path="domain/daftar" element={<DaftarDomainPage />} />
         <Route path="domain/transfer" element={<TransferDomainPage />} />
-        <Route path="domain/dns" element={<DomainDnsIndexPage />} />
-        <Route path="domain/eksternal" element={<DomainPage title="Domain eksternal" defaultTab="luar" />} />
+        <Route path="domain/dns" element={<Navigate to="/domain" replace />} />
+        <Route path="domain/eksternal" element={<Navigate to="/domain" replace />} />
         <Route path="domain/:id" element={<DomainDetailLayout />}>
-          <Route index element={<DomainRingkasan />} />
+          <Route index element={<DomainIndex />} />
           <Route path="dns" element={<DomainDns />} />
           <Route path="nameserver" element={<DomainNameserver />} />
-          <Route path="pengaturan" element={<DomainPengaturan />} />
+          <Route path="kontak" element={<DomainKontak />} />
+          <Route path="forwarding" element={<DomainForwarding />} />
+          <Route path="transfer" element={<DomainTransfer />} />
+          <Route path="perpanjang" element={<DomainPerpanjang />} />
         </Route>
-        <Route path="domain/early-renewal" element={<DomainPage defaultTab="early" />} />
+        <Route path="domain/early-renewal" element={<EarlyRenewalPage product="domain" />} />
         <Route path="email/early-renewal" element={<EarlyRenewalPage product="email" />} />
         <Route path="vps" element={<VpsPage />} />
         <Route path="vps/produk" element={<VpsProdukPage />} />
@@ -111,6 +120,7 @@ export function AppRoutes() {
         <Route path="akun/keamanan" element={<ProfilPage tab="keamanan" />} />
         <Route path="akun/aktivitas" element={<ProfilPage tab="aktivitas" />} />
         <Route path="akun/tagihan" element={<TagihanPage />} />
+        <Route path="akun/tagihan/:id" element={<InvoicePage />} />
         <Route path="akun/notifikasi" element={<NotifikasiPage />} />
         <Route path="akun/afiliasi" element={<AfiliasiPage />} />
         <Route path="tagihan" element={<TagihanRedirect />} />

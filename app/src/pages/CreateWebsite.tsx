@@ -37,7 +37,7 @@ export function CreateWebsite({ hostingId, primary = true, group, kind: fixedKin
   return (
     <div ref={box} className="relative">
       <Button variant={primary || group ? 'primary' : 'secondary'} size={size} data-repeat={group ? 'hosting' : undefined} className={primary && !group ? 'btn-shine' : undefined} aria-label={ariaLabel} aria-haspopup={fixedKind ? undefined : 'menu'} aria-expanded={fixedKind ? undefined : menu} onClick={() => (fixedKind ? go(fixedKind) : setMenu((m) => !m))}>
-        Buat website<Plus size={16} strokeWidth={2.2} aria-hidden="true" />
+        <Plus size={16} strokeWidth={2.2} aria-hidden="true" />Buat website
       </Button>
       {menu && (
         <FloatingPanel ref={panel} role="menu" aria-label="Jenis website" style={pos} className="w-80 max-w-[calc(100vw-2rem)]">

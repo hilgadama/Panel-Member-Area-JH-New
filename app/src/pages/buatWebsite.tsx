@@ -142,7 +142,7 @@ function Wizard({ jenis, hostings, domains, hostingParam, appParam, sumberParam 
       <header className="flex h-16 items-center gap-4 px-4 md:px-8">
         <Link to="/" aria-label="Ke Beranda"><ThemedLogo className="h-7 w-auto" /></Link>
         <span aria-hidden="true" className="h-6 w-px bg-line-2 max-sm:hidden" />
-        <div className="min-w-0 max-sm:hidden"><b className="block truncate font-semibold leading-tight">{hostingName(hosting)}</b><span className="text-caption text-ink-muted">Hosting {hosting?.plan}</span></div>
+        <div className="min-w-0 max-sm:hidden"><b className="block truncate font-semibold leading-tight">{hostingName(hosting)}</b><span className="text-caption text-ink-muted">Paket {hosting?.plan}</span></div>
         <div className="flex-1" />
         <Button variant="secondary" aria-label="Kembali ke Website dan Aplikasi" onClick={back}><ArrowLeft size={16} aria-hidden="true" /><span className="max-sm:hidden">Kembali ke Website dan Aplikasi</span></Button>
       </header>

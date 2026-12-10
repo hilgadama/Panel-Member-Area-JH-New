@@ -23,7 +23,7 @@ describe('Ringkasan: belum punya layanan', () => {
     expect(await screen.findByRole('heading', { level: 1, name: /Dorothy/ })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Lengkapi akunmu' })).toBeNull()
     expect(screen.queryByRole('table')).toBeNull()
-    const order = ['Amankan nama bisnismu', 'Bawa bisnismu online', 'Butuh tenaga lebih? Pakai VPS', 'Masih bingung mau pilih paket apa?']
+    const order = ['Amankan nama bisnismu', 'Bawa bisnismu online', 'Butuh tenaga lebih? Pakai VPS', 'Bingung mulai dari mana?']
     const heads = screen.getAllByRole('heading').map((h) => h.textContent)
     const idx = order.map((t) => heads.indexOf(t))
     expect(idx.every((i) => i >= 0)).toBe(true)
@@ -55,6 +55,20 @@ describe('Ringkasan: belum punya layanan', () => {
 })
 
 describe('Ringkasan: sudah punya layanan', () => {
+  it('notifikasi: badge di atas judul, Tandai sudah dibaca menghapus titik dan hitungan belum dibaca', async () => {
+    app('/')
+    await screen.findByRole('heading', { level: 1, name: /Dorothy/ })
+    const bell = await screen.findByRole('button', { name: /^Notifikasi, \d+ belum dibaca$/ })
+    await userEvent.click(bell)
+    const menu = await screen.findByRole('menu')
+    const items = within(menu).getAllByRole('menuitem').filter((i) => i.tagName === 'A')
+    expect(items.length).toBeGreaterThan(1)
+    const first = items[0]
+    expect(first.querySelector('b')?.previousElementSibling).toHaveTextContent('Harga')
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Tandai sudah dibaca' }))
+    expect(within(menu).getByRole('menuitem', { name: 'Tandai sudah dibaca' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Notifikasi, semua sudah dibaca' })).toBeInTheDocument()
+  })
   it('pemberitahuan: tertutup dengan label status; dibuka menampilkan keterangan dan tombol, labelnya hilang', async () => {
     app('/')
     expect(await screen.findByRole('heading', { level: 1, name: /Dorothy/ })).toBeInTheDocument()
@@ -119,20 +133,36 @@ describe('Ringkasan: sudah punya layanan', () => {
     expect(news).toHaveTextContent('Harga Web Hosting naik mulai 1 Januari 2027')
     expect(news).toHaveTextContent('Pemeliharaan server Singapura')
   })
-  it('satu pemberitahuan saja tampil sebagai banner biasa, bukan accordion', async () => {
+  it('satu pemberitahuan saja tetap tampil di kartu Perlu perhatianmu seperti biasa, bukan banner terpisah', async () => {
     const base = createMockApi('aktif', { delay: 0 })
     const done = { ...(await base.getCustomer()), setup: { emailVerified: true, billing: true, twoFactor: true } }
     app('/', { api: { ...base, getCustomer: async () => done, listAttention: async () => [] } })
-    const banner = await screen.findByRole('alert')
-    expect(banner).toHaveTextContent('Rp 465.350')
-    expect(screen.queryByRole('region', { name: 'Perlu perhatianmu' })).toBeNull()
+    const kartu = await screen.findByRole('region', { name: 'Perlu perhatianmu' })
+    expect(within(kartu).getAllByRole('listitem')).toHaveLength(1)
+    await userEvent.click(within(kartu).getByRole('button', { name: /sudah lewat jatuh tempo/ }))
+    expect(kartu).toHaveTextContent('Rp 465.350')
+    expect(screen.queryByRole('alert')).toBeNull()
   })
-  it('tanpa tagihan terbuka dan tanpa item perhatian: tidak ada banner, sapaan normal', async () => {
+  it('tanpa tagihan terbuka dan tanpa item perhatian: tidak ada pemberitahuan, sapaan normal', async () => {
     const base = createMockApi('aktif', { delay: 0 })
-    app('/', { api: { ...base, listInvoices: async () => [], listAttention: async () => [] } })
+    const done = { ...(await base.getCustomer()), setup: { emailVerified: true, billing: true, twoFactor: true } }
+    app('/', { api: { ...base, getCustomer: async () => done, listInvoices: async () => [], listAttention: async () => [] } })
     await screen.findByRole('region', { name: 'Layanan kamu' })
     expect(screen.queryByRole('alert')).toBeNull()
     expect(screen.queryByRole('region', { name: 'Perlu perhatianmu' })).toBeNull()
+  })
+})
+
+describe('Layanan kamu: tab AI Builder', () => {
+  it('layanan AI Builder punya tab sendiri bila ada', async () => {
+    const base = createMockApi('aktif', { delay: 0 })
+    const ai = { id: 's-ai1', kind: 'web' as const, name: 'lbk7x2q.jagoanbuilder.id', meta: 'AI Builder · hosting dan SSL termasuk', status: 'aktif' as const, statusLabel: 'Aktif', until: '2027-03-01', action: 'Kelola' as const, href: '/ai-builder' }
+    app('/', { api: { ...base, listServices: async () => [ai, ...(await base.listServices())] } })
+    const grup = await screen.findByRole('group', { name: 'Filter layanan' })
+    await userEvent.click(within(grup).getByRole('button', { name: /AI Builder/ }))
+    const daftar = screen.getByRole('list', { name: 'Daftar layanan' })
+    expect(within(daftar).getAllByRole('listitem')).toHaveLength(1)
+    expect(daftar).toHaveTextContent('lbk7x2q.jagoanbuilder.id')
   })
 })
 
@@ -174,19 +204,25 @@ describe('Detail hosting', () => {
     await userEvent.hover(free)
     expect(within(cpu).getByText('tersisa')).toBeInTheDocument()
     expect(within(cpu).getByText('1,7')).toBeInTheDocument()
-    expect(screen.getByText('Penyimpanan hampir penuh')).toBeInTheDocument()
+    expect(screen.getByText(/^Penyimpanan hampir penuh/)).toBeInTheDocument()
+    expect(within(storage).getByText('Segera upgrade')).toBeInTheDocument()
     expect(screen.getByText('Aktif')).toBeInTheDocument()
   })
-  it('Ringkasan: resource singkat, nama paket, dan akses cepat; paket dan server pindah ke Detail Hosting', async () => {
+  it('Dashboard: resource singkat, informasi paket dan server ringkas, serta akses cepat; detail dibuka lewat Lihat Detail', async () => {
     app('/hosting/h1')
-    const resource = await screen.findByRole('region', { name: 'Detail Resource' })
-    expect(within(resource).getByText('182,4k / 600k')).toBeInTheDocument()
-    expect(within(resource).queryByText('NPROC')).toBeNull()
-    expect(within(resource).getByRole('link', { name: /Lihat Detail/ })).toHaveAttribute('href', '/hosting/h1?tab=resource')
+    const resource = await screen.findByRole('region', { name: 'Pemakaian Resource' })
+    expect(screen.queryByRole('region', { name: 'Detail Resource' })).toBeNull()
+    expect(within(resource).getByRole('link', { name: 'Lihat Detail Resource' })).toHaveAttribute('href', '/hosting/h1/resource')
+    expect(within(resource).getByText('Data 24 jam terakhir')).toBeInTheDocument()
     const pintas = screen.getByRole('region', { name: 'Akses Cepat' })
-    const paket = within(pintas).getByRole('link', { name: /^Paket hosting/ })
-    expect(paket).toHaveAttribute('href', '/hosting/h1?tab=paket')
-    expect(paket).toHaveTextContent('Superstar')
+    const info = screen.getByRole('region', { name: 'Informasi Paket' })
+    expect(info).toHaveTextContent('Hosting Superstar')
+    expect(info).toHaveTextContent('Berlaku sampai')
+    expect(screen.getByRole('region', { name: 'Informasi Server' })).toHaveTextContent('JH-JKT-07')
+    expect(within(info).getByRole('link', { name: /Lihat Detail/ })).toHaveAttribute('href', '/hosting/h1/paket')
+    expect(screen.getAllByText('Paket Superstar').length).toBeGreaterThanOrEqual(2)
+    expect(screen.queryByRole('tablist')).toBeNull()
+    expect(within(pintas).queryByRole('link', { name: /^Paket hosting/ })).toBeNull()
     for (const [t, href] of [['Backup', 'backup'], ['Email', 'email']])
       expect(within(pintas).getByRole('link', { name: new RegExp(`^${t}`) })).toHaveAttribute('href', `/hosting/h1/${href}`)
     expect(within(pintas).queryByText('Daftar Website')).toBeNull()
@@ -195,13 +231,38 @@ describe('Detail hosting', () => {
     await userEvent.click(within(pintas).getByRole('button', { name: 'Bersihkan' }))
     expect(await screen.findByText('Cache dibersihkan')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Server' })).toBeNull()
-    expect(screen.queryByText('Berlaku sampai')).toBeNull()
   })
-  it('Informasi Paket: detail paket, perpanjang, upgrade dan downgrade, serta server', async () => {
-    app('/hosting/h1/detail')
+  it('halaman detail menggantikan Dashboard tapi breadcrumb tetap menunjukkan jalurnya, dan menu Dashboard tetap aktif', async () => {
+    app('/hosting/h1/paket')
+    await screen.findByRole('region', { name: 'Detail Paket Hosting' })
+    const crumb = screen.getByRole('navigation', { name: 'Posisi halaman' })
+    expect(within(crumb).getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/hosting/h1')
+    expect(within(crumb).getByText('Informasi Paket')).toHaveAttribute('aria-current', 'page')
+    expect(screen.queryByRole('region', { name: 'Pemakaian Resource' })).toBeNull()
+    const dash = (await screen.findAllByRole('link', { name: /^Dashboard$/ })).find((l) => l.getAttribute('href') === '/hosting/h1' && !crumb.contains(l))
+    expect(dash?.className).toContain('bg-sidebar-active')
+  })
+  it('alamat lama Detail Hosting dan ?tab= dialihkan ke halaman detail', async () => {
+    app('/hosting/h1?tab=resource')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Pemakaian Resource' })).toBeInTheDocument()
+  })
+  it('donat yang sudah merah menampilkan peringatan berisi dampak dan langkahnya, hanya untuk resource yang merah', async () => {
+    app('/hosting/h1')
+    const pakai = await screen.findByRole('region', { name: 'Pemakaian Resource' })
+    const alert = (await screen.findAllByRole('alert'))[0]
+    expect(within(pakai).queryByRole('alert')).toBeNull()
+    expect(alert.compareDocumentPosition(pakai) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(pakai).getAllByText('Segera upgrade')).toHaveLength(1)
+    expect(alert).toHaveTextContent('Penyimpanan hampir penuh (sisa 0,5 GB), hapus file lama atau upgrade paket')
+    expect(screen.getAllByRole('alert')).toHaveLength(2)
+    expect(within(alert).getByRole('button', { name: 'Upgrade paket' })).toBeInTheDocument()
+  })
+  it('Informasi Paket: detail paket, perpanjang, upgrade dan downgrade, tanpa informasi server', async () => {
+    app('/hosting/h1/paket')
     const paket = await screen.findByRole('region', { name: 'Detail Paket Hosting' })
-    for (const t of ['Nama paket', 'Status', 'Domain utama', 'Harga', 'Siklus tagihan', 'Dibuat pada', 'Berlaku sampai', 'Perpanjang otomatis']) expect(within(paket).getByText(t)).toBeInTheDocument()
+    for (const t of ['Nama paket', 'Status', 'Harga', 'Siklus tagihan', 'Dibuat pada', 'Berlaku sampai', 'Perpanjang otomatis']) expect(within(paket).getByText(t)).toBeInTheDocument()
     expect(within(paket).getByText('Hosting Superstar')).toBeInTheDocument()
+    expect(within(paket).queryByText('Domain utama')).toBeNull()
     expect(within(paket).getByRole('button', { name: 'Perpanjang' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Yang Termasuk di Paket' })).toHaveTextContent('Unlimited')
     expect(within(paket).getByText('18 Des 2026')).toBeInTheDocument()
@@ -211,20 +272,24 @@ describe('Detail hosting', () => {
     await userEvent.click(within(dlg).getByText('Hosting Icon'))
     await userEvent.click(screen.getByRole('button', { name: 'Jadwalkan downgrade' }))
     expect(await screen.findByText(/Downgrade ke paket Icon dijadwalkan/)).toBeInTheDocument()
-    const srv = screen.getByRole('region', { name: 'Server' })
+    expect(screen.queryByRole('region', { name: /Server/ })).toBeNull()
+  })
+  it('Dashboard: Informasi Server tampil lengkap tanpa Lihat Detail, lokasi bisa diubah', async () => {
+    app('/hosting/h1')
+    const srv = await screen.findByRole('region', { name: 'Informasi Server' })
+    expect(within(srv).queryByRole('link')).toBeNull()
     expect(within(srv).getByText('JH-JKT-07')).toBeInTheDocument()
     expect(within(srv).getByText('103.150.197.24')).toBeInTheDocument()
     expect(within(srv).getByText('ns2.jagoanhosting.com')).toBeInTheDocument()
-    expect(within(srv).queryByText('Hostname')).toBeNull()
     expect(screen.getByRole('button', { name: 'Apa itu Nameserver?' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Ubah lokasi server' }))
     await userEvent.selectOptions(screen.getByLabelText('Lokasi baru'), 'sg')
     await userEvent.click(screen.getByRole('button', { name: 'Pindahkan' }))
-    expect(within(screen.getByRole('region', { name: 'Server' })).getByText('Singapura')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Informasi Server' })).getByText('Singapura')).toBeInTheDocument()
   })
   it('Pemakaian Resource: donat CPU/RAM/Storage, grafik lain dengan puncak dan rata-rata, filter waktu', async () => {
-    app('/hosting/h1/detail/resource')
-    expect(await screen.findByRole('tab', { name: 'Pemakaian Resource', selected: true })).toBeInTheDocument()
+    app('/hosting/h1/resource')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Pemakaian Resource' })).toBeInTheDocument()
     const utama = await screen.findByRole('region', { name: 'CPU, RAM, dan Storage' })
     for (const t of ['CPU', 'RAM', 'Storage']) expect(within(utama).getByRole('img', { name: new RegExp(`^${t}: `) })).toBeInTheDocument()
     expect(within(utama).queryByText('Puncak')).toBeNull()
@@ -236,11 +301,15 @@ describe('Detail hosting', () => {
     expect(screen.getByRole('img', { name: /^Inode 7 hari terakhir/ })).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Bandwidth' })).getByText(/Unlimited/)).toBeInTheDocument()
   })
-  it('istilah teknis punya penjelasan lewat ikon info dan nama hosting bisa diubah', async () => {
+  it('istilah teknis di halaman Pemakaian Resource punya penjelasan lewat ikon info', async () => {
+    app('/hosting/h1/resource')
+    const detail = await screen.findByRole('region', { name: 'Detail Resource' })
+    expect(within(detail).getByRole('button', { name: 'Apa itu Inode?' })).toHaveAccessibleDescription(/file dan folder/)
+    for (const t of ['Inode', 'NPROC', 'Entry Process (EP)', 'PHP Worker', 'I/O']) expect(within(detail).getByText(t)).toBeInTheDocument()
+  })
+  it('nama hosting bisa diubah dari Dashboard dan Dashboard tidak memuat daftar resource', async () => {
     app('/hosting/h1')
-    await screen.findByText('Inode')
-    expect(screen.getByRole('button', { name: 'Apa itu Inode?' })).toHaveAccessibleDescription(/file dan folder/)
-    for (const t of ['Entry Process (EP)', 'PHP Worker', 'I/O']) expect(screen.getByText(t)).toBeInTheDocument()
+    await screen.findByRole('heading', { level: 1, name: 'Hosting Toko Batik' })
     expect(screen.queryByRole('heading', { name: 'Akun hosting' })).toBeNull()
     expect(screen.queryByRole('heading', { name: 'Software server' })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Ubah nama hosting' }))
@@ -279,21 +348,42 @@ describe('Detail hosting', () => {
 })
 
 describe('Tagihan', () => {
-  it('membayar satu tagihan mengubah statusnya', async () => {
+  it('Bayar di satu tagihan membuka halaman detail tagihan, bukan pop up, lalu membayarnya', async () => {
     app('/tagihan')
     expect(await screen.findByText('INV-202611-0010')).toBeInTheDocument()
-    await userEvent.click(within(screen.getByRole('row', { name: /INV-202611-0010/ })).getByRole('button', { name: 'Bayar' }))
-    const dlg = screen.getByRole('dialog', { name: 'Bayar tagihan' })
-    expect(dlg).toHaveTextContent('Rp 30.350')
-    await userEvent.click(within(dlg).getByRole('radio', { name: /QRIS/ }))
-    await userEvent.click(within(dlg).getByRole('button', { name: 'Bayar sekarang' }))
+    await userEvent.click(within(screen.getByRole('row', { name: /INV-202611-0010/ })).getByRole('link', { name: 'Bayar INV-202611-0010' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(await screen.findByRole('heading', { level: 1, name: 'INV-202611-0010' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Posisi halaman' })).toHaveTextContent('Detail tagihan')
+    expect(screen.getByRole('region', { name: 'Rincian Tagihan' })).toHaveTextContent('Rp 30.350')
+    await userEvent.click(screen.getByRole('radio', { name: /QRIS/ }))
+    await userEvent.click(screen.getByRole('button', { name: /^Bayar Rp 30\.350/ }))
     expect(await screen.findByText('Pembayaran diterima. Terima kasih!')).toBeInTheDocument()
     await waitFor(() => expect(within(screen.getByRole('row', { name: /INV-202611-0010/ })).getByText('Lunas')).toBeInTheDocument())
   })
-  it('?bayar=semua langsung membuka pembayaran semua tagihan', async () => {
+  it('?bayar=semua membuka pop up daftar tagihan; hapus satu lalu lanjut ke halaman tagihan gabungan', async () => {
     app('/tagihan?bayar=semua')
-    const dlg = await screen.findByRole('dialog', { name: 'Bayar tagihan' })
+    const dlg = await screen.findByRole('dialog', { name: 'Tagihan yang perlu dibayar' })
     expect(dlg).toHaveTextContent('Rp 465.350')
+    const items = within(dlg).getAllByRole('listitem')
+    const n = items.length
+    expect(n).toBeGreaterThan(2)
+    await userEvent.click(within(dlg).getAllByRole('button', { name: /^Hapus INV-.* dari pembayaran/ })[0])
+    expect(within(dlg).getAllByRole('listitem')).toHaveLength(n - 1)
+    expect(dlg).not.toHaveTextContent('Rp 465.350')
+    await userEvent.click(within(dlg).getByRole('button', { name: 'Lanjut ke Pembayaran' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bayar beberapa tagihan' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Rincian Tagihan' }).querySelectorAll('li')).toHaveLength(n)
+  })
+  it('menghapus semua tagihan di pop up menonaktifkan Lanjut ke Pembayaran', async () => {
+    app('/tagihan?bayar=semua')
+    const dlg = await screen.findByRole('dialog', { name: 'Tagihan yang perlu dibayar' })
+    for (let k = within(dlg).getAllByRole('button', { name: /^Hapus INV-/ }).length; k > 0; k--) await userEvent.click(within(dlg).getAllByRole('button', { name: /^Hapus INV-/ })[0])
+    expect(within(dlg).getByRole('button', { name: 'Lanjut ke Pembayaran' })).toBeDisabled()
+  })
+  it('alamat tagihan yang tidak ada menampilkan pesan, bukan halaman kosong', async () => {
+    app('/akun/tagihan/tidak-ada')
+    expect(await screen.findByRole('heading', { name: 'Tagihan tidak ditemukan' })).toBeInTheDocument()
   })
 })
 
@@ -312,13 +402,14 @@ describe('Tiket bantuan', () => {
 })
 
 describe('Domain', () => {
-  it('berganti tab dan menghubungkan domain luar', async () => {
+  it('menghubungkan domain eksternal lewat Tambah Domain', async () => {
     app('/domain')
     expect(await screen.findByText('rumahkopisekar.id')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('tab', { name: /Domain luar/ }))
-    expect(screen.getByText('tokoku.net')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Hubungkan domain luar' }))
-    const dlg = screen.getByRole('dialog', { name: 'Hubungkan domain luar' })
+    await userEvent.click(screen.getByRole('button', { name: 'Tambah domain' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Domain eksternal' }))
+    const dlg = screen.getByRole('dialog', { name: 'Hubungkan domain eksternal' })
+    await userEvent.click(within(dlg).getByRole('button', { name: 'Hubungkan' }))
+    expect(within(dlg).getByText('Isi nama domain yang valid, contoh tokoku.com.')).toBeInTheDocument()
     await userEvent.type(within(dlg).getByLabelText('Nama domain'), 'tokoku.id')
     await userEvent.click(within(dlg).getByRole('button', { name: 'Hubungkan' }))
     expect(await screen.findByText('tokoku.id')).toBeInTheDocument()

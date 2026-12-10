@@ -17,7 +17,7 @@ describe('Website dan Aplikasi: halaman utama', () => {
     expect(h1).not.toHaveClass('sr-only')
     expect(screen.queryByText(/Hosting yang kamu beli beserta website/)).toBeNull()
     const buy = main().getByRole('link', { name: 'Beli hosting baru' })
-    expect(buy).toHaveAttribute('href', '/pesan')
+    expect(buy).toHaveAttribute('href', '/hosting/beli')
     expect(buy).toHaveAttribute('data-variant', 'secondary')
     expect(h1.parentElement?.parentElement).toContainElement(buy)
   })
@@ -148,16 +148,16 @@ describe('Website dan Aplikasi: menu titik tiga hosting', () => {
     await userEvent.click(main().getByRole('button', { name: 'Menu Hosting Toko Batik' }))
     return within(screen.getByRole('menu', { name: 'Menu Hosting Toko Batik' }))
   }
-  it('berisi Ubah nama layanan, Perpanjang, dan Upgrade paket di samping Kelola', async () => {
+  it('berisi Ubah Nama Hosting, Perpanjang, dan Upgrade paket di samping Kelola', async () => {
     const menu = await openMenu()
-    expect(menu.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['Ubah nama layanan', 'Perpanjang', 'Upgrade paket'])
+    expect(menu.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['Ubah Nama Hosting', 'Perpanjang', 'Upgrade paket'])
     const kelola = main().getByRole('link', { name: 'Detail Hosting Hosting Toko Batik' })
     expect(kelola.parentElement).toContainElement(main().getByRole('button', { name: 'Menu Hosting Toko Batik' }))
   })
-  it('Ubah nama layanan mengganti nama di daftar', async () => {
+  it('Ubah Nama Hosting mengganti nama di daftar', async () => {
     const menu = await openMenu()
-    await userEvent.click(menu.getByRole('menuitem', { name: 'Ubah nama layanan' }))
-    const dlg = await screen.findByRole('dialog', { name: 'Ubah nama layanan' })
+    await userEvent.click(menu.getByRole('menuitem', { name: 'Ubah Nama Hosting' }))
+    const dlg = await screen.findByRole('dialog', { name: 'Ubah Nama Hosting' })
     const input = within(dlg).getByLabelText('Nama layanan')
     await userEvent.clear(input)
     await userEvent.type(input, 'Toko Batik Utama')
@@ -287,5 +287,13 @@ describe('Daftar website di hosting', () => {
     expect(main().getAllByRole('row')[1]).toHaveTextContent('api.tokobatiksekar.com')
     await userEvent.click(main().getByRole('button', { name: 'Menu api.tokobatiksekar.com' }))
     expect(screen.getByRole('menuitem', { name: 'Ubah domain' })).toBeInTheDocument()
+  })
+})
+
+describe('Beli hosting baru', () => {
+  it('membuka tiga paket Icon, Superstar, dan Legend dengan breadcrumb', async () => {
+    app('/hosting/beli')
+    for (const n of ['Icon', 'Superstar', 'Legend']) expect(await screen.findByRole('heading', { name: n })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Posisi halaman' })).toHaveTextContent('Beli hosting baru')
   })
 })
