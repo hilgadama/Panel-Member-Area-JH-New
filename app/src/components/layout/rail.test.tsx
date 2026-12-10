@@ -22,7 +22,7 @@ describe('rail ringkas dengan flyout', () => {
     trigger.focus()
     await userEvent.keyboard('{Enter}')
     const flyout = screen.getByRole('menu', { name: 'Domain' })
-    expect(within(flyout).getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['Domain saya', 'Cari domain', 'Transfer', 'DNS'])
+    expect(within(flyout).getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['Domain saya', 'Cari domain', 'Transfer'])
     await userEvent.keyboard('{Escape}')
     expect(screen.queryByRole('menu', { name: 'Domain' })).toBeNull()
     expect(trigger).toHaveFocus()

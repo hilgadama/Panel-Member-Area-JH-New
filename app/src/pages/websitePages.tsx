@@ -122,9 +122,14 @@ function ActiveUntil({ due, hostingId, statusLabel }: { due: string | null; host
   )
 }
 
+/** Halaman Beli hosting baru: tiga paket Icon, Superstar, dan Legend beserta perbandingannya. */
+export function BeliHostingPage() {
+  return <HostingPlans />
+}
+
 /** Tombol beli hosting di kepala halaman: putih dengan tulisan dan ikon oranye. */
 function BuyHosting() {
-  return <LinkButton to="/pesan" variant="secondary" className="!text-brand-600"><ShoppingCart size={16} aria-hidden="true" />Beli hosting baru</LinkButton>
+  return <LinkButton to="/hosting/beli" variant="secondary" size="sm" className="!text-brand-600"><ShoppingCart size={16} aria-hidden="true" />Beli hosting baru</LinkButton>
 }
 
 /** Menu Website dan Aplikasi: hosting yang dibeli, tiap hosting membuka daftar website di dalamnya. */

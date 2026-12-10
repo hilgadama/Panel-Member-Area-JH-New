@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useApi, useApiContext } from '../api/ApiProvider'
 import { TODAY } from '../api/fixtures'
-import type { AiSite, DomainItem, Invoice, Mailbox, McpToken, Ticket } from '../api/types'
+import type { AiSite, Invoice, Mailbox, McpToken, Ticket } from '../api/types'
 import { useAsync } from '../api/useAsync'
 import { PageHeader } from '../components/layout/Page'
 import { ResourcePage } from '../components/resource/ResourcePage'
@@ -20,49 +20,9 @@ import { Switch } from '../components/ui/Switch'
 import { UnderlineTabs } from '../components/ui/Tabs'
 import { useToast } from '../components/ui/Toast'
 import { formatRupiah, formatTanggal } from '../lib/format'
-import { STATUS_TONE } from './Ringkasan'
-import { EarlyRenewalBody } from './domainTools'
+import { METHODS, PayAllDialog } from './invoicePages'
 import { AI_PLAN } from '../lib/aiBuilder'
 import { ProductScene } from '../components/art/ProductScene'
-
-/* ---------------- Domain ---------------- */
-
-export function DomainPage({ title = 'Domain', defaultTab }: { title?: string; defaultTab?: 'dibeli' | 'luar' | 'early' } = {}) {
-  const api = useApi()
-  const { version } = useApiContext()
-  return (
-    <ResourcePage<DomainItem>
-      title={title} defaultTab={defaultTab} description="Domain yang kamu beli di Jagoan Hosting dan domain luar yang DNS-nya kamu kelola di sini."
-      load={() => api.listDomains()} deps={[api]} revalidateKey={version}
-      tabs={[{ id: 'dibeli', label: 'Dibeli di Jagoan' }, { id: 'luar', label: 'Domain luar' }, { id: 'early', label: 'Early renewal' }]} filter={(r, t) => r.type === t}
-      tabContent={(t) => (t === 'early' ? <EarlyRenewalBody product="domain" /> : undefined)}
-      headerActions={<LinkButton to="/domain/daftar" variant="secondary"><Plus size={16} aria-hidden="true" />Beli domain baru</LinkButton>}
-      empty={{ kind: 'domain', title: 'Belum ada domain', text: 'Cari nama domain untuk bisnismu. Domain .id mulai Rp 35.000 per tahun.' }}
-      emptyAction={<LinkButton to="/domain/daftar" variant="primary">Cari domain</LinkButton>}
-      create={{
-        label: 'Hubungkan domain luar', title: 'Hubungkan domain luar', description: 'Untuk domain yang dibeli di tempat lain tapi DNS-nya ingin kamu kelola di sini.', submit: 'Hubungkan',
-        fields: [{ name: 'name', label: 'Nama domain', required: true, placeholder: 'contoh: tokoku.com' }],
-        make: (v) => api.addExternalDomain(v.name.trim().toLowerCase()),
-        toast: (r) => `${r.name} ditambahkan. Arahkan nameserver-nya untuk mengaktifkan.`,
-      }}
-      columns={[
-        { header: 'Domain', width: 'minmax(0,2fr)', primary: true, cell: (r) => <span className="block truncate">{r.name}</span> },
-        { header: 'Status', width: 'minmax(0,1.5fr)', cell: (r) => <Badge tone={STATUS_TONE[r.status]} dot>{r.statusLabel}</Badge> },
-        { header: 'Berlaku sampai', cell: (r) => r.expires ? <><span className="block tabular-nums">{formatTanggal(r.expires)}</span><span className="text-caption text-ink-muted">{r.priceYear ? `${formatRupiah(r.priceYear)}/thn` : ''}</span></> : <span className="text-ink-muted">-</span> },
-      ]}
-      actions={(r, ctx) => (
-        <>
-          {r.type === 'dibeli' && (
-            <span className="mr-1 inline-flex items-center gap-2 text-caption text-ink-muted">Otomatis
-              <Switch checked={r.autoRenew} label={`Perpanjang otomatis ${r.name}`} onChange={(v) => { ctx.update({ ...r, autoRenew: v }); void api.updateDomain({ ...r, autoRenew: v }); ctx.toast(`Perpanjang otomatis ${r.name} ${v ? 'diaktifkan' : 'dinonaktifkan'}`) }} />
-            </span>
-          )}
-          <LinkButton to={`/domain/${r.id}`} variant="secondary" size="sm" aria-label={`Kelola ${r.name}`}>Kelola</LinkButton>
-        </>
-      )}
-    />
-  )
-}
 
 /* ---------------- Email ---------------- */
 
@@ -168,11 +128,6 @@ export function AiBuilderPage() {
 
 /* ---------------- Tagihan ---------------- */
 
-const METHODS = [
-  { id: 'qris', title: 'QRIS', hint: 'Semua aplikasi bank dan e-wallet' }, { id: 'va', title: 'Virtual account BCA', hint: 'Transfer lewat ATM atau m-banking' },
-  { id: 'gopay', title: 'GoPay', hint: 'Langsung dari aplikasi Gojek' }, { id: 'kartu', title: 'Kartu kredit atau debit', hint: 'Visa dan Mastercard' },
-]
-
 function PayDialog({ open, invoices, onClose }: { open: boolean; invoices: Invoice[]; onClose: () => void }) {
   const api = useApi()
   const toast = useToast()
@@ -207,9 +162,9 @@ function PayDialog({ open, invoices, onClose }: { open: boolean; invoices: Invoi
   )
 }
 
-function PayButton({ invoices, label, defaultOpen, variant = 'primary' }: { invoices: Invoice[]; label: string; defaultOpen?: boolean; variant?: 'primary' | 'secondary' }) {
+function PayAllButton({ invoices, label, defaultOpen }: { invoices: Invoice[]; label: string; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(!!defaultOpen)
-  return <><Button size={defaultOpen === undefined ? 'sm' : 'md'} variant={variant} onClick={() => setOpen(true)}>{label}</Button><PayDialog open={open} invoices={invoices} onClose={() => setOpen(false)} /></>
+  return <><Button size={defaultOpen === undefined ? 'sm' : 'md'} variant="primary" onClick={() => setOpen(true)}>{label}</Button>{open && <PayAllDialog invoices={invoices} onClose={() => setOpen(false)} />}</>
 }
 
 /** Dialog bayar yang langsung terbuka untuk satu tagihan, dipakai setelah memesan layanan baru (?bayar=<id>). */
@@ -234,7 +189,7 @@ export function TagihanPage() {
       empty={{ kind: 'kosong', title: 'Belum ada tagihan', text: 'Tagihan muncul di sini setelah kamu memesan layanan.' }}
       headerActions={(rows) => {
         const open = rows.filter((r) => r.status === 'belum-dibayar')
-        return open.length > 0 ? <PayButton invoices={open} label={`Bayar semua (${open.length})`} defaultOpen={payAll} /> : null
+        return open.length > 0 ? <PayAllButton invoices={open} label={`Bayar semua (${open.length})`} defaultOpen={payAll} /> : null
       }}
       before={(rows) => {
         const open = rows.filter((r) => r.status === 'belum-dibayar')
@@ -256,7 +211,7 @@ export function TagihanPage() {
         { header: 'Jumlah', cell: (r) => <span className="tabular-nums">{formatRupiah(r.amount)}</span> },
       ]}
       actions={(r, ctx) => r.status === 'belum-dibayar'
-        ? <PayButton invoices={[r]} label="Bayar" variant="secondary" />
+        ? <LinkButton to={`/akun/tagihan/${r.id}`} size="sm" variant="secondary" aria-label={`Bayar ${r.number}`}>Bayar</LinkButton>
         : <Button size="sm" variant="ghost" aria-label={`Unduh faktur ${r.number}`} onClick={() => ctx.toast(`Faktur ${r.number} diunduh (contoh)`)}><Download size={14} aria-hidden="true" />Faktur</Button>}
     />
   )

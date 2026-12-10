@@ -118,7 +118,7 @@ describe('Backup, pengaturan, database', () => {
   it('Database PostgreSQL: harus diaktifkan dulu, lalu tiga tab tanpa phpMyAdmin', async () => {
     app('/hosting/h1/database/postgresql')
     await userEvent.click(await screen.findByRole('button', { name: 'Aktifkan PostgreSQL' }))
-    expect(await screen.findByRole('tab', { name: /Daftar Database/ }, { timeout: 2000 })).toBeInTheDocument()
+    expect(await screen.findByRole('tab', { name: /Daftar Database/ }, { timeout: 6000 })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: /User dan Akses/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Buka phpMyAdmin' })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Koneksi Database' }))

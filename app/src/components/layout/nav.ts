@@ -25,11 +25,10 @@ export const navGroups: NavGroup[] = [
       },
       {
         id: 'domain', label: 'Domain', icon: Globe, to: '/domain', toLabel: 'Domain saya',
-        match: (p) => p === '/domain' || (p.startsWith('/domain/') && !/^\/domain\/(daftar|transfer|dns)(\/|$)/.test(p)),
+        match: (p) => p === '/domain' || (p.startsWith('/domain/') && !/^\/domain\/(daftar|transfer)(\/|$)/.test(p)),
         children: [
           { id: 'domain-daftar', label: 'Cari domain', to: '/domain/daftar' },
           { id: 'domain-transfer', label: 'Transfer', to: '/domain/transfer' },
-          { id: 'domain-dns', label: 'DNS', to: '/domain/dns' },
         ],
       },
       { id: 'ai-builder', label: 'AI Builder', to: '/ai-builder', icon: Sparkles },

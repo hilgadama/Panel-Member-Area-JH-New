@@ -1,5 +1,5 @@
-import { Database, KeyRound, Link2, Link2Off, MoreHorizontal, Plus, Power, RefreshCw, Terminal, Trash2, Wrench, X, type LucideIcon } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { Database, ExternalLink, KeyRound, Link2, Link2Off, MoreHorizontal, Plus, Power, RefreshCw, Terminal, Trash2, Wrench, X, type LucideIcon } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { PageHeader } from '../components/layout/Page'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
@@ -9,6 +9,7 @@ import { Dialog } from '../components/ui/Dialog'
 import { Dropdown } from '../components/ui/Dropdown'
 import { Field, Select, TextInput } from '../components/ui/Field'
 import { IconButton } from '../components/ui/IconButton'
+import { ProgressBar } from '../components/ui/ProgressBar'
 import { UnderlineTabs } from '../components/ui/Tabs'
 import { useToast } from '../components/ui/Toast'
 import { cn } from '../components/ui/cn'
@@ -24,6 +25,8 @@ type Param = { id: string; key: string; value: string }
 
 const PREFIX = 'tokobatik_'
 const IP = '103.150.197.24'
+/** Kuota contoh penyimpanan database per mesin. */
+const QUOTA_MB = 1024
 
 const ENGINE: Record<Engine, {
   name: string; port: number; privileges: string[]; params: { key: string; value: string; hint: string }[]
@@ -93,25 +96,56 @@ export function HostingMysql() {
   return <DatabaseEngine engine="mysql" />
 }
 
+const AKTIF_LANGKAH = ['Menyiapkan server PostgreSQL…', 'Membuat user dan database bawaan…', 'Hampir selesai, mengecek koneksi…']
+
 export function HostingPostgres() {
   const [on, setOn] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [pct, setPct] = useState(0)
   const toast = useToast()
+  useEffect(() => {
+    if (!busy) return
+    const t = setInterval(() => setPct((p) => Math.min(100, p + 4)), 90)
+    return () => clearInterval(t)
+  }, [busy])
+  useEffect(() => {
+    if (pct < 100) return
+    const t = setTimeout(() => { setOn(true); setBusy(false); toast.show('PostgreSQL berhasil diaktifkan') }, 350)
+    return () => clearTimeout(t)
+  }, [pct, toast])
   if (on) return <DatabaseEngine engine="postgresql" />
+  const langkah = AKTIF_LANGKAH[Math.min(AKTIF_LANGKAH.length - 1, Math.floor(pct / 34))]
   return (
     <>
       <PageHeader title="PostgreSQL" description="Database relasional untuk aplikasi seperti Django, Laravel, atau Node.js yang membutuhkan PostgreSQL." />
       <Card className="fade-up">
-        <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
-          <span className="grid size-14 place-items-center rounded-pill bg-info-subtle text-info"><Database size={26} aria-hidden="true" /></span>
-          <div className="flex max-w-md flex-col gap-1">
-            <h2 className="text-title font-semibold">PostgreSQL belum aktif</h2>
-            <p className="text-ink-muted">Aktifkan PostgreSQL di hosting ini untuk membuat database, user, dan mengatur konfigurasinya. Tanpa biaya tambahan dan bisa dipakai bersama MySQL.</p>
+        {busy ? (
+          <div className="flex flex-col items-center gap-5 px-6 py-12 text-center" role="status" aria-label="Mengaktifkan PostgreSQL">
+            <span className="relative grid size-16 place-items-center">
+              <span className="absolute inset-0 rounded-pill border-4 border-hover" />
+              <span className="absolute inset-0 rounded-pill border-4 border-transparent border-t-brand-500 motion-safe:animate-spin" />
+              <Database size={24} aria-hidden="true" className="text-brand-500 motion-safe:animate-pulse" />
+            </span>
+            <div className="flex w-full max-w-sm flex-col gap-2">
+              <h2 className="text-title font-semibold">Mengaktifkan PostgreSQL…</h2>
+              <p className="text-ink-muted" aria-live="polite">{langkah}</p>
+              <div role="progressbar" aria-label="Kemajuan aktivasi" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="h-1.5 overflow-hidden rounded-pill bg-hover">
+                <div className="h-full rounded-pill bg-brand-500 transition-[width] duration-150 ease-linear motion-reduce:transition-none" style={{ width: `${pct}%` }} />
+              </div>
+            </div>
           </div>
-          <Button variant="primary" disabled={busy} onClick={() => { setBusy(true); setTimeout(() => { setOn(true); setBusy(false); toast.show('PostgreSQL berhasil diaktifkan') }, 600) }}>
-            <Power size={16} aria-hidden="true" />{busy ? 'Mengaktifkan…' : 'Aktifkan PostgreSQL'}
-          </Button>
-        </div>
+        ) : (
+          <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
+            <span className="grid size-14 place-items-center rounded-pill bg-info-subtle text-info"><Database size={26} aria-hidden="true" /></span>
+            <div className="flex max-w-md flex-col gap-1">
+              <h2 className="text-title font-semibold">PostgreSQL belum aktif</h2>
+              <p className="text-ink-muted">Aktifkan PostgreSQL di hosting ini untuk membuat database, user, dan mengatur konfigurasinya. Tanpa biaya tambahan dan bisa dipakai bersama MySQL.</p>
+            </div>
+            <Button variant="primary" onClick={() => { setPct(0); setBusy(true) }}>
+              <Power size={16} aria-hidden="true" />Aktifkan PostgreSQL
+            </Button>
+          </div>
+        )}
       </Card>
     </>
   )
@@ -148,6 +182,7 @@ function DbList({ engine, dbs, setDbs, users, setUsers }: { engine: Engine; dbs:
   const [remove, setRemove] = useState<Db | null>(null)
   const [remote, setRemote] = useState(false)
   const [hosts, setHosts] = useState<string[]>(['36.72.18.40'])
+  const usedMb = dbs.reduce((a, d) => a + d.sizeMb, 0)
   const linked = (d: Db) => users.filter((u) => u.dbs.includes(d.name))
 
   const submit = () => {
@@ -162,10 +197,13 @@ function DbList({ engine, dbs, setDbs, users, setUsers }: { engine: Engine; dbs:
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-ink-muted">{dbs.length} database · {sizeLabel(dbs.reduce((a, d) => a + d.sizeMb, 0))} terpakai</p>
+        <div className="flex w-full max-w-xs flex-col gap-1.5">
+          <div className="flex items-baseline justify-between gap-3 text-ink-muted"><span>Terpakai</span><b className="font-semibold tabular-nums text-ink">{sizeLabel(usedMb)} <span className="font-medium text-ink-muted">dari {sizeLabel(QUOTA_MB)}</span></b></div>
+          <ProgressBar label={`Penyimpanan ${cfg.name}`} value={(usedMb / QUOTA_MB) * 100} tone={usedMb / QUOTA_MB > 0.9 ? 'crit' : usedMb / QUOTA_MB > 0.75 ? 'warn' : 'brand'} />
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           {engine === 'mysql'
-            ? <Button onClick={() => toast.show('phpMyAdmin dibuka di tab baru (contoh)')}>Buka phpMyAdmin</Button>
+            ? <Button onClick={() => toast.show('phpMyAdmin dibuka di tab baru (contoh)')}>Buka phpMyAdmin<ExternalLink size={15} aria-hidden="true" /></Button>
             : <Button onClick={() => setDetail('umum')}><Link2 size={16} aria-hidden="true" />Koneksi Database</Button>}
           <Button variant="primary" onClick={() => { setName(''); setErr(''); setCreate(true) }}><Plus size={16} strokeWidth={2.2} aria-hidden="true" />Buat Database</Button>
           <Dots label={`Menu lain ${cfg.name}`}>

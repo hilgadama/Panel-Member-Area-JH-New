@@ -102,7 +102,7 @@ export type Scenario = 'baru' | 'aktif'
 export type HostingOrder = {
   kind: 'hosting'; plan: string; priceMonthly: number; months: number
   domain: string; newDomain: boolean; domainPrice: number
-  site?: { name: string; tech: HostingApp['tech']; app?: string }
+  site?: { name: string; tech: HostingApp['tech']; app?: string; /** Akun admin yang diisi di wizard; kata sandinya tidak disimpan di pesanan. */ admin?: { user: string; email: string } }
   /** Setelah dibayar, pelanggan diarahkan ke wizard Buat Website dengan pilihan ini sudah terisi. */
   wizard?: { jenis: 'cms' | 'source-code'; app?: string; sumber?: 'git' | 'zip' }
 }

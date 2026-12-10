@@ -9,14 +9,14 @@ const tones = {
   brand: 'grad-brand border-brand-200 [&_svg]:text-brand-500',
 } as const
 
-export function Banner({ tone, icon, title, children, actions }: { tone: keyof typeof tones; icon?: ReactNode; title: string; children?: ReactNode; actions?: ReactNode }) {
+export function Banner({ tone, icon, title, children, actions }: { tone: keyof typeof tones; icon?: ReactNode; title?: string; children?: ReactNode; actions?: ReactNode }) {
   const urgent = tone === 'warn' || tone === 'crit'
   return (
     <div role={urgent ? 'alert' : 'status'} className={cn('flex flex-wrap items-center gap-x-4 gap-y-3 rounded-sm border py-3 pl-4 pr-3', tones[tone])}>
       {icon}
       <div className="min-w-60 flex-1">
-        <b className="font-bold">{title}</b>
-        {children && <p className="text-ink-secondary">{children}</p>}
+        {title && <b className="font-bold">{title}</b>}
+        {children && <p className={title ? 'text-ink-secondary' : 'font-semibold'}>{children}</p>}
       </div>
       {actions && <div className="flex gap-2 max-md:w-full max-md:[&>*]:flex-1">{actions}</div>}
     </div>

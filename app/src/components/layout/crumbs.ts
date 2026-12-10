@@ -1,4 +1,5 @@
 import type { Crumb } from './Topbar'
+import { DOMAIN_MENU } from '../../lib/domainMenu'
 
 const TITLES: Record<string, string> = {
   hosting: 'Website dan Aplikasi', website: 'Website dan Aplikasi', domain: 'Domain', vps: 'VPS', email: 'Email', 'ai-builder': 'AI Builder', addon: 'Addon',
@@ -8,7 +9,7 @@ const TITLES: Record<string, string> = {
 export type Section = { slug: string; label: string; crumb?: string; tab?: string; children?: Section[] }
 
 export const HOSTING_SECTIONS: Section[] = [
-  { slug: '', label: 'Ringkasan' },
+  { slug: '', label: 'Dashboard' },
   { slug: 'aplikasi', label: 'Daftar Website' },
   { slug: 'database', label: 'Database', children: [{ slug: 'database', label: 'MySQL', tab: 'MySQL' }, { slug: 'database/postgresql', label: 'PostgreSQL' }] }, { slug: 'ftp', label: 'FTP' },
   { slug: 'webserver', label: 'Web Server', children: [{ slug: 'webserver', label: 'Konfigurasi', crumb: 'Web Server', tab: 'Web Server' }, { slug: 'webserver/php', label: 'PHP', crumb: 'PHP' }] },
@@ -29,7 +30,7 @@ export function siteIdFrom(pathname: string): string | undefined {
 }
 
 const SUB_TITLES: Record<string, string> = {
-  'hosting/migrasi': 'Migrasi', 'website/cms': 'Website Siap Pakai', 'website/aplikasi': 'Aplikasi & Tools', 'website/source-code': 'Website Custom', 'domain/dns': 'DNS', 'hosting/perpanjang': 'Perpanjang', 'domain/daftar': 'Daftar domain', 'domain/transfer': 'Transfer',
+  'hosting/migrasi': 'Migrasi', 'website/cms': 'Website Siap Pakai', 'website/aplikasi': 'Aplikasi & Tools', 'website/source-code': 'Website Custom', 'domain/dns': 'DNS', 'hosting/perpanjang': 'Perpanjang', 'hosting/beli': 'Beli hosting baru', 'domain/daftar': 'Cari domain', 'domain/transfer': 'Transfer',
   'domain/eksternal': 'Domain eksternal', 'domain/early-renewal': 'Early renewal', 'vps/produk': 'Produk VPS', 'email/beli': 'Beli email', 'ai-builder/beli': 'Beli AI Builder', 'email/early-renewal': 'Early renewal',
 }
 const AKUN_TITLES: Record<string, string> = { '': 'Informasi akun', tagihan: 'Tagihan', keamanan: 'Keamanan', aktivitas: 'Aktivitas', notifikasi: 'Notifikasi', afiliasi: 'Afiliasi' }
@@ -39,7 +40,7 @@ export function hostingIdFrom(pathname: string): string | undefined {
   return id && !SUB_TITLES[`hosting/${id}`] ? id : undefined
 }
 
-const DOMAIN_SECTIONS: Record<string, string> = { '': 'Ringkasan', dns: 'DNS', nameserver: 'Nameserver', pengaturan: 'Pengaturan' }
+const DOMAIN_SECTIONS: Record<string, string> = { '': 'Ringkasan', ...Object.fromEntries(DOMAIN_MENU.map((d) => [d.slug, d.label])) }
 const EMAIL_SECTIONS: Record<string, string> = { '': 'Akun email', dns: 'DNS email', pengaturan: 'Pengaturan' }
 export function emailIdFrom(pathname: string): string | undefined {
   const id = pathname.match(/^\/email\/([^/]+)/)?.[1]
@@ -57,12 +58,16 @@ export function domainIdFrom(pathname: string): string | undefined {
   return id && !SUB_TITLES[`domain/${id}`] ? id : undefined
 }
 
+/** Halaman detail yang dibuka dari Dashboard hosting: alamat → judul. */
+export const DASHBOARD_DETAIL: Record<string, string> = { paket: 'Informasi Paket', resource: 'Pemakaian Resource' }
+
 export function crumbsFor(pathname: string, hostingName: string | undefined, domainName?: string, emailName?: string, vpsName?: string, siteName?: string): Crumb[] {
   const parts = pathname.split('/').filter(Boolean)
   if (parts.length === 0) return [{ label: 'Beranda' }]
   const root = parts[0]
   const sub = SUB_TITLES[`${root}/${parts[1]}`]
   if (sub) return [{ label: TITLES[root], href: root === 'website' ? '/hosting' : `/${root}` }, { label: sub }]
+  if (root === 'akun' && parts[1] === 'tagihan' && parts[2]) return [{ label: 'Akun', href: '/akun' }, { label: 'Tagihan', href: '/akun/tagihan' }, { label: parts[2] === 'bayar' ? 'Bayar beberapa tagihan' : 'Detail tagihan' }]
   if (root === 'akun') return [{ label: 'Akun', href: '/akun' }, { label: AKUN_TITLES[parts[1] ?? ''] ?? 'Informasi akun' }]
   if (root === 'email' && parts[1]) {
     return [{ label: 'Email', href: '/email' }, { label: emailName ?? '…', href: `/email/${parts[1]}` }, { label: EMAIL_SECTIONS[parts[2] ?? ''] ?? 'Akun email' }]
@@ -77,8 +82,11 @@ export function crumbsFor(pathname: string, hostingName: string | undefined, dom
     return [{ label: 'Website dan Aplikasi', href: '/hosting' }, { label: hostingName ?? '…', href: `/hosting/${parts[1]}/aplikasi` }, { label: siteName ?? '…', href: `/hosting/${parts[1]}/website/${parts[3]}` }, { label: sectionLabel(SITE_SECTIONS, parts.slice(4).join('/')) ?? 'Ringkasan' }]
   }
   if (root === 'hosting' && parts[1] && !SUB_TITLES[`hosting/${parts[1]}`]) {
-    const section = sectionLabel(HOSTING_SECTIONS, parts.slice(2).join('/')) ?? 'Ringkasan'
-    return [{ label: 'Website dan Aplikasi', href: '/hosting' }, { label: hostingName ?? '…', href: `/hosting/${parts[1]}` }, { label: section }]
+    const head = [{ label: 'Website dan Aplikasi', href: '/hosting' }, { label: hostingName ?? '…', href: `/hosting/${parts[1]}` }]
+    /** Halaman detail dibuka dari Dashboard, jadi Dashboard tetap ada di jejak. */
+    if (parts[2] && DASHBOARD_DETAIL[parts[2]] && parts.length === 3) return [...head, { label: 'Dashboard', href: `/hosting/${parts[1]}` }, { label: DASHBOARD_DETAIL[parts[2]] }]
+    const section = sectionLabel(HOSTING_SECTIONS, parts.slice(2).join('/')) ?? 'Dashboard'
+    return [...head, { label: section }]
   }
   return [{ label: TITLES[root] ?? 'Halaman tidak ditemukan' }]
 }

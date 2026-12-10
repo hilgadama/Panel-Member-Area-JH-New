@@ -15,10 +15,10 @@ const variants: Record<Variant, string> = {
   primary: 'bg-brand-500 text-on-brand border-transparent shadow-raised hover:bg-brand-600',
   secondary: 'bg-surface text-ink border-line-2 shadow-item hover:bg-surface-subtle hover:border-line-strong',
   ghost: 'bg-transparent text-ink-secondary border-transparent hover:bg-hover hover:text-ink',
-  danger: 'bg-critical text-on-critical border-transparent hover:opacity-90',
+  danger: 'bg-critical text-on-critical border-transparent hover:brightness-90',
 }
 /** Tombol terang di atas kartu gelap (satu-satunya tempat secondary berlatar terang penuh). */
-const onDarkClass = 'bg-on-card-dark text-card-dark border-transparent hover:opacity-90'
+const onDarkClass = 'bg-on-card-dark text-card-dark border-transparent hover:brightness-90'
 
 export const buttonClass = (variant: Variant = 'secondary', size: Size = 'md', full?: boolean, onDark?: boolean) =>
   cn(base, sizes[size], onDark ? onDarkClass : variants[variant], full && 'w-full')

@@ -1,7 +1,7 @@
-import { Archive, Check, ChevronRight, Clock, Copy, Database, FolderOpen, Mail, Package, Pencil, TriangleAlert, Zap, type LucideIcon } from 'lucide-react'
+import { Archive, CalendarClock, Check, ChevronRight, Clock, Copy, Database, FolderOpen, Mail, Pencil, TriangleAlert, Zap, type LucideIcon } from 'lucide-react'
 import { cn } from '../components/ui/cn'
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useApi, useApiContext } from '../api/ApiProvider'
 import { useAsync } from '../api/useAsync'
 import type { Usage } from '../api/types'
@@ -9,17 +9,16 @@ import { Badge } from '../components/ui/Badge'
 import { Banner } from '../components/ui/Banner'
 import { Button, LinkButton } from '../components/ui/Button'
 import { Dialog } from '../components/ui/Dialog'
-import { Field, TextInput } from '../components/ui/Field'
+import { Field, Select, TextInput } from '../components/ui/Field'
 import { Card, CardHeader } from '../components/ui/Card'
-import { UnderlineTabs } from '../components/ui/Tabs'
-import { HostingInfoPaket, HostingResource } from './hostingDetail'
 import { ProgressBar } from '../components/ui/ProgressBar'
 import { InfoTip } from '../components/ui/InfoTip'
 import { HostingHeaderSkeleton } from '../components/ui/Skeleton'
 import { useToast } from '../components/ui/Toast'
 import { UpgradeDialog } from './HostingMenu'
 import { STATUS_TONE } from './Ringkasan'
-import { formatTanggal } from '../lib/format'
+import { TODAY } from '../api/fixtures'
+import { formatTanggal, selisihHari } from '../lib/format'
 
 export const fmt = (n: number) => String(n).replace('.', ',')
 
@@ -88,9 +87,10 @@ export function Ring({ u, extra }: { u: Usage; extra?: ReactNode }) {
       </div>
       <div className="flex min-w-0 flex-col gap-1.5">
         <p className="font-semibold">{u.label}</p>
-        <p className={cn('flex items-center gap-2 whitespace-nowrap tabular-nums', fade, hover === 'free' && 'opacity-50')}>
+        <p className={cn('flex flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap tabular-nums', fade, hover === 'free' && 'opacity-50')}>
           <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-pill', tone.bg)} />
           <b className={cn('text-title font-bold', fade, full && 'text-critical')}>{fmt(u.used)} {u.unit}</b>
+          {full && <Badge tone="crit">Segera upgrade</Badge>}
         </p>
         <p className={cn('flex items-center gap-2 whitespace-nowrap text-ink-muted tabular-nums', fade, hover === 'used' && 'opacity-50', hover === 'free' && 'text-ink')}>
           <span aria-hidden="true" className="size-2.5 shrink-0 rounded-pill border border-line-strong bg-hover" />
@@ -98,6 +98,32 @@ export function Ring({ u, extra }: { u: Usage; extra?: ReactNode }) {
         </p>
         {extra}
       </div>
+    </div>
+  )
+}
+
+/** Satu kalimat peringatan per resource yang hampir penuh (>= 85%): dampak dan langkahnya, ditambah sisa kapasitas. */
+const ADVICE: Record<string, (sisa: string) => string> = {
+  CPU: (sisa) => `CPU hampir penuh (sisa ${sisa}) dan website bisa melambat, matikan plugin yang berat atau upgrade paket.`,
+  RAM: (sisa) => `RAM hampir penuh (sisa ${sisa}) dan proses bisa berhenti mendadak, tutup aplikasi yang tidak dipakai atau upgrade paket.`,
+  Storage: (sisa) => `Penyimpanan hampir penuh (sisa ${sisa}), hapus file lama atau upgrade paket supaya upload tidak gagal.`,
+}
+
+/** Peringatan di atas donat: satu kotak merah berisi satu kalimat per resource yang hampir penuh. `action` menampilkan tombol tindak lanjut (mis. Upgrade paket). */
+export function UsageAlerts({ usage, action, children }: { usage: Usage[]; action?: ReactNode; children?: ReactNode }) {
+  const hot = usage.filter((u) => u.used / u.total >= 0.85)
+  if (hot.length === 0 && !children) return null
+  return (
+    <div className="flex flex-col gap-2">
+      {hot.map((u) => {
+        const sisa = `${fmt(+(u.total - u.used).toFixed(1))} ${u.unit}`
+        return (
+          <Banner key={u.label} tone="crit" icon={<TriangleAlert size={20} aria-hidden="true" className="shrink-0" />} actions={action}>
+            {(ADVICE[u.label] ?? ((x: string) => `${u.label} hampir penuh (sisa ${x}), kurangi pemakaiannya atau upgrade paket.`))(sisa)}
+          </Banner>
+        )
+      })}
+      {children}
     </div>
   )
 }
@@ -164,8 +190,8 @@ function QuickRow({ icon: Icon, title, text, to, action }: { icon: LucideIcon; t
 }
 
 /** Tautan kecil "Lihat Detail" di kanan judul kartu. */
-function DetailLink({ to }: { to: string }) {
-  return <Link to={to} className="inline-flex items-center gap-1 text-caption-strong font-bold text-brand-600 hover:underline">Lihat Detail<ChevronRight size={14} aria-hidden="true" /></Link>
+function DetailLink({ to, label = 'Lihat Detail' }: { to: string; label?: string }) {
+  return <Link to={to} className="inline-flex items-center gap-1 text-caption-strong font-bold text-brand-600 hover:underline">{label}<ChevronRight size={14} aria-hidden="true" /></Link>
 }
 
 export function HostingRingkasan() {
@@ -176,57 +202,68 @@ export function HostingRingkasan() {
   const [rename, setRename] = useState(false)
   const [nama, setNama] = useState('')
   const [upgrade, setUpgrade] = useState(false)
+  const [pindah, setPindah] = useState(false)
+  const [lokasi, setLokasi] = useState<Lokasi>('jkt')
+  const [draft, setDraft] = useState<Lokasi>('jkt')
   const toast = useToast()
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   if (!h) return <HostingHeaderSkeleton />
-  const hot = h.usage.find((u) => u.used / u.total >= 0.85)
   const name = h.serviceName ?? 'Web Hosting'
   const canUpgrade = h.status === 'aktif'
   const base = `/hosting/${h.id}`
-  const tab = params.get('tab') === 'paket' ? 'paket' : params.get('tab') === 'resource' ? 'resource' : 'ringkasan'
-  const buka = (t: string) => setParams(t === 'ringkasan' ? {} : { tab: t }, { replace: true })
+  const legacy = params.get('tab')
+  if (legacy === 'paket' || legacy === 'resource') return <Navigate to={`${base}/${legacy}`} replace />
+  const sisa = h.dueDate ? selisihHari(h.dueDate, TODAY) : null
+  const expiring = h.status === 'aktif' && sisa !== null && sisa <= 30
   return (
     <div className="flex flex-col gap-4">
       <div className="mb-2 min-w-0">
         <div className="group/judul flex flex-wrap items-center gap-x-3 gap-y-1">
           <h1 className="min-w-0 text-display-mobile font-bold tracking-tight md:text-page">{name}</h1>
           <Badge tone={STATUS_TONE[h.status]} dot>{h.statusLabel}</Badge>
-          <EditButton label="Ubah nama hosting" onClick={() => { setNama(name); setRename(true) }} size={18} className="-ml-1 opacity-0 transition-opacity focus-visible:opacity-100 group-hover/judul:opacity-100 max-md:opacity-100" />
+          <EditButton label="Ubah nama hosting" onClick={() => { setNama(name); setRename(true) }} size={18} className="-ml-1" />
         </div>
-        <p className="mt-1 text-ink-muted">Hosting {h.plan}</p>
+        <p className="mt-1 text-ink-muted">Paket {h.plan}</p>
       </div>
-      {hot && (
-        <Banner tone="brand" icon={<TriangleAlert size={20} aria-hidden="true" className="shrink-0" />} title={`${hot.label === 'Storage' ? 'Penyimpanan' : hot.label} hampir penuh`}
-          actions={canUpgrade ? <Button size="sm" onClick={() => setUpgrade(true)}>Upgrade paket</Button> : undefined}>
-          Sisa {fmt(+(hot.total - hot.used).toFixed(1))} {hot.unit}. Upgrade paket atau hapus file yang tidak terpakai supaya upload tidak gagal.
-        </Banner>
-      )}
-
-      <UnderlineTabs label="Bagian ringkasan hosting" value={tab} onChange={buka}
-        tabs={[{ id: 'ringkasan', label: 'Ringkasan' }, { id: 'paket', label: 'Informasi Paket' }, { id: 'resource', label: 'Pemakaian Resource' }]} />
-      {tab === 'paket' && <HostingInfoPaket embedded />}
-      {tab === 'resource' && <HostingResource embedded />}
-      {tab === 'ringkasan' && <>
+      <UsageAlerts usage={h.usage} action={canUpgrade ? <Button size="sm" onClick={() => setUpgrade(true)}>Upgrade paket</Button> : undefined}>
+        {expiring && (
+          <Banner tone={sisa! <= 0 ? 'crit' : 'warn'} icon={<CalendarClock size={20} aria-hidden="true" className="shrink-0" />}
+            actions={<LinkButton to={`/hosting/perpanjang?hosting=${h.id}`} size="sm">Perpanjang</LinkButton>}>
+            {sisa! > 0 ? `Hosting berakhir ${formatTanggal(h.dueDate!)} (${sisa} hari lagi), perpanjang supaya website tetap aktif.` : `Hosting sudah berakhir ${formatTanggal(h.dueDate!)}, perpanjang supaya website kembali aktif.`}
+          </Banner>
+        )}
+      </UsageAlerts>
       <Card aria-labelledby="pakai-h" className="fade-up">
-        <CardHeader id="pakai-h" title="Pemakaian Resource" action={<span className="flex items-center gap-1.5 text-caption text-ink-muted"><Clock size={14} aria-hidden="true" />Data 24 jam terakhir</span>} />
+        <CardHeader id="pakai-h" title="Pemakaian Resource" action={<DetailLink to={`${base}/resource`} label="Lihat Detail Resource" />} />
         <div className="@container border-t border-line px-5 py-6"><div className="grid gap-6 @2xl:grid-cols-3 @2xl:gap-4">{h.usage.map((u) => <Ring key={u.label} u={u} />)}</div></div>
+        <p className="flex items-center gap-1.5 border-t border-line px-5 py-3 text-caption text-ink-muted"><Clock size={14} aria-hidden="true" />Data 24 jam terakhir</p>
       </Card>
 
       <div className="@container">
         <div className="grid items-start gap-4 @4xl:grid-cols-2">
-          <Card aria-labelledby="batas-h" className="fade-up" style={{ animationDelay: '50ms' }}>
-            <CardHeader id="batas-h" title="Detail Resource" action={<DetailLink to={`${base}?tab=resource`} />} />
+          <div className="flex flex-col gap-4">
+            <Card aria-labelledby="paket-h" className="fade-up" style={{ animationDelay: '125ms' }}>
+              <CardHeader id="paket-h" title="Informasi Paket" action={<DetailLink to={`${base}/paket`} />} />
             <div className="border-t border-line">
-              {RESOURCES.filter((r) => r.brief).map((r, i) => <Row key={r.label} {...r} delay={350 + i * 90} />)}
+              <Row label="Nama paket" value={`Hosting ${h.plan}`} />
+              <Row label="Berlaku sampai" value={h.dueDate ? formatTanggal(h.dueDate) : 'Belum aktif'}
+                sub={sisa !== null && <span className={sisa <= 3 ? 'text-critical' : sisa <= 7 ? 'text-warning' : 'text-ink-muted'}>{sisa > 0 ? `${sisa} hari lagi` : sisa === 0 ? 'Berakhir hari ini' : `Lewat ${-sisa} hari`}</span>} />
             </div>
-          </Card>
-
+            </Card>
+              <Card aria-labelledby="server-h" className="fade-up" style={{ animationDelay: '150ms' }}>
+              <CardHeader id="server-h" title="Informasi Server" />
+              <div className="border-t border-line">
+                <Row label="Nama server" value={server.name} />
+                <Row label="Lokasi server" value={LOKASI_LABEL[lokasi]} action={<EditButton label="Ubah lokasi server" onClick={() => { setDraft(lokasi); setPindah(true) }} />} />
+                <Row label="Alamat IP" value="103.150.197.24" copy tip="Alamat server hostingmu di internet. Dipakai saat mengarahkan domain lewat A record." />
+                <Row label="Nameserver" value={'ns1.jagoanhosting.com\nns2.jagoanhosting.com'} copy tip="Penunjuk yang mengatur ke mana domainmu mengarah. Isi di pengaturan domain bila domainmu dibeli di tempat lain." />
+              </div>
+            </Card>
+          </div>
           <div className="flex flex-col gap-4">
             <Card aria-labelledby="pintas-h" className="fade-up" style={{ animationDelay: '100ms' }}>
               <CardHeader id="pintas-h" title="Akses Cepat" />
               <div className="border-t border-line">
-                <QuickRow icon={Package} title="Paket hosting" to={`${base}?tab=paket`}
-                  text={<>{h.plan}{h.dueDate && <> · berlaku sampai {formatTanggal(h.dueDate)}</>}</>} />
                 <QuickRow icon={Database} title="Database" text="Buat database MySQL dan atur penggunanya"
                   action={<LinkButton to={`${base}/database`} size="sm" aria-label="Kelola Database">Kelola</LinkButton>} />
                 <QuickRow icon={FolderOpen} title="File Manager" text="Unggah, ubah, dan rapikan file website"
@@ -240,10 +277,13 @@ export function HostingRingkasan() {
           </div>
         </div>
       </div>
-      </>}
       <Dialog open={rename} title="Ubah nama hosting" description="Nama ini hanya tampil di panel kamu." onClose={() => setRename(false)}
         footer={<><Button variant="ghost" onClick={() => setRename(false)}>Batal</Button><Button variant="primary" disabled={!nama.trim() || nama.trim() === name} onClick={async () => { await api.renameHosting(h.id, nama); toast.show(`Nama hosting diubah menjadi ${nama.trim()}`); setRename(false) }}>Simpan</Button></>}>
         <div className="pb-1"><Field id="nama-hosting" label="Nama hosting"><TextInput id="nama-hosting" value={nama} maxLength={40} onChange={(e) => setNama(e.target.value)} /></Field></div>
+      </Dialog>
+      <Dialog open={pindah} title="Ubah lokasi server" description="Semua website, database, dan email di hosting ini ikut dipindahkan. Website bisa tidak bisa diakses sebentar saat proses pindah." onClose={() => setPindah(false)}
+        footer={<><Button variant="ghost" onClick={() => setPindah(false)}>Batal</Button><Button variant="primary" disabled={draft === lokasi} onClick={() => { setLokasi(draft); setPindah(false); toast.show(`Permintaan pindah ke ${LOKASI_LABEL[draft]} dikirim`) }}>Pindahkan</Button></>}>
+        <div className="pb-1"><Field id="lokasi-server" label="Lokasi baru"><Select id="lokasi-server" value={draft} onChange={(e) => setDraft(e.target.value as Lokasi)}>{(Object.keys(LOKASI_LABEL) as Lokasi[]).map((k) => <option key={k} value={k}>{LOKASI_LABEL[k]}</option>)}</Select></Field></div>
       </Dialog>
       <UpgradeDialog open={upgrade} hosting={h} name={name} onClose={() => setUpgrade(false)} />
     </div>

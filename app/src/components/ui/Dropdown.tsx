@@ -3,8 +3,9 @@ import { cn } from './cn'
 import { FloatingPanel, useFloating } from './Floating'
 
 /** Menu tarik-turun: tertutup oleh klik di luar, Esc, atau memilih item (lewat `close`). */
-export function Dropdown({ label, trigger, children, className, panelClassName, triggerClassName }: {
+export function Dropdown({ label, trigger, children, className, panelClassName, triggerClassName, bare }: {
   label: string; trigger: ReactNode; children: (close: () => void) => ReactNode; className?: string; panelClassName?: string; triggerClassName?: string
+  /** Pemicu tidak memakai gaya bawaan, mis. supaya tampil seperti tombol (lihat buttonClass). */ bare?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -23,7 +24,7 @@ export function Dropdown({ label, trigger, children, className, panelClassName, 
   return (
     <div ref={ref} className={cn('relative', className)}>
       <button ref={btn} type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen((o) => !o)}
-        className={cn('flex h-9 cursor-pointer items-center gap-1.5 rounded-sm border-0 bg-transparent px-1.5 text-ink hover:bg-hover', triggerClassName)}>
+        className={cn(!bare && 'flex h-9 cursor-pointer items-center gap-1.5 rounded-sm border-0 bg-transparent px-1.5 text-ink hover:bg-hover', triggerClassName)}>
         {trigger}
       </button>
       {open && (

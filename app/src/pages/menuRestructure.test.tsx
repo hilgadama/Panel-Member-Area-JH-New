@@ -49,17 +49,17 @@ describe('Website', () => {
 })
 
 describe('Domain', () => {
-  it('menu utama punya tab Domain luar dan Early renewal', async () => {
+  it('menu utama menampilkan Domain yang Dibeli dan Domain Eksternal, tanpa harga dan tanpa toggle otomatis', async () => {
     app('/domain')
-    await screen.findByRole('tab', { name: 'Dibeli di Jagoan' })
-    expect(screen.getByRole('tab', { name: 'Domain luar' })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('tab', { name: 'Early renewal' }))
-    expect(await screen.findByRole('row', { name: /tokobatiksekar\.com/ })).toHaveTextContent(/Sisa \d+ hari/)
+    expect(await screen.findByRole('table', { name: 'Domain yang Dibeli' })).toHaveTextContent('tokobatiksekar.com')
+    expect(screen.getByRole('table', { name: 'Domain Eksternal' })).toHaveTextContent('tokoku.net')
+    expect(screen.queryByRole('switch')).toBeNull()
+    expect(screen.queryByText(/\/thn/)).toBeNull()
   })
-  it('DNS mendaftar domain dengan tautan ke DNS-nya', async () => {
+  it('/domain/dns tidak ada lagi, diarahkan ke daftar domain', async () => {
     app('/domain/dns')
-    expect(await screen.findByRole('heading', { name: 'DNS' })).toBeInTheDocument()
-    expect(await screen.findByRole('link', { name: 'Kelola DNS tokobatiksekar.com' })).toHaveAttribute('href', '/domain/d1/dns')
+    expect(await screen.findByRole('table', { name: 'Domain yang Dibeli' })).toBeInTheDocument()
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/domain$/)
   })
 })
 

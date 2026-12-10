@@ -55,13 +55,16 @@ function HomeSkeleton() {
   )
 }
 
-const TABS: { id: 'all' | Service['kind']; label: string }[] = [
-  { id: 'all', label: 'Semua' }, { id: 'web', label: 'Hosting' }, { id: 'domain', label: 'Domain' }, { id: 'mail', label: 'Email' }, { id: 'vps', label: 'VPS' },
+const TABS: { id: 'all' | 'ai' | Service['kind']; label: string }[] = [
+  { id: 'all', label: 'Semua' }, { id: 'web', label: 'Hosting' }, { id: 'domain', label: 'Domain' }, { id: 'mail', label: 'Email' }, { id: 'vps', label: 'VPS' }, { id: 'ai', label: 'AI Builder' },
 ]
 
 function untilText(s: Service) {
   return s.until ? formatTanggal(s.until) : s.status === 'menunggu-pembayaran' ? 'Aktif setelah dibayar' : 'Belum aktif'
 }
+
+/** Website AI Builder: layanan web tanpa hosting sendiri yang dikelola di menu AI Builder. */
+const isAi = (s: Service) => s.kind === 'web' && !s.hostingId && s.href === '/ai-builder'
 
 function KindRow({ s, usedBy }: { s: Service; usedBy?: string }) {
   if (s.hostingId) return null
@@ -161,11 +164,11 @@ function HomeAktif({ data }: { data: HomeData }) {
 
   const groups = groupServices(data.services, data.apps)
   const hostingGroups = groups.filter((g) => g.head.hostingId)
-  const counts: Record<string, number> = { all: groups.length, web: hostingGroups.length, domain: data.services.filter((x) => x.kind === 'domain').length, mail: data.services.filter((x) => x.kind === 'mail').length, vps: data.services.filter((x) => x.kind === 'vps').length }
+  const counts: Record<string, number> = { all: groups.length, web: hostingGroups.length, domain: data.services.filter((x) => x.kind === 'domain').length, mail: data.services.filter((x) => x.kind === 'mail').length, vps: data.services.filter((x) => x.kind === 'vps').length, ai: data.services.filter(isAi).length }
   const usedBy = (name: string) => groups.find((g) => g.head.hostingId && g.head.name === name)?.head.meta
   const rows: { key: string; node: ReactNode }[] = tab === 'all' ? groups.map((g) => ({ key: g.id, node: <GroupRows key={g.id} g={g} names={data.hostingInfo} /> }))
     : tab === 'web' ? hostingGroups.map((g) => ({ key: g.id, node: <HostingRows key={g.id} g={g} info={data.hostingInfo[g.head.hostingId!]} /> }))
-      : sortByUrgency(data.services.filter((x) => x.kind === tab)).map((x) => ({ key: x.id, node: <KindRow key={x.id} s={x} usedBy={usedBy(x.name)} /> }))
+      : sortByUrgency(data.services.filter((x) => (tab === 'ai' ? isAi(x) : x.kind === tab))).map((x) => ({ key: x.id, node: <KindRow key={x.id} s={x} usedBy={usedBy(x.name)} /> }))
   const pageRows = rows.slice((page - 1) * pageSize, page * pageSize)
   return (
     <div className="flex flex-col gap-6">

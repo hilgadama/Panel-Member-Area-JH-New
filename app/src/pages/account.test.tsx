@@ -48,9 +48,9 @@ describe('rute Akun', () => {
 })
 
 describe('URL lama tetap berfungsi', () => {
-  it('/tagihan?bayar=semua berakhir di /akun/tagihan dengan dialog pembayaran', async () => {
+  it('/tagihan?bayar=semua berakhir di /akun/tagihan dengan pop up tagihan yang perlu dibayar', async () => {
     app('/tagihan?bayar=semua')
-    expect(await screen.findByRole('dialog', { name: 'Bayar tagihan' })).toHaveTextContent('Rp 465.350')
+    expect(await screen.findByRole('dialog', { name: 'Tagihan yang perlu dibayar' })).toHaveTextContent('Rp 465.350')
     expect(screen.getByTestId('where')).toHaveTextContent('/akun/tagihan')
   })
   it('/profil?tab=keamanan berakhir di /akun/keamanan, dan /profil di /akun', async () => {

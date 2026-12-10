@@ -32,9 +32,8 @@ describe('Hosting: Migrasi dan Perpanjang', () => {
 })
 
 describe('Domain: Daftar, Transfer, Eksternal, Early renewal', () => {
-  it('Domain eksternal langsung menampilkan tab Domain luar', async () => {
+  it('/domain/eksternal diarahkan ke daftar domain', async () => {
     app('/domain/eksternal')
-    await screen.findByRole('heading', { name: 'Domain eksternal' })
-    expect(screen.getByRole('tab', { name: /Domain luar/ })).toHaveAttribute('aria-selected', 'true')
+    expect(await screen.findByRole('table', { name: 'Domain Eksternal' })).toBeInTheDocument()
   })
 })
