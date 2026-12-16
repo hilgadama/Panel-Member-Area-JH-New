@@ -12,6 +12,7 @@ export type Notice = {
   /** Asal pemberitahuan, tampil kecil di bawah judul. */ category: string
   /** Label singkat di samping panah selama belum dibuka, misalnya "Segera berakhir". */ tag: string
   action: { label: string; to: string; primary?: boolean }
+  /** Kartu menonjol (latar oranye lembut) selama belum dibuka. */ sorot?: boolean
 }
 
 const ATTENTION: Record<AttentionItem['kind'], Pick<Notice, 'tone' | 'icon' | 'category' | 'tag'>> = {
@@ -39,25 +40,24 @@ const VISIBLE = 2
  * Selama belum dibuka, label ikon + teks (mis. "Segera berakhir") ada di kanan, dekat panah, dan judul tebal;
  * setelah dibuka labelnya hilang dan judul meredup, dianggap sudah dibaca.
  */
-export function NoticeStack({ notices, atas }: { notices: Notice[]; /** Kartu yang disematkan di paling atas daftar dan ikut dihitung di angka merah. */ atas?: ReactNode }) {
+export function NoticeStack({ notices }: { notices: Notice[] }) {
   const [open, setOpen] = useState<string | null>(null)
   const [seen, setSeen] = useState<Set<string>>(() => new Set())
   const [more, setMore] = useState(false)
   const uid = useId()
-  if (notices.length === 0 && !atas) return null
+  if (notices.length === 0) return null
   const toggle = (id: string) => { setOpen(open === id ? null : id); setSeen((x) => new Set(x).add(id)) }
   return (
     <section aria-labelledby={`${uid}-h`} className="rounded-xl border border-line bg-surface p-4">
-      <h2 id={`${uid}-h`} className="flex items-center gap-2 px-1 pb-3 text-title font-semibold">Ada yang perlu kamu cek<span aria-hidden="true" className="grid h-6 min-w-6 place-items-center rounded-pill bg-critical px-1.5 text-caption-strong font-bold text-on-brand">{notices.length - seen.size + (atas ? 1 : 0)}</span></h2>
+      <h2 id={`${uid}-h`} className="flex items-center gap-2 px-1 pb-3 text-title font-semibold">Ada yang perlu kamu cek<span aria-hidden="true" className="grid h-6 min-w-6 place-items-center rounded-pill bg-critical px-1.5 text-caption-strong font-bold text-on-brand">{notices.length - seen.size}</span></h2>
       <ul className="flex flex-col gap-2">
-        {atas}
         {(more ? notices : notices.slice(0, VISIBLE)).map((n) => {
           const isOpen = open === n.id
           const fresh = !seen.has(n.id)
           const panel = `${uid}-${n.id}`
           return (
             <li key={n.id} className={cn('rounded-lg border transition-colors duration-200 motion-reduce:transition-none',
-              fresh ? 'border-line-2 bg-surface shadow-item' : 'border-transparent bg-surface-subtle hover:border-line-2',
+              fresh ? (n.sorot ? 'grad-brand border-brand-200 shadow-item' : 'border-line-2 bg-surface shadow-item') : 'border-transparent bg-surface-subtle hover:border-line-2',
               isOpen && cn('border-line-2 bg-linear-to-r from-surface from-50%', GLOW[n.tone]))}>
               <h3>
                 <button type="button" aria-expanded={isOpen} aria-controls={panel} onClick={() => toggle(n.id)}

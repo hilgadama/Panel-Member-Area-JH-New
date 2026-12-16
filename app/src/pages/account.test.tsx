@@ -355,15 +355,12 @@ describe('Bagikan akses dan banner 2FA', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Beri akses' }))
     expect(screen.getByLabelText('Siapa yang ingin kamu undang?')).toBeInTheDocument()
   })
-  it('banner 2FA bisa ditutup dan tetap tertutup', async () => {
-    const a = app('/')
-    await userEvent.click(await screen.findByRole('button', { name: 'Tutup pemberitahuan' }))
-    expect(screen.queryByText('Amankan Akunmu Sekarang')).toBeNull()
-    a.unmount()
+  it('2FA muncul paling atas sebagai baris accordion yang menonjol', async () => {
     app('/')
-    await screen.findByRole('heading', { level: 1, name: /Dorothy/ })
-    expect(screen.queryByText('Amankan Akunmu Sekarang')).toBeNull()
-    sessionStorage.clear()
+    const box = await screen.findByRole('region', { name: 'Ada yang perlu kamu cek' })
+    const [pertama] = within(box).getAllByRole('heading', { level: 3 })
+    expect(pertama).toHaveTextContent('Aktifkan 2FA untuk mengamankan akunmu')
+    expect(within(pertama).getByRole('button')).toHaveAttribute('aria-expanded', 'false')
   })
 })
 

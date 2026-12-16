@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { ChevronDown, ChevronRight, ShieldCheck } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useApi, useApiContext } from '../api/ApiProvider'
@@ -18,7 +18,6 @@ import { formatRupiah, formatTanggal } from '../lib/format'
 import { sapaanAktif } from '../lib/sapaan'
 import { groupServices, sortByUrgency, statusOf, type ServiceGroup } from '../lib/serviceGroups'
 import { Pagination } from '../components/ui/Pagination'
-import { BannerDuaFaktor, KUNCI_2FA } from './BannerDuaFaktor'
 import { HomeBaru } from './HomeBaru'
 import { AnnouncementCard, fromAttention, NoticeStack, overdueIcon, type Notice } from './HomeNotices'
 import { PromoCarousel } from './PromoCarousel'
@@ -144,7 +143,6 @@ function GroupRows({ g, names }: { g: ServiceGroup; names: Record<string, Hostin
 
 function HomeAktif({ data }: { data: HomeData }) {
   const [tab, setTab] = useState<string>('all')
-  const [tutup2fa, setTutup2fa] = useState(() => sessionStorage.getItem(KUNCI_2FA) === '1')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(5)
   const unpaid = data.invoices.filter((i) => i.status === 'belum-dibayar').sort((a, b) => a.dueDate.localeCompare(b.dueDate))
@@ -155,6 +153,11 @@ function HomeAktif({ data }: { data: HomeData }) {
   const twoFa = accountProgress(data.customer.setup).steps.find((st) => st.id === '2fa')
 
   const notices: Notice[] = [
+    ...(twoFa && !twoFa.done ? [{
+      id: '2fa', tone: 'brand' as const, icon: ShieldCheck, category: 'Keamanan', tag: 'Disarankan', title: 'Aktifkan 2FA untuk mengamankan akunmu', sorot: true,
+      body: 'Cukup 1 menit, dan hanya kamu yang bisa masuk ke akunmu.',
+      action: { label: 'Aktifkan 2FA', to: twoFa.to, primary: true },
+    }] : []),
     ...(overdue.length > 0 ? [{
       id: 'tagihan', tone: 'crit' as const, icon: overdueIcon, category: 'Tagihan', tag: 'Lewat jatuh tempo', title: `${overdue.length} tagihanmu sudah lewat jatuh tempo`,
       body: <>Ada {unpaid.length} tagihan yang belum dibayar, totalnya <b className="text-ink tabular-nums">{formatRupiah(total)}</b>. Yuk bayar sekarang biar layananmu tetap jalan.</>,
@@ -175,7 +178,7 @@ function HomeAktif({ data }: { data: HomeData }) {
     <div className="flex flex-col gap-6">
       <h1 className="text-display-mobile font-bold tracking-tight md:text-display">{sapa.judul}</h1>
 
-      <NoticeStack notices={notices} atas={twoFa && !twoFa.done && !tutup2fa ? <BannerDuaFaktor to={twoFa.to} onTutup={() => { sessionStorage.setItem(KUNCI_2FA, '1'); setTutup2fa(true) }} /> : undefined} />
+      <NoticeStack notices={notices} />
 
       <div className="grid items-start gap-4 xl:grid-cols-3">
         <Card aria-labelledby="svc-h" className="xl:col-span-2">
