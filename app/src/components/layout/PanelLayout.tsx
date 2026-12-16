@@ -37,7 +37,7 @@ export function PanelLayout() {
     document.title = `${crumbs[crumbs.length - 1].label} · Jagoan Panel`
   }, [pathname, kabarName]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <AppShell peran={akses?.peran} strip={<StripKelola />} crumbs={crumbs} subnav={hostingId ? <HostingSubNav /> : domainId ? <DomainSubNav /> : akun ? <AkunSubNav /> : undefined} mobileNav={hostingId ? <HostingTabs /> : domainId ? <DomainTabs /> : akun ? <AkunTabs /> : undefined}>
+    <AppShell peran={akses?.peran} strip={akses ? <StripKelola /> : undefined} crumbs={crumbs} subnav={hostingId ? <HostingSubNav /> : domainId ? <DomainSubNav /> : akun ? <AkunSubNav /> : undefined} mobileNav={hostingId ? <HostingTabs /> : domainId ? <DomainTabs /> : akun ? <AkunTabs /> : undefined}>
       {boleh ? <Outlet /> : <HanyaPemilik />}
     </AppShell>
   )

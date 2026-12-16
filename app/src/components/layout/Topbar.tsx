@@ -1,35 +1,29 @@
-import { BookOpen, CheckCheck, ChevronDown, ChevronRight, Gift, LogOut, Megaphone, Receipt, Search, ShieldCheck, User, Bell } from 'lucide-react'
+import { CheckCheck, ChevronRight, Search, Bell } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useApi, useApiContext } from '../../api/ApiProvider'
+import { useApi } from '../../api/ApiProvider'
 import { useAsync } from '../../api/useAsync'
 import { Badge } from '../ui/Badge'
 import { Dropdown } from '../ui/Dropdown'
 import { Logo } from '../ui/Logo'
 import { cn } from '../ui/cn'
-import { useNavCounts } from './nav'
 import { bolehBuka, useMengelola } from '../../lib/akses'
 import { buatNotifikasi } from '../../lib/notifikasi'
-import { KB_URL } from '../../pages/account'
-import { ThemeSwitch } from './ThemeSwitch'
+import { ProfilMenu } from './ProfilMenu'
+import { useGulir } from './useGulir'
 
 export type Crumb = { label: string; href?: string }
 
-const menuItem = 'flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-sm border-0 bg-transparent px-2.5 text-left font-medium text-ink hover:bg-hover'
-
 export function Topbar({ crumbs, onSearch }: { crumbs: Crumb[]; onSearch: () => void }) {
   const api = useApi()
-  const { scenario, setScenario } = useApiContext()
-  const { data: customer } = useAsync(() => api.getCustomer(), [api])
   const { data: semua } = useAsync(async () => buatNotifikasi(await api.listAttention(), await api.listInvoices(), await api.listTickets()), [api])
-  const unpaid = useNavCounts().tagihan
   const akses = useMengelola()
   const [read, setRead] = useState<Set<string>>(() => new Set())
   // Saat mengelola akun orang lain, hanya kabar yang halamannya boleh dibuka.
   const notif = semua?.filter((n) => !akses || bolehBuka(n.to, akses.peran))
   const unread = notif?.filter((n) => !read.has(n.id)).length ?? 0
   const markRead = (...ids: string[]) => setRead((x) => new Set([...x, ...ids]))
-  const initials = (customer?.name ?? 'DR').split(' ').map((p) => p[0]).slice(0, 2).join('')
+  const gulir = useGulir()
   return (
     <header className="flex h-14 flex-none items-center gap-2 px-4 md:px-6">
       <Link to="/" aria-label="Ke Beranda" className="md:hidden"><Logo variant="mark" className="size-7 rounded-xs" /></Link>
@@ -82,31 +76,7 @@ export function Topbar({ crumbs, onSearch }: { crumbs: Crumb[]; onSearch: () => 
           </div>
         )}
       </Dropdown>
-      <Dropdown label={`Menu akun ${customer?.firstName ?? ''}`.trim()} trigger={<><span className="grid size-7 place-items-center rounded-pill bg-brand-50 text-caption-strong font-bold text-brand-700">{initials}</span><ChevronDown size={14} aria-hidden="true" className="text-ink-muted" /></>}>
-        {(close) => (
-          <div className="flex flex-col gap-0.5">
-            <div className="px-2.5 pb-2 pt-1"><b className="block">{customer?.name}</b><span className="text-caption text-ink-muted">{customer?.email}</span></div>
-            {akses?.peran !== 'pengelola' && <Link role="menuitem" to="/akun/tagihan" onClick={close} className={menuItem}><Receipt size={16} aria-hidden="true" className="text-ink-muted" />Tagihan{unpaid > 0 && <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-pill bg-brand-500 px-1.5 text-caption-strong font-bold tabular-nums text-on-brand">{unpaid}</span>}</Link>}
-            {!akses && <Link role="menuitem" to="/akun" onClick={close} className={menuItem}><User size={16} aria-hidden="true" className="text-ink-muted" />Informasi akun</Link>}
-            {!akses && <Link role="menuitem" to="/akun/keamanan" onClick={close} className={menuItem}><ShieldCheck size={16} aria-hidden="true" className="text-ink-muted" />Keamanan</Link>}
-            <Link role="menuitem" to="/akun/pengumuman" onClick={close} className={menuItem}><Megaphone size={16} aria-hidden="true" className="text-ink-muted" />Pengumuman</Link>
-            <div className="mx-1 my-1 h-px bg-line" role="separator" />
-            <a role="menuitem" href={KB_URL} target="_blank" rel="noopener noreferrer" onClick={close} className={menuItem}><BookOpen size={16} aria-hidden="true" className="text-ink-muted" />Knowledge base JH</a>
-            {!akses && <Link role="menuitem" to="/akun/afiliasi" onClick={close} className={menuItem}><Gift size={16} aria-hidden="true" className="text-ink-muted" />Afiliasi</Link>}
-            <div className="mx-1 my-1 h-px bg-line" role="separator" />
-            <div className="px-2.5 pb-1 pt-1 text-caption-strong font-semibold text-ink-muted">Contoh data</div>
-            {([['baru', 'Belum punya layanan'], ['aktif', 'Sudah punya layanan']] as const).map(([id, label]) => (
-              <button key={id} type="button" role="menuitemradio" aria-checked={scenario === id} onClick={() => { setScenario(id); close() }} className={cn(menuItem, scenario === id && 'font-bold')}>
-                <span className={cn('grid size-4 place-items-center rounded-pill border', scenario === id ? 'border-brand-500' : 'border-line-strong')}>{scenario === id && <span className="size-2 rounded-pill bg-brand-500" />}</span>{label}
-              </button>
-            ))}
-            <div className="mx-1 my-1 h-px bg-line" role="separator" />
-            <div className="flex items-center justify-between px-2.5 py-1"><span className="font-medium">Tema</span><ThemeSwitch /></div>
-            <div className="mx-1 my-1 h-px bg-line" role="separator" />
-            <Link role="menuitem" to="/masuk" onClick={close} className={menuItem}><LogOut size={16} aria-hidden="true" className="text-ink-muted" />Keluar</Link>
-          </div>
-        )}
-      </Dropdown>
+      <div inert={gulir} aria-hidden={gulir} className={cn('transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none', gulir && 'pointer-events-none translate-x-3 scale-90 opacity-0')}><ProfilMenu /></div>
     </header>
   )
 }

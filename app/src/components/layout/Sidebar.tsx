@@ -8,11 +8,14 @@ import { cn } from '../ui/cn'
 import { activeGroupId, useNavGroups } from './nav'
 import { SidebarFlyout } from './SidebarFlyout'
 import { SidebarGroup, SidebarLink, rowActive, rowBase, rowIdle } from './SidebarGroup'
+import { ProfilMenu } from './ProfilMenu'
 import { ThemeSwitch } from './ThemeSwitch'
+import { useGulir } from './useGulir'
 
 /** `peek`: rail yang diringkas sementara dibuka lebar saat kursor di atasnya. */
 export function Sidebar({ collapsed: pinned, peek = false, onToggle }: { collapsed: boolean; peek?: boolean; onToggle: () => void }) {
   const collapsed = pinned && !peek
+  const gulir = useGulir()
   const { pathname } = useLocation()
   const navGroups = useNavGroups()
   const { mode, setMode } = useTheme()
@@ -63,6 +66,7 @@ export function Sidebar({ collapsed: pinned, peek = false, onToggle }: { collaps
         {collapsed
           ? <IconButton label={`Tema: ${mode}. Klik untuk ganti ke ${next}`} icon={ThemeIcon} onClick={() => setMode(next)} className="text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink" />
           : <ThemeSwitch onDark />}
+        {gulir && <span className="rounded-pill motion-safe:animate-[masuk-profil_800ms_ease-out_both,denyut-cincin_900ms_ease-out_650ms_1]"><ProfilMenu samping /></span>}
       </div>
     </aside>
   )
