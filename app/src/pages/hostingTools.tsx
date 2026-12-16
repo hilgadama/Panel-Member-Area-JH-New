@@ -11,12 +11,12 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { DataList } from '../components/ui/DataList'
 import { Dialog } from '../components/ui/Dialog'
-import { Field, TextInput } from '../components/ui/Field'
 import { RadioOption } from '../components/ui/RadioOption'
 import { PageSkeleton } from '../components/ui/Skeleton'
 import { useToast } from '../components/ui/Toast'
 import { formatRupiah, formatTanggal } from '../lib/format'
 import { STATUS_TONE } from './Ringkasan'
+import { IsianMigrasi, useFormMigrasi } from './formMigrasi'
 
 export function MigrasiPage() {
   const api = useApi()
@@ -24,13 +24,12 @@ export function MigrasiPage() {
   const toast = useToast()
   const { data: migrations, loading } = useAsync(() => api.listMigrations(), [api], version)
   const [open, setOpen] = useState(false)
-  const [url, setUrl] = useState('')
-  const [error, setError] = useState('')
+  const form = useFormMigrasi()
   if (loading || !migrations) return <PageSkeleton />
-  const close = () => { setOpen(false); setUrl(''); setError('') }
+  const close = () => { setOpen(false); form.reset() }
   const submit = () => {
-    if (!url.trim()) { setError('Isi alamat website lama dulu.'); return }
-    void api.createMigration(url.trim())
+    if (!form.cek()) return
+    void api.createMigration(form.isi.url.trim())
     close()
     toast.show('Permintaan migrasi dikirim')
   }
@@ -40,27 +39,30 @@ export function MigrasiPage() {
       <Card className="grid gap-4 p-2 md:grid-cols-2">
         <IllustrationWell kind="hosting" />
         <ol className="m-0 flex list-none flex-col justify-center gap-3 p-4">
-          {['Kamu kirim alamat website lama dan akses ke hosting lama.', 'Tim kami menyalin file dan database ke server baru.', 'Kamu cek hasilnya, lalu arahkan domain ke Jagoan Hosting.'].map((t, i) => (
+          {['Kamu kirim alamat website lama dan login cPanel-nya.', 'Tim kami menyalin file dan database ke server baru.', 'Kamu cek hasilnya, lalu arahkan domain ke Jagoan Hosting.'].map((t, i) => (
             <li key={t} className="flex items-start gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-pill bg-surface text-caption-strong font-bold tabular-nums">{i + 1}</span><span>{t}</span></li>
           ))}
         </ol>
       </Card>
       <h2 className="mb-3 mt-6 text-title font-semibold">Permintaan migrasi</h2>
-      {migrations.length === 0 ? <p className="rounded-xl border border-line bg-surface px-6 py-8 text-center text-ink-muted">Belum ada permintaan migrasi.</p> : (
-        <DataList<MigrationItem> rows={migrations} label="Permintaan migrasi"
-          columns={[
-            { header: 'Website lama', width: 'minmax(0,2fr)', primary: true, cell: (r) => <span className="block truncate">{r.url}</span> },
-            { header: 'Status', cell: (r) => <Badge tone={r.status === 'selesai' ? 'ok' : r.status === 'diproses' ? 'info' : 'warn'} dot>{{ diterima: 'Diterima', diproses: 'Diproses', selesai: 'Selesai' }[r.status]}</Badge> },
-            { header: 'Dikirim', cell: (r) => <span className="tabular-nums">{formatTanggal(r.createdAt)}</span> },
-          ]} />
-      )}
-      <Dialog open={open} title="Minta migrasi" description="Setelah dikirim, tim kami menghubungimu lewat tiket untuk akses yang diperlukan." onClose={close}
+      <DaftarMigrasi rows={migrations} />
+      <Dialog open={open} title="Minta migrasi" description="Login cPanel dipakai tim kami untuk menyalin file dan database website lamamu." onClose={close}
         footer={<><Button variant="ghost" onClick={close}>Batal</Button><Button variant="primary" onClick={submit}>Kirim permintaan</Button></>}>
-        <Field id="mig-url" label="Alamat website lama" error={error} hint="Contoh: tokolama.com">
-          <TextInput id="mig-url" value={url} invalid={!!error} onChange={(e) => { setUrl(e.target.value); setError('') }} />
-        </Field>
+        <div className="grid gap-4 pb-1 sm:grid-cols-2"><IsianMigrasi form={form} /></div>
       </Dialog>
     </>
+  )
+}
+
+export function DaftarMigrasi({ rows }: { rows: MigrationItem[] }) {
+  if (rows.length === 0) return <p className="rounded-xl border border-line bg-surface px-6 py-8 text-center text-ink-muted">Belum ada permintaan migrasi.</p>
+  return (
+    <DataList<MigrationItem> rows={rows} label="Permintaan migrasi"
+      columns={[
+        { header: 'Website lama', width: 'minmax(0,2fr)', primary: true, cell: (r) => <span className="block truncate">{r.url}</span> },
+        { header: 'Status', cell: (r) => <Badge tone={r.status === 'selesai' ? 'ok' : r.status === 'diproses' ? 'info' : 'warn'} dot>{{ diterima: 'Diterima', diproses: 'Diproses', selesai: 'Selesai' }[r.status]}</Badge> },
+        { header: 'Dikirim', cell: (r) => <span className="tabular-nums">{formatTanggal(r.createdAt)}</span> },
+      ]} />
   )
 }
 

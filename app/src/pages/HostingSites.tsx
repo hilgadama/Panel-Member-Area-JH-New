@@ -93,10 +93,10 @@ export function HostingSites({ hostingId }: { hostingId: string }) {
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative min-w-52 flex-1">
           <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
-          <TextInput type="search" aria-label="Cari website" placeholder="Cari nama, domain, atau jenis" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1) }} className="!rounded-pill !border-line-2 !pl-10 hover:!border-line-strong" />
+          <TextInput type="search" aria-label="Cari website" placeholder="Cari nama, domain, atau jenis" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1) }} className="!pl-10" />
         </div>
         <div className="w-44 max-sm:w-full">
-          <Select aria-label="Filter status website" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }} className="!rounded-pill !border-line-2 hover:!border-line-strong">
+          <Select aria-label="Filter status website" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }}>
             <option value="semua">Semua status</option>
             {Object.entries(SITE_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
           </Select>

@@ -14,8 +14,8 @@ export function SidebarLink({ node, collapsed, pathname }: { node: NavNode; coll
   const Icon = node.icon
   const active = isNodeActive(node, pathname)
   return (
-    <Link to={node.to!} title={node.label} data-nav-item aria-current={active ? 'page' : undefined} className={cn(rowBase, active ? rowActive : rowIdle, collapsed && 'w-10 justify-center px-0')}>
-      <Icon size={18} aria-hidden="true" className="shrink-0" />
+    <Link to={node.to!} title={node.label} data-nav-item aria-current={active ? 'page' : undefined} className={cn(rowBase, active ? rowActive : rowIdle, collapsed && 'h-10 w-10 justify-center px-0')}>
+      <Icon size={22} aria-hidden="true" className="shrink-0" />
       <span className={collapsed ? 'sr-only' : ''}>{node.label}</span>
       {!collapsed && node.badge && <span className="ml-auto rounded-pill bg-sidebar-hover px-2 text-caption-strong font-bold text-sidebar-ink">{node.badge}</span>}
     </Link>
@@ -44,7 +44,7 @@ export function SidebarGroup({ node, open, onToggle, pathname }: { node: NavNode
   return (
     <div className="flex flex-col">
       <button type="button" data-nav-item aria-expanded={open} aria-controls={panel} onClick={click} className={cn(rowBase, hasActive ? rowActive : rowIdle)}>
-        <Icon size={18} aria-hidden="true" className="shrink-0" />
+        <Icon size={22} aria-hidden="true" className="shrink-0" />
         <span>{node.label}</span>
         <ChevronDown size={16} aria-hidden="true" className={cn('shrink-0 transition-transform motion-reduce:transition-none', open ? 'rotate-180' : '', 'ml-auto')} />
       </button>

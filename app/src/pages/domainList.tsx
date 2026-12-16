@@ -78,7 +78,7 @@ function Tabel({ id, title, rows }: { id: string; title: string; rows: DomainIte
       <h2 id={id} className="flex items-center gap-2 px-1 text-title font-semibold">{title}<span className="text-caption-strong font-bold text-ink-muted tabular-nums">{rows.length}</span></h2>
       <DataList<DomainItem> rows={rows} label={title} actionsWidth="7rem"
         columns={[
-          { header: 'Domain', width: 'minmax(0,2fr)', primary: true, cell: (r) => <span className="flex items-center gap-2"><Globe size={16} aria-hidden="true" className="shrink-0 text-ink-muted" /><span className="truncate">{r.name}</span></span> },
+          { header: 'Domain', width: 'minmax(0,2fr)', primary: true, cell: (r) => <span className="flex items-center gap-2"><Globe size={16} aria-hidden="true" className="shrink-0 text-ink-muted" /><span className="truncate">{r.name}</span>{r.type === 'luar' && <Badge tone="neutral">Eksternal</Badge>}</span> },
           { header: 'Status', width: 'minmax(0,1.5fr)', cell: (r) => <Badge tone={STATUS_TONE[r.status]} dot>{r.statusLabel}</Badge> },
           { header: 'Berlaku sampai', cell: (r) => (r.expires ? <span className="tabular-nums">{formatTanggal(r.expires)}</span> : <span className="text-ink-muted">-</span>) },
         ]}
@@ -118,14 +118,12 @@ export function DomainPage() {
   if (data.length === 0) return <DomainKosong />
   const needle = q.trim().toLowerCase()
   const shown = data.filter((d) => d.name.includes(needle) && (status === 'semua' || d.status === status))
-  const dibeli = shown.filter((d) => d.type === 'dibeli')
-  const luar = shown.filter((d) => d.type === 'luar')
   const statuses = [...new Set(data.map((d) => d.status))]
   return (
     <>
-      <PageHeader title="Domain" description="Domain yang kamu beli di Jagoan Hosting dan domain eksternal yang kamu kelola di sini." actions={<TambahDomain onExternal={() => setExt(true)} />} />
+      <PageHeader title="Domain" description="Semua domainmu ada di sini, termasuk domain yang dibeli di tempat lain." actions={<TambahDomain onExternal={() => setExt(true)} />} />
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="flex h-10 min-w-60 flex-1 items-center gap-2 rounded-sm border border-line-strong bg-surface px-3 focus-within:border-brand-500 sm:max-w-sm">
+        <div className="flex h-10 min-w-60 flex-1 items-center gap-2 rounded-pill border border-line bg-surface px-4 focus-within:border-brand-500 sm:max-w-sm">
           <Search size={16} aria-hidden="true" className="text-ink-muted" />
           <label htmlFor="cari-daftar-domain" className="sr-only">Cari domain</label>
           <input id="cari-daftar-domain" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari domain…" className="min-w-0 flex-1 border-0 bg-transparent text-ink outline-none placeholder:text-ink-muted" />
@@ -137,8 +135,7 @@ export function DomainPage() {
         </Select>
       </div>
       <div className="flex flex-col gap-6">
-        {dibeli.length > 0 && <Tabel id="domain-dibeli-h" title="Domain yang Dibeli" rows={dibeli} />}
-        {luar.length > 0 && <Tabel id="domain-luar-h" title="Domain Eksternal" rows={luar} />}
+        {shown.length > 0 && <Tabel id="domain-h" title="Domain" rows={shown} />}
         {shown.length === 0 && <p className="rounded-xl border border-line bg-surface px-6 py-8 text-center text-ink-muted">Tidak ada domain yang cocok. Coba kata lain atau pilih Semua status.</p>}
       </div>
       {ext && <ExternalDialog onClose={() => setExt(false)} />}

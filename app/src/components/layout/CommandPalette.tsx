@@ -35,7 +35,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   return (
     <Dialog open={open} title="Cari" onClose={onClose}>
       <div className="flex flex-col gap-2 pb-2">
-        <div className="flex h-11 items-center gap-2 rounded-sm border border-line-strong px-3 focus-within:border-brand-500">
+        <div className="flex h-11 items-center gap-2 rounded-pill border border-line px-4 focus-within:border-brand-500">
           <Search size={16} aria-hidden="true" className="text-ink-muted" />
           <input role="combobox" aria-label="Cari layanan, domain, atau menu" aria-expanded="true" aria-controls="hasil-cari" aria-activedescendant={results[active] ? `opt-${results[active].id}` : undefined}
             value={q} onChange={(e) => { setQ(e.target.value); setActive(0) }} onKeyDown={onKey} placeholder="Ketik nama menu atau layanan…"

@@ -1,5 +1,6 @@
-import { AlertTriangle, CalendarClock, ChevronDown, MailWarning, FileText, HardDrive, LogIn, Megaphone, ShieldAlert, ShieldCheck, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, ArrowRight, CalendarClock, ChevronDown, ChevronRight, MailWarning, FileText, HardDrive, LogIn, Megaphone, ShieldAlert, type LucideIcon } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import type { Announcement, AttentionItem } from '../api/types'
 import { Badge, type Tone } from '../components/ui/Badge'
 import { LinkButton } from '../components/ui/Button'
@@ -22,11 +23,6 @@ const ATTENTION: Record<AttentionItem['kind'], Pick<Notice, 'tone' | 'icon' | 'c
   'jatuh-tempo': { tone: 'warn', icon: CalendarClock, category: 'Layanan', tag: 'Segera berakhir' },
 }
 export const fromAttention = (a: AttentionItem): Notice => ({ id: a.id, ...ATTENTION[a.kind], title: a.title, body: a.detail, action: { label: a.actionLabel, to: a.href } })
-export const twoFactorNotice = (to: string): Notice => ({
-  id: '2fa', tone: 'brand', icon: ShieldCheck, category: 'Akun', tag: 'Disarankan', title: 'Amankan akun Member Area-mu dengan Verifikasi 2 Langkah',
-  body: 'Selain kata sandi, login juga meminta kode dari aplikasi autentikator di HP-mu. Akunmu tetap aman walau kata sandi bocor.',
-  action: { label: 'Aktifkan sekarang', to },
-})
 export const overdueIcon = AlertTriangle
 
 /** Label di samping panah, berupa pil berwarna: merah untuk yang kritis, jingga untuk peringatan. */
@@ -43,17 +39,18 @@ const VISIBLE = 2
  * Selama belum dibuka, label ikon + teks (mis. "Segera berakhir") ada di kanan, dekat panah, dan judul tebal;
  * setelah dibuka labelnya hilang dan judul meredup, dianggap sudah dibaca.
  */
-export function NoticeStack({ notices }: { notices: Notice[] }) {
+export function NoticeStack({ notices, atas }: { notices: Notice[]; /** Kartu yang disematkan di paling atas daftar dan ikut dihitung di angka merah. */ atas?: ReactNode }) {
   const [open, setOpen] = useState<string | null>(null)
   const [seen, setSeen] = useState<Set<string>>(() => new Set())
   const [more, setMore] = useState(false)
   const uid = useId()
-  if (notices.length === 0) return null
+  if (notices.length === 0 && !atas) return null
   const toggle = (id: string) => { setOpen(open === id ? null : id); setSeen((x) => new Set(x).add(id)) }
   return (
     <section aria-labelledby={`${uid}-h`} className="rounded-xl border border-line bg-surface p-4">
-      <h2 id={`${uid}-h`} className="flex items-center gap-2 px-1 pb-3 text-title font-semibold">Perlu perhatianmu<span aria-hidden="true" className="grid h-6 min-w-6 place-items-center rounded-pill bg-critical px-1.5 text-caption-strong font-bold text-on-brand">{notices.length - seen.size}</span></h2>
+      <h2 id={`${uid}-h`} className="flex items-center gap-2 px-1 pb-3 text-title font-semibold">Ada yang perlu kamu cek<span aria-hidden="true" className="grid h-6 min-w-6 place-items-center rounded-pill bg-critical px-1.5 text-caption-strong font-bold text-on-brand">{notices.length - seen.size + (atas ? 1 : 0)}</span></h2>
       <ul className="flex flex-col gap-2">
+        {atas}
         {(more ? notices : notices.slice(0, VISIBLE)).map((n) => {
           const isOpen = open === n.id
           const fresh = !seen.has(n.id)
@@ -88,7 +85,7 @@ export function NoticeStack({ notices }: { notices: Notice[] }) {
       {notices.length > VISIBLE && (
         <button type="button" aria-expanded={more} onClick={() => setMore(!more)}
           className="mt-2 flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg py-2 text-caption-strong font-bold text-ink-secondary hover:bg-surface-subtle hover:text-ink">
-          {more ? 'Tampilkan lebih sedikit' : `Tampilkan ${notices.length - VISIBLE} pemberitahuan lainnya`}
+          {more ? 'Lihat lebih sedikit' : `Lihat ${notices.length - VISIBLE} lainnya`}
           <ChevronDown size={14} aria-hidden="true" className={cn(more && 'rotate-180')} />
         </button>
       )}
@@ -98,21 +95,44 @@ export function NoticeStack({ notices }: { notices: Notice[] }) {
 
 export const NEWS_TONE: Record<Announcement['badge'], Tone> = { Harga: 'warn', Pemeliharaan: 'info', Lisensi: 'brand', Baru: 'ok', Info: 'neutral' }
 
-/** Kabar dari Jagoan Hosting: perubahan harga, pemeliharaan, lisensi. Ringkas, paling banyak dua. */
+/** Rona latar kabar unggulan, mengikuti jenisnya. */
+const NEWS_GLOW: Record<Announcement['badge'], string> = {
+  Harga: 'from-warning-subtle', Pemeliharaan: 'from-info-subtle', Lisensi: 'from-brand-50', Baru: 'from-success-subtle', Info: 'from-surface-subtle',
+}
+
+/**
+ * Kabar dari Jagoan Hosting. Yang terbaru tampil besar dan bisa dibuka (halaman Pengumuman langsung menampilkan isinya),
+ * satu lagi tampil sebagai baris kecil. Paling banyak dua.
+ */
 export function AnnouncementCard({ items }: { items: Announcement[] }) {
-  const shown = items.slice(0, 2)
-  if (shown.length === 0) return null
+  const [unggulan, lain] = items
+  if (!unggulan) return null
   return (
-    <Card aria-labelledby="news-h" className="p-2">
-      <h2 id="news-h" className="flex items-center gap-2 px-3 pb-1 pt-2 font-semibold"><Megaphone size={16} aria-hidden="true" className="text-brand-500" />Pengumuman</h2>
-      <ul>
-        {shown.map((a) => (
-          <li key={a.id} className="flex flex-col gap-1 rounded-sm px-3 py-2.5">
-            <span className="flex items-center gap-2"><Badge tone={NEWS_TONE[a.badge]}>{a.badge}</Badge><span className="text-caption text-ink-muted">{a.date}</span></span>
-            <b className="font-semibold">{a.title}</b>
-            {a.detail && <span className="text-caption text-ink-muted">{a.detail}</span>}
+    <Card aria-labelledby="news-h" className="flex flex-col gap-2 p-2">
+      <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-2">
+        <h2 id="news-h" className="flex items-center gap-2 font-semibold"><Megaphone size={16} aria-hidden="true" className="text-brand-500" />Kabar dari kami</h2>
+        <Link to="/akun/pengumuman" className="inline-flex items-center gap-1 rounded-sm font-bold text-brand-700 hover:underline">Lihat semua<ArrowRight size={14} aria-hidden="true" /></Link>
+      </div>
+      <ul className="flex flex-col gap-2">
+        <li className={cn('group relative flex flex-col gap-2 rounded-lg border border-line bg-linear-to-br from-0% to-70% to-surface p-4 transition-shadow hover:shadow-item motion-reduce:transition-none', NEWS_GLOW[unggulan.badge])}>
+          <span className="flex items-center gap-2"><Badge tone={NEWS_TONE[unggulan.badge]} className="bg-surface!">{unggulan.badge}</Badge><span className="text-caption text-ink-muted">{unggulan.date}</span></span>
+          <h3 className="text-title font-semibold">{unggulan.title}</h3>
+          {unggulan.detail && <p className="line-clamp-3 text-ink-secondary">{unggulan.detail}</p>}
+          <Link to={`/akun/pengumuman/${unggulan.id}`} className="inline-flex items-center gap-1 self-start rounded-sm font-bold text-brand-700 after:absolute after:inset-0 after:rounded-lg">
+            Baca selengkapnya<ArrowRight size={14} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+          </Link>
+        </li>
+        {lain && (
+          <li>
+            <Link to={`/akun/pengumuman/${lain.id}`} className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-hover motion-reduce:transition-none">
+              <span className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="flex items-center gap-2"><Badge tone={NEWS_TONE[lain.badge]}>{lain.badge}</Badge><span className="text-caption text-ink-muted">{lain.date}</span></span>
+                <b className="line-clamp-2 font-semibold">{lain.title}</b>
+              </span>
+              <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+            </Link>
           </li>
-        ))}
+        )}
       </ul>
     </Card>
   )

@@ -153,7 +153,7 @@ function DomainDialog({ builder, taken, onClose, onInstall }: { builder: Builder
             <Field id="b-sub" label="Nama subdomain" error={err}>
               <div className="flex items-stretch">
                 <TextInput id="b-sub" className="rounded-r-none" value={sub} invalid={!!err} placeholder="tokoku" onChange={(e) => { setSub(e.target.value); setErr('') }} />
-                <span className="flex items-center rounded-r-sm border border-l-0 border-line-strong bg-surface-subtle px-3 text-ink-muted">.jagoanbuilder.id</span>
+                <span className="flex items-center rounded-r-pill border border-l-0 border-line bg-surface-subtle px-3 text-ink-muted">.jagoanbuilder.id</span>
               </div>
             </Field>
           </div>

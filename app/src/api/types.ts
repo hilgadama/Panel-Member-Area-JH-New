@@ -13,7 +13,7 @@ export type Service = {
 export type Invoice = { id: string; number: string; amount: number; dueDate: string; status: 'belum-dibayar' | 'lunas'; description: string; /** Halaman layanan yang dibuka setelah tagihan pesanan baru dibayar. */ opens?: { to: string; label: string } }
 export type Ticket = { id: string; number: string; subject: string; note: string; awaiting: 'pelanggan' | 'cs' | 'selesai'; category: string; message: string }
 export type NewTicket = { subject: string; category: string; message: string }
-export type Announcement = { id: string; badge: 'Harga' | 'Pemeliharaan' | 'Lisensi' | 'Baru' | 'Info'; title: string; detail?: string; date: string }
+export type Announcement = { id: string; badge: 'Harga' | 'Pemeliharaan' | 'Lisensi' | 'Baru' | 'Info'; title: string; detail?: string; /** Isi lengkap untuk halaman detail. */ body?: { judul?: string; teks: string }[]; date: string }
 export type AttentionItem = { id: string; kind: 'ditahan' | 'kuota' | 'ssl' | 'login' | 'dokumen' | 'jatuh-tempo'; title: string; detail: string; actionLabel: string; href: string }
 
 export type HostingSummary = { id: string; /** Nama layanan yang ditampilkan; kosong berarti "Web Hosting". */ serviceName?: string; domain: string; plan: string; priceMonthly: number; dueDate: string | null; status: ServiceStatus; statusLabel: string }

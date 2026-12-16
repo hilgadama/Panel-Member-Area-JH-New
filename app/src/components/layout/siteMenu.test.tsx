@@ -100,6 +100,36 @@ describe('Sidebar: satu level per sidebar', () => {
   })
 })
 
+describe('Menu website: Domain dan Migrasi', () => {
+  it('Domain terbuka jadi Kelola domain dan Redirect; domain bisa ditambah', async () => {
+    app('/hosting/h1/website/ap1')
+    await userEvent.click(await siteNav().findByRole('button', { name: 'Domain' }))
+    expect(siteNav().getByRole('link', { name: 'Redirect' })).toHaveAttribute('href', '/hosting/h1/website/ap1/domain/redirect')
+    await userEvent.click(await screen.findByRole('button', { name: 'Tambah domain' }))
+    await userEvent.type(screen.getByLabelText('Nama domain'), 'batiksekar.id')
+    await userEvent.click(screen.getByRole('button', { name: 'Tambahkan' }))
+    expect(screen.getByRole('button', { name: 'Hapus batiksekar.id' })).toBeInTheDocument()
+  })
+  it('Redirect: tampilan kosong lalu tambah', async () => {
+    app('/hosting/h1/website/ap1/domain/redirect')
+    await userEvent.click(await screen.findByRole('button', { name: 'Tambah redirect' }))
+    await userEvent.type(screen.getByLabelText('Dari alamat'), 'promo')
+    await userEvent.type(screen.getByLabelText('Alihkan ke'), 'https://tokoku.com/diskon')
+    await userEvent.click(screen.getByRole('button', { name: 'Simpan redirect' }))
+    expect(screen.getByRole('button', { name: 'Hapus redirect /promo' })).toBeInTheDocument()
+  })
+  it('Migrasi meminta alamat, username, dan password', async () => {
+    app('/hosting/h1/website/ap1/migrasi')
+    await userEvent.click(await screen.findByRole('button', { name: 'Kirim permintaan' }))
+    expect(screen.getByText('Isi password cPanel dulu.')).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Alamat website lama'), 'tokolama.com')
+    await userEvent.type(screen.getByLabelText('Username cPanel lama'), 'tokolama')
+    await userEvent.type(screen.getByLabelText('Password cPanel lama'), 'contoh-sandi')
+    await userEvent.click(screen.getByRole('button', { name: 'Kirim permintaan' }))
+    expect(await screen.findByRole('row', { name: /tokolama\.com/ })).toHaveTextContent('Diterima')
+  })
+})
+
 describe('Penamaan hosting', () => {
   it('kartu hosting memakai nama layanan, bukan domain, dan File manager hosting menyebut root', async () => {
     app('/hosting/h1')

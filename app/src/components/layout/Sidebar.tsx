@@ -1,11 +1,11 @@
-import { Monitor, Moon, PanelLeft, Sun } from 'lucide-react'
+import { Monitor, Moon, PanelLeft, PanelLeftOpen, Sun } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTheme } from '../../theme/ThemeProvider'
 import { IconButton } from '../ui/IconButton'
 import { Logo } from '../ui/Logo'
 import { cn } from '../ui/cn'
-import { activeGroupId, navGroups } from './nav'
+import { activeGroupId, useNavGroups } from './nav'
 import { SidebarFlyout } from './SidebarFlyout'
 import { SidebarGroup, SidebarLink, rowActive, rowBase, rowIdle } from './SidebarGroup'
 import { ThemeSwitch } from './ThemeSwitch'
@@ -14,6 +14,7 @@ import { ThemeSwitch } from './ThemeSwitch'
 export function Sidebar({ collapsed: pinned, peek = false, onToggle }: { collapsed: boolean; peek?: boolean; onToggle: () => void }) {
   const collapsed = pinned && !peek
   const { pathname } = useLocation()
+  const navGroups = useNavGroups()
   const { mode, setMode } = useTheme()
   const [openId, setOpenId] = useState<string | undefined>(() => activeGroupId(pathname))
   const navRef = useRef<HTMLElement>(null)
@@ -33,13 +34,16 @@ export function Sidebar({ collapsed: pinned, peek = false, onToggle }: { collaps
   }
 
   return (
-    <aside data-collapsed={collapsed} className={cn('hidden h-full flex-none flex-col gap-1 overflow-y-auto p-3 text-sidebar-ink transition-[width] motion-reduce:transition-none md:flex', collapsed ? 'w-14 px-2' : 'w-60')}>
+    <aside data-collapsed={collapsed} className={cn('hidden h-full flex-none flex-col gap-1 overflow-y-auto p-3 text-sidebar-ink transition-[width] motion-reduce:transition-none md:flex', collapsed ? 'w-16 px-3' : 'w-60')}>
       <div className={cn('mb-2 flex items-center gap-2', collapsed ? 'flex-col' : 'h-10 justify-between pl-1')}>
         <Link to="/" aria-label="Jagoan Hosting, ke Beranda" className="flex items-center">
           {collapsed ? <Logo variant="mark" className="size-8 rounded-xs" /> : <Logo variant="dark" className="h-6 w-auto" />}
         </Link>
-        <IconButton label={pinned ? 'Buka sidebar' : 'Ringkas sidebar'} icon={PanelLeft} onClick={onToggle} aria-expanded={!pinned}
-          className="text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink" />
+        {/* Saat diringkas tombolnya disembunyikan; muncul saat di-hover (melebar) atau saat difokus lewat keyboard. */}
+        <div className={collapsed ? 'sr-only has-[:focus-visible]:not-sr-only' : undefined}>
+          <IconButton label={pinned ? 'Buka sidebar' : 'Ringkas sidebar'} icon={pinned ? PanelLeftOpen : PanelLeft} onClick={onToggle} aria-expanded={!pinned}
+            className="text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink" />
+        </div>
       </div>
 
       <nav ref={navRef} aria-label="Menu utama" onKeyDown={onKey} className="flex flex-1 flex-col gap-0.5">

@@ -19,20 +19,20 @@ export function Field({ id, label, optional, error, hint, children, className }:
   )
 }
 
-const control = 'h-10 w-full rounded-sm border bg-surface px-3.5 text-ink placeholder:text-ink-muted focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-50 max-md:h-12 max-md:text-input-mobile'
+const control = 'h-10 w-full rounded-pill border bg-surface px-4 text-ink placeholder:text-ink-muted focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-50 max-md:h-12 max-md:text-input-mobile'
 
 export function TextInput({ invalid, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }) {
-  return <input aria-invalid={invalid || undefined} className={cn(control, invalid ? 'border-critical' : 'border-line-strong', className)} {...rest} />
+  return <input aria-invalid={invalid || undefined} className={cn(control, invalid ? 'border-critical' : 'border-line', className)} {...rest} />
 }
 
 export function TextArea({ invalid, className, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement> & { invalid?: boolean }) {
-  return <textarea aria-invalid={invalid || undefined} className={cn(control, 'h-auto min-h-24 py-2.5', invalid ? 'border-critical' : 'border-line-strong', className)} {...rest} />
+  return <textarea aria-invalid={invalid || undefined} className={cn(control, 'h-auto min-h-24 !rounded-md py-2.5', invalid ? 'border-critical' : 'border-line', className)} {...rest} />
 }
 
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <div className="relative">
-      <select className={cn(control, 'cursor-pointer appearance-none pr-9 border-line-strong', className)} {...rest}>{children}</select>
+      <select className={cn(control, 'cursor-pointer appearance-none pr-9 border-line', className)} {...rest}>{children}</select>
       <ChevronDown aria-hidden="true" size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted" />
     </div>
   )

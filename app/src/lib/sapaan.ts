@@ -15,7 +15,7 @@ export function sapaanAktif(d: Date, nama: string, todo: number) {
     `Senang ketemu lagi, ${nama}`,
     `Hai ${nama}, semoga harimu lancar`,
     `${salam}, ${nama}. Semangat ya`,
-    `Kembali lagi, ${nama}`,
+    `Hai ${nama}, ada yang bisa dibantu?`,
   ][dayOfYear(d) % 7]
   const sub = todo > 0 ? `Ada ${todo} hal yang perlu kamu urus. Selebihnya aman, layananmu berjalan normal.` : 'Semua layananmu aman dan berjalan normal. Tinggal santai.'
   return { judul, sub }

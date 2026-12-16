@@ -41,9 +41,47 @@
 @keyframes sc-dash { to { stroke-dashoffset: -24; } }
 @keyframes sc-needle { from { transform: rotate(-70deg); } 60% { transform: rotate(62deg); } to { transform: rotate(55deg); } }
 
+/* Pengumuman: isi muncul dari kanan, dan memudar saat ganti pengumuman. */
+@keyframes kabar-masuk { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes kabar-pudar { from { opacity: 0; } to { opacity: 1; } }
+
 /* Titik mengetik di tombol chat (ChatWidget) */
 .chat-fab .chat-dot { transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: no-preference) {
   .chat-fab:hover .chat-dot { animation: chat-dot 0.9s ease-in-out infinite; }
 }
 @keyframes chat-dot { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-2.5px); } }
+
+/* Mengelola akun orang lain sebagai Pengelola: tautan yang berujung pembayaran disembunyikan. */
+[data-peran='pengelola'] :is(a[href^='/akun/tagihan'], a[href$='/perpanjang'], a[href*='/perpanjang?'], a[href*='early-renewal'], a[href$='/beli'], a[href*='/beli?'], a[href^='/domain/daftar'], a[href^='/domain/transfer'], a[href^='/pilih-paket'], a[href^='/buat-website']) {
+  display: none;
+}
+
+/* Item menu popup: latar oranye transparan, teks bergeser sedikit ke kanan saat di-hover. */
+[role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'] {
+  transition: padding-left 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+}
+[role='menuitem']:hover, [role='menuitemradio']:hover, [role='menuitemcheckbox']:hover {
+  background-color: color-mix(in oklab, var(--color-brand-500) 12%, transparent);
+  padding-left: calc(0.625rem + 2px);
+}
+:is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox']):not([class*='text-critical']):hover { color: var(--color-brand-700); }
+@media (prefers-reduced-motion: reduce) {
+  [role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'] { transition: none; }
+  [role='menuitem']:hover, [role='menuitemradio']:hover, [role='menuitemcheckbox']:hover { padding-left: 0.625rem; }
+}
+
+/* Kartu mengambang di halaman masuk. */
+@keyframes melayang { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes isi-slide { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Panel visual halaman masuk: dasar #282828 dengan cahaya oranye. */
+.panel-gelap {
+  background:
+    radial-gradient(110% 65% at 0% 112%, rgb(236 101 42 / 0.8), transparent 65%),
+    radial-gradient(80% 55% at 100% -8%, rgb(124 77 214 / 0.55), transparent 68%),
+    radial-gradient(70% 45% at 100% 100%, rgb(37 65 150 / 0.6), transparent 70%),
+    #282828;
+}
+@keyframes putar { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes kedip { 0%, 100% { opacity: 0.15; transform: scale(0.8); } 50% { opacity: 0.9; transform: scale(1.3); } }

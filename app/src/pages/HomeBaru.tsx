@@ -57,7 +57,7 @@ export function HomeBaru({ firstName }: { firstName: string }) {
           <ProductCard tone="info" kind="domain" tag="Mulai dari sini" title="Amankan nama bisnismu" text="Nama yang bagus cepat diambil orang. Kunci sekarang, pakai untuk website dan email yang kelihatan profesional.">
             <form onSubmit={search} className="mt-auto flex flex-col gap-2 pt-3">
               <Field id="cari-domain" label="Nama domain" className="[&>label]:sr-only">
-                <div className="flex h-10 items-center gap-2 rounded-sm border border-line-strong bg-surface pl-3 pr-1 focus-within:border-brand-500 max-md:h-12">
+                <div className="flex h-10 items-center gap-2 rounded-pill border border-line bg-surface pl-4 pr-1 focus-within:border-brand-500 max-md:h-12">
                   <Search size={16} aria-hidden="true" className="text-ink-muted" />
                   <TextInput id="cari-domain" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ketik nama domain…" className="h-full min-w-0 flex-1 border-0 bg-transparent px-0 focus:ring-0" />
                   <Button type="submit" variant="secondary" size="sm">Cari</Button>

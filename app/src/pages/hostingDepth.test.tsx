@@ -64,7 +64,7 @@ describe('Backup, pengaturan, database', () => {
   })
   it('Database: Buka phpMyAdmin menampilkan toast contoh', async () => {
     app('/hosting/h1/database')
-    await screen.findByText('tokobatik_wp')
+    await screen.findByRole('table', { name: 'Daftar database MySQL' })
     await userEvent.click(screen.getByRole('button', { name: 'Buka phpMyAdmin' }))
     expect(await screen.findByText('phpMyAdmin dibuka di tab baru (contoh)')).toBeInTheDocument()
   })
@@ -134,6 +134,8 @@ describe('Migrasi dan Perpanjang', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Minta migrasi' }))
     const dlg = await screen.findByRole('dialog', { name: 'Minta migrasi' })
     await userEvent.type(within(dlg).getByLabelText('Alamat website lama'), 'tokolama.com')
+    await userEvent.type(within(dlg).getByLabelText('Username cPanel lama'), 'tokolama')
+    await userEvent.type(within(dlg).getByLabelText('Password cPanel lama'), 'contoh-sandi')
     await userEvent.click(within(dlg).getByRole('button', { name: 'Kirim permintaan' }))
     const row = await screen.findByRole('row', { name: /tokolama\.com/ })
     expect(row).toHaveTextContent('Diterima')

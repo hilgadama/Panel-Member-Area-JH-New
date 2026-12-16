@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useApi } from '../api/ApiProvider'
 import { useAsync } from '../api/useAsync'
 import { PageHeader } from '../components/layout/Page'
-import { Card, CardHeader } from '../components/ui/Card'
+import { Card } from '../components/ui/Card'
 import { IconButton } from '../components/ui/IconButton'
 import { PageSkeleton } from '../components/ui/Skeleton'
 import { Switch } from '../components/ui/Switch'
@@ -28,8 +28,8 @@ export function NotifikasiPage() {
   if (loading) return <PageSkeleton />
   return (
     <>
-      <PageHeader title="Notifikasi" description="Pilih kabar apa saja yang ingin kamu terima." />
-      <Card aria-label="Pengaturan notifikasi" className="max-w-2xl">
+      <PageHeader title="Pengaturan notifikasi" description="Pilih kabar apa saja yang ingin kamu terima." />
+      <Card aria-label="Pengaturan notifikasi">
         {NOTIFS.map((n) => (
           <div key={n.id} className="flex items-center gap-4 row-line px-6 py-4">
             <div className="min-w-0 flex-1"><b className="font-semibold">{n.label}</b><p className="text-ink-muted">{n.text}</p></div>
@@ -45,7 +45,6 @@ const LINK = 'https://www.jagoanhosting.com/ref/dorothy'
 
 export function AfiliasiPage() {
   const api = useApi()
-  const toast = useToast()
   const { loading } = useAsync(() => api.getCustomer(), [api])
   if (loading) return <PageSkeleton />
   const stats = [
@@ -59,9 +58,20 @@ export function AfiliasiPage() {
       <div className="grid gap-4 sm:grid-cols-3">
         {stats.map((s) => <div key={s.label} className="rounded-xl border border-line bg-surface p-5"><p className="text-caption text-ink-secondary">{s.label}</p><p className="text-heading font-bold tabular-nums">{s.value}</p></div>)}
       </div>
-      <Card aria-labelledby="ref-h" className="mt-4 max-w-2xl">
-        <CardHeader id="ref-h" title="Tautan rujukanmu" description="Bagikan tautan ini. Komisi dihitung dari pembelian pertama orang yang mendaftar lewat tautanmu." />
-        <div className="flex items-center gap-2 px-5 pb-5">
+    </>
+  )
+}
+
+export function TautanRujukanPage() {
+  const api = useApi()
+  const toast = useToast()
+  const { loading } = useAsync(() => api.getCustomer(), [api])
+  if (loading) return <PageSkeleton />
+  return (
+    <>
+      <PageHeader title="Tautan rujukan" description="Bagikan tautan ini. Komisi dihitung dari pembelian pertama orang yang mendaftar lewat tautanmu." />
+      <Card aria-label="Tautan rujukanmu">
+        <div className="flex items-center gap-2 p-5">
           <code className="min-w-0 flex-1 truncate rounded-sm border border-line bg-surface-subtle px-3 py-2 font-mono text-mono">{LINK}</code>
           <IconButton label="Salin tautan" icon={Copy} variant="secondary" onClick={() => { void navigator.clipboard?.writeText(LINK); toast.show('Tautan disalin') }} />
         </div>

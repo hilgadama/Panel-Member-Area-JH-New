@@ -1,6 +1,7 @@
-import { Cpu, Globe, Home, Mail, Plug, Puzzle, Server, Sparkles, type LucideIcon } from 'lucide-react'
+import { Cpu, Globe, HardDrive, Home, Mail, Plug, Puzzle, Server, Sparkles, type LucideIcon } from 'lucide-react'
 import { useApi, useApiContext } from '../../api/ApiProvider'
 import { useAsync } from '../../api/useAsync'
+import { useMengelola } from '../../lib/akses'
 
 export type CountKey = 'hosting' | 'domain' | 'email' | 'tiket' | 'tagihan'
 export type NavChild = { id: string; label: string; to?: string; action?: 'chat'; end?: boolean; match?: (pathname: string) => boolean }
@@ -15,7 +16,7 @@ export const navGroups: NavGroup[] = [
       { id: 'beranda', label: 'Beranda', to: '/', icon: Home, end: true },
       {
         id: 'hosting', label: 'Website dan Aplikasi', icon: Server, to: '/hosting', toLabel: 'Hosting saya', hideSelf: true,
-        match: (p) => p === '/hosting' || (p.startsWith('/hosting/') && !/^\/hosting\/(migrasi)(\/|$)/.test(p)),
+        match: (p) => p === '/hosting' || (p.startsWith('/hosting/') && !/^\/hosting\/(migrasi|daftar)(\/|$)/.test(p)),
         children: [
           { id: 'website-cms', label: 'Website Siap Pakai', to: '/website/cms' },
           { id: 'website-aplikasi', label: 'Aplikasi & Tools', to: '/website/aplikasi' },
@@ -23,6 +24,7 @@ export const navGroups: NavGroup[] = [
           { id: 'hosting-migrasi', label: 'Migrasi', to: '/hosting/migrasi' },
         ],
       },
+      { id: 'hosting-aktif', label: 'Hosting', to: '/hosting/daftar', icon: HardDrive },
       {
         id: 'domain', label: 'Domain', icon: Globe, to: '/domain', toLabel: 'Domain saya',
         match: (p) => p === '/domain' || (p.startsWith('/domain/') && !/^\/domain\/(daftar|transfer)(\/|$)/.test(p)),
@@ -39,6 +41,23 @@ export const navGroups: NavGroup[] = [
     ],
   },
 ]
+
+/** Menu utama untuk yang sedang masuk. Saat mengelola akun orang lain, hanya layanan yang dibagikan yang tampil. */
+export function useNavGroups(): NavGroup[] {
+  const akses = useMengelola()
+  const api = useApi()
+  const { data: services } = useAsync(() => api.listServices(), [api])
+  if (!akses) return navGroups
+  const boleh = new Set((services ?? []).filter((s) => akses.layanan === 'semua' || akses.layanan.includes(s.id)).map((s) => s.kind as string))
+  const admin = akses.peran === 'admin'
+  const jenis: Record<string, string> = { hosting: 'web', 'hosting-aktif': 'web', domain: 'domain', vps: 'vps', email: 'mail' }
+  return navGroups.map((g) => ({ ...g, items: g.items.flatMap((n): NavNode[] => {
+    if (n.id === 'beranda') return [n]
+    if (n.id === 'ai-builder' || n.id === 'addon') return admin && akses.layanan === 'semua' ? [n] : []
+    if (!boleh.has(jenis[n.id] ?? '')) return []
+    return [admin || !n.children ? n : { ...n, children: undefined, hideSelf: false }]
+  }) }))
+}
 
 export function isChildActive(child: NavChild, pathname: string): boolean {
   if (!child.to) return false

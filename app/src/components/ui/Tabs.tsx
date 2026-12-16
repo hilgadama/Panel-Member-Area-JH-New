@@ -2,17 +2,17 @@ import { cn } from './cn'
 
 type Tab = { id: string; label: string; count?: number }
 
-/** Tab teks: pilihan aktif diberi latar oranye lembut, tanpa garis bawah. Hitungan jadi lencana kecil. */
+/** Tab teks: pilihan aktif berlatar gelap penuh, yang lain polos. Hitungan ditulis kecil di samping nama. */
 export function UnderlineTabs({ tabs, value, onChange, label }: { tabs: Tab[]; value: string; onChange: (id: string) => void; label?: string }) {
   return (
-    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto">
+    <div role="tablist" aria-label={label} className="flex gap-1.5 overflow-x-auto py-0.5">
       {tabs.map((t) => {
         const on = t.id === value
         return (
           <button key={t.id} type="button" role="tab" aria-selected={on} aria-label={t.count !== undefined ? `${t.label} ${t.count}` : undefined} onClick={() => onChange(t.id)}
-            className={cn('inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-sm px-3.5 font-semibold transition-colors duration-150 motion-reduce:transition-none', on ? 'bg-brand-50 text-brand-700' : 'text-ink-muted hover:bg-hover hover:text-ink')}>
+            className={cn('inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-pill px-4 font-semibold transition-colors duration-150 motion-reduce:transition-none', on ? 'bg-card-dark text-on-card-dark shadow-raised' : 'text-ink-muted hover:bg-hover hover:text-ink')}>
             {t.label}
-            {t.count !== undefined && <span className={cn('grid h-5 min-w-5 place-items-center rounded-pill px-1.5 text-caption-strong font-bold tabular-nums', on ? 'bg-brand-500 text-on-brand' : 'bg-hover text-ink-secondary')}>{t.count}</span>}
+            {t.count !== undefined && <span className={cn('text-caption-strong font-bold tabular-nums', on ? 'text-on-card-dark/70' : 'text-ink-muted')}>{t.count}</span>}
           </button>
         )
       })}

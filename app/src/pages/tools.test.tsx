@@ -15,6 +15,8 @@ describe('Hosting: Migrasi dan Perpanjang', () => {
     await userEvent.click(within(dlg).getByRole('button', { name: 'Kirim permintaan' }))
     expect(within(dlg).getByText('Isi alamat website lama dulu.')).toBeInTheDocument()
     await userEvent.type(within(dlg).getByLabelText('Alamat website lama'), 'tokolama.com')
+    await userEvent.type(within(dlg).getByLabelText('Username cPanel lama'), 'tokolama')
+    await userEvent.type(within(dlg).getByLabelText('Password cPanel lama'), 'contoh-sandi')
     await userEvent.click(within(dlg).getByRole('button', { name: 'Kirim permintaan' }))
     expect(await screen.findByText('Permintaan migrasi dikirim')).toBeInTheDocument()
   })
@@ -34,6 +36,6 @@ describe('Hosting: Migrasi dan Perpanjang', () => {
 describe('Domain: Daftar, Transfer, Eksternal, Early renewal', () => {
   it('/domain/eksternal diarahkan ke daftar domain', async () => {
     app('/domain/eksternal')
-    expect(await screen.findByRole('table', { name: 'Domain Eksternal' })).toBeInTheDocument()
+    expect(await screen.findByRole('table', { name: 'Domain' })).toBeInTheDocument()
   })
 })

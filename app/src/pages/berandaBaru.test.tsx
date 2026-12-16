@@ -30,7 +30,7 @@ describe('Beranda pelanggan aktif: promo bergantian', () => {
     expect(promo).toHaveTextContent('28 hari 23:59:59')
     // Ada tagihan lewat jatuh tempo dengan tombol Bayar sekarang (merah, di dalam accordion), jadi tombol promo turun jadi secondary.
     expect(within(promo).getByRole('link', { name: /Lihat paket promo/ })).toHaveAttribute('data-variant', 'secondary')
-    await userEvent.click(screen.getByRole('button', { name: /^2 tagihan sudah lewat jatuh tempo/ }))
+    await userEvent.click(screen.getByRole('button', { name: /^2 tagihanmu sudah lewat jatuh tempo/ }))
     expect(screen.getByRole('link', { name: 'Bayar sekarang' })).toHaveAttribute('data-variant', 'danger')
     expect(document.querySelectorAll('main [data-variant="primary"]').length).toBeLessThanOrEqual(1)
   })
