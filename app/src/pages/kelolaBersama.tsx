@@ -1,28 +1,99 @@
-import { Check, Lock, X } from 'lucide-react'
+import { Check, Lock, LogOut, X } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApi } from '../api/ApiProvider'
 import { useAsync } from '../api/useAsync'
 import { PageHeader } from '../components/layout/Page'
-import { Button, LinkButton } from '../components/ui/Button'
+import { LinkButton } from '../components/ui/Button'
 import { Card, CardHeader } from '../components/ui/Card'
+import { cn } from '../components/ui/cn'
 import { PageSkeleton } from '../components/ui/Skeleton'
-import { PERAN, setAkses, useAkses, useMengelola, type Akses } from '../lib/akses'
+import { inisial, PERAN, setAkses, useAkses, useMengelola, type Akses } from '../lib/akses'
 import { formatRupiah } from '../lib/format'
 import { Ringkasan } from './Ringkasan'
 
-/** Strip di atas setiap halaman selama mengelola akun orang lain. */
-export function StripKelola() {
+const KUNCI_MASUK = 'jh-kelola-masuk'
+
+/** Layar singkat saat baru masuk ke akun orang lain; tidak diulang saat halaman dimuat ulang. */
+function TransisiMasuk({ id, nama }: { id: string; nama: string }) {
+  const [tampil, setTampil] = useState(() => sessionStorage.getItem(KUNCI_MASUK) !== id)
+  useEffect(() => {
+    if (!tampil) return
+    sessionStorage.setItem(KUNCI_MASUK, id)
+    const t = window.setTimeout(() => setTampil(false), 1400)
+    return () => window.clearTimeout(t)
+  }, [id, tampil])
+  if (!tampil) return null
+  return (
+    <div role="status" className="layar-masuk pointer-events-none fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-canvas">
+      <span aria-hidden="true" className="grid size-20 place-items-center rounded-pill bg-brand-500 text-page font-bold text-on-brand shadow-overlay motion-safe:animate-[masuk-profil_800ms_ease-out_both]">{inisial(nama)}</span>
+      <p className="text-title font-semibold">Masuk ke akun {nama}…</p>
+    </div>
+  )
+}
+
+/** Penanda melayang: hover atau fokus untuk mengintip, klik untuk menahannya tetap terbuka. */
+function Pulau({ children }: { children: (buka: boolean, alih: () => void) => ReactNode }) {
+  const [intip, setIntip] = useState(false)
+  const [tahan, setTahan] = useState(false)
+  return (
+    <div role="region" aria-label="Akun yang dikelola" onPointerEnter={(e) => e.pointerType === 'mouse' && setIntip(true)} onPointerLeave={() => setIntip(false)}
+      onFocus={(e) => e.target.matches(':focus-visible') && setIntip(true)} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setIntip(false)}
+      onKeyDown={(e) => { if (e.key === 'Escape') { setTahan(false); setIntip(false) } }}
+      className={cn('fixed left-1/2 top-0 z-40 w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 motion-safe:animate-[turun_600ms_cubic-bezier(0.2,0.9,0.3,1.3)_both]', (intip || tahan) && 'pt-2')}>
+      {/* Tertutup: tab tipis di tepi atas. Jarak pt-2 ikut jadi area hover supaya tidak berkedip saat terbuka. */}
+      <div className={cn('flex items-center text-sidebar-ink', (intip || tahan) && 'rounded-pill bg-sidebar p-1 shadow-overlay')}>
+        {children(intip || tahan, () => { setTahan((t) => !t); setIntip(false) })}
+      </div>
+    </div>
+  )
+}
+
+/** Mode kelola akun: bingkai di sekeliling layar dan bilah melayang di tengah atas, supaya terasa sedang berada di akun orang lain. */
+export function ModeKelola() {
   const a = useMengelola()
   const { diterima } = useAkses()
   const api = useApi()
   const navigate = useNavigate()
   const { data: me } = useAsync(() => api.getCustomer(), [api])
+  useEffect(() => { if (!a) sessionStorage.removeItem(KUNCI_MASUK) }, [a])
   if (!a) return null
+  const pemilik = a.pemilik ?? me?.name ?? ''
+  const panggilan = pemilik.split(/[@ ]/)[0]
+  const keluar = () => {
+    sessionStorage.removeItem(KUNCI_MASUK)
+    setAkses(() => ({ mengelola: null }))
+    navigate('/akun/bagikan', { state: { tab: a.pemilik || diterima.includes(a.id) ? 'kelola' : 'undang' } })
+  }
   return (
-    <div role="region" aria-label="Akun yang dikelola" className="flex flex-wrap items-center justify-between gap-2 border-b border-info-border bg-info-subtle px-4 py-2 md:h-12 md:flex-nowrap md:py-0 md:px-6">
-      <p>Mengelola akun <b>{a.pemilik ?? me?.name}</b> · masuk sebagai {a.email || me?.email} ({PERAN[a.peran].label})</p>
-      <Button size="sm" variant="secondary" onClick={() => { setAkses(() => ({ mengelola: null })); navigate('/akun/bagikan', { state: { tab: a.pemilik || diterima.includes(a.id) ? 'kelola' : 'undang' } }) }}>Keluar dari akun ini</Button>
-    </div>
+    <>
+      <div aria-hidden="true" className="bingkai-kelola pointer-events-none fixed inset-0 z-40" />
+      <Pulau>
+        {(buka, alih) => (
+          <>
+            <button type="button" aria-expanded={buka} aria-label={`Detail akun ${pemilik}`} onClick={alih}
+              className={cn('flex shrink-0 cursor-pointer items-center border-0', buka ? 'h-9 rounded-pill bg-transparent p-0' : 'h-4.5 rounded-b-sm bg-brand-500 px-3.5 text-caption font-bold leading-none text-on-brand')}>
+              {buka
+                ? <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-pill bg-brand-500 text-caption-strong font-bold text-on-brand">{inisial(pemilik)}</span>
+                : <span className="whitespace-nowrap capitalize">Akun {panggilan}</span>}
+            </button>
+            {/* Lebar kolom dianimasikan dari 0 ke isi, supaya pilnya melebar halus. */}
+            <div inert={!buka} className={cn('grid min-w-0 transition-[grid-template-columns,opacity] duration-300 ease-out motion-reduce:transition-none', buka ? 'grid-cols-[1fr] opacity-100' : 'h-0 grid-cols-[0fr] opacity-0')}>
+              <div className="flex min-w-0 items-center gap-4 overflow-hidden">
+                <p className="min-w-0 whitespace-nowrap pl-2 leading-tight">
+                  <span className="block truncate">Mengelola akun <b>{pemilik}</b></span>
+                  <span className="block truncate text-caption text-sidebar-muted">Masuk sebagai {a.email || me?.email} ({PERAN[a.peran].label})</span>
+                </p>
+                <button type="button" onClick={keluar} aria-label="Keluar dari akun ini" className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-pill border-0 bg-brand-500 px-4 font-bold text-on-brand hover:bg-brand-600">
+                  <LogOut size={16} aria-hidden="true" />Keluar<span className="max-sm:hidden"> akun</span>
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+      </Pulau>
+      <TransisiMasuk key={a.id} id={a.id} nama={pemilik || 'akun'} />
+    </>
   )
 }
 

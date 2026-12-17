@@ -1,3 +1,4 @@
+import { cn } from '../ui/cn'
 import { useEffect, useState, type ReactNode } from 'react'
 import { BottomNav } from './BottomNav'
 import { ChatProvider, ChatWidget } from './ChatWidget'
@@ -21,16 +22,16 @@ export function AppShell({ crumbs, subnav, mobileNav, peran, strip, children }: 
   }, [])
   return (
     <ChatProvider>
-    <div data-peran={peran} style={{ '--strip-h': strip ? '3rem' : '0px' } as React.CSSProperties} className="flex min-h-dvh flex-col bg-canvas text-ink">
+    <div data-peran={peran} className="flex min-h-dvh flex-col bg-canvas text-ink">
       <a href="#konten" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-sm focus:bg-surface focus:px-3 focus:py-2">Lewati ke konten</a>
-      {strip && <div className="sticky top-0 z-40">{strip}</div>}
+      {strip}
       <div className="flex min-w-0 flex-1">
       {/* Satu kartu gelap melayang: rail menu utama dan, bila ada, menu kedua menempel di sebelahnya tanpa sambungan putih. */}
-      <div className="sticky top-(--strip-h) z-30 hidden h-[calc(100dvh-var(--strip-h))] flex-none p-3 pr-0 md:block">
+      <div className="sticky top-0 z-30 hidden h-dvh flex-none p-3 pr-0 md:block">
         <div className="flex h-full rounded-xl bg-sidebar text-sidebar-ink">
           {/* Rail yang diringkas membuka sementara (melayang di atas menu kedua) saat kursor di atasnya, lalu menutup lagi saat kursor keluar. */}
-          <div className={collapsed ? 'relative w-16 flex-none' : 'contents'} onMouseEnter={() => setPeek(true)} onMouseLeave={() => setPeek(false)}>
-            <div className={collapsed && peek ? 'absolute inset-y-0 left-0 z-30 rounded-xl bg-sidebar shadow-overlay' : 'contents'}>
+          <div className={cn('relative flex-none transition-[width] duration-300 ease-out motion-reduce:transition-none', collapsed ? 'w-16' : 'w-60')} onMouseEnter={() => setPeek(true)} onMouseLeave={() => setPeek(false)}>
+            <div className={collapsed && peek ? 'absolute inset-y-0 left-0 z-30 flex rounded-xl bg-sidebar shadow-overlay' : 'flex h-full'}>
               <Sidebar collapsed={collapsed} peek={peek} onToggle={() => { setPeek(false); setOverride(!collapsed) }} />
             </div>
           </div>

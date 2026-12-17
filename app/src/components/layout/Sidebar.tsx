@@ -37,8 +37,8 @@ export function Sidebar({ collapsed: pinned, peek = false, onToggle }: { collaps
   }
 
   return (
-    <aside data-collapsed={collapsed} className={cn('hidden h-full flex-none flex-col gap-1 overflow-y-auto p-3 text-sidebar-ink transition-[width] motion-reduce:transition-none md:flex', collapsed ? 'w-16 px-3' : 'w-60')}>
-      <div className={cn('mb-2 flex items-center gap-2', collapsed ? 'flex-col' : 'h-10 justify-between pl-1')}>
+    <aside data-collapsed={collapsed} className={cn('hidden h-full flex-none flex-col gap-1 overflow-y-auto overflow-x-hidden p-3 text-sidebar-ink transition-[width] duration-300 ease-out motion-reduce:transition-none md:flex', collapsed ? 'w-16 items-center' : 'w-60')}>
+      <div className={cn('mb-2 flex items-center gap-2', collapsed ? 'min-h-10 flex-col justify-center' : 'h-10 justify-between pl-1')}>
         <Link to="/" aria-label="Jagoan Hosting, ke Beranda" className="flex items-center">
           {collapsed ? <Logo variant="mark" className="size-8 rounded-xs" /> : <Logo variant="dark" className="h-6 w-auto" />}
         </Link>
@@ -49,9 +49,9 @@ export function Sidebar({ collapsed: pinned, peek = false, onToggle }: { collaps
         </div>
       </div>
 
-      <nav ref={navRef} aria-label="Menu utama" onKeyDown={onKey} className="flex flex-1 flex-col gap-0.5">
+      <nav ref={navRef} aria-label="Menu utama" onKeyDown={onKey} className={cn('flex flex-1 flex-col gap-0.5', collapsed && 'w-10 items-center')}>
         {navGroups.map((g, gi) => (
-          <div key={gi} className="flex flex-col gap-0.5">
+          <div key={gi} className={cn('flex flex-col gap-0.5', collapsed && 'items-center')}>
             {g.label && (collapsed ? <div role="separator" className="mx-1.5 my-2.5 h-px bg-sidebar-child" /> : <div className="px-3 pb-1.5 pt-4 text-caption-strong font-semibold text-sidebar-muted">{g.label}</div>)}
             {g.items.map((n) => collapsed
               ? (n.children ? <SidebarFlyout key={n.id} node={n} pathname={pathname} /> : <SidebarLink key={n.id} node={n} pathname={pathname} collapsed />)
@@ -62,7 +62,7 @@ export function Sidebar({ collapsed: pinned, peek = false, onToggle }: { collaps
         ))}
       </nav>
 
-      <div className={cn('mt-2 flex items-center gap-2 border-t border-sidebar-child pt-3', collapsed ? 'flex-col' : 'justify-between pl-1')}>
+      <div className={cn('mt-2 flex items-center gap-2 border-t border-sidebar-child pt-3', collapsed ? 'w-10 flex-col' : 'justify-between pl-1')}>
         {collapsed
           ? <IconButton label={`Tema: ${mode}. Klik untuk ganti ke ${next}`} icon={ThemeIcon} onClick={() => setMode(next)} className="text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink" />
           : <ThemeSwitch onDark />}

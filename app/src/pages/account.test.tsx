@@ -365,13 +365,16 @@ describe('Bagikan akses dan banner 2FA', () => {
 })
 
 describe('halaman hosting', () => {
-  it('menampilkan hosting aktif saja dengan paket, domain, dan tombol Kelola', async () => {
+  it('menampilkan hosting yang masih jalan dengan paket, status, dan tombol Kelola', async () => {
     renderApp(<AppRoutes />, { route: '/hosting/daftar' })
     expect(await screen.findByRole('heading', { name: 'Hosting' })).toBeInTheDocument()
     const tabel = screen.getByRole('table', { name: 'Hosting aktif' })
     expect(within(tabel).getByText('tokobatiksekar.com')).toBeInTheDocument()
-    expect(within(tabel).queryByText('rumahkopisekar.id')).not.toBeInTheDocument()
-    expect(within(tabel).getAllByRole('link', { name: /Kelola hosting/ })).toHaveLength(2)
+    expect(within(tabel).getByText('rumahkopisekar.id')).toBeInTheDocument()
+    expect(within(tabel).getByText('Agentic Hosting - Superstar')).toBeInTheDocument()
+    expect(within(tabel).getByText('Akan terminated')).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Menu hosting' })).toBeNull()
+    expect(within(tabel).getAllByRole('link', { name: /Kelola hosting/ })).toHaveLength(3)
     expect(screen.getByRole('link', { name: /Beli hosting baru/ })).toHaveAttribute('href', '/hosting/beli')
   })
 })

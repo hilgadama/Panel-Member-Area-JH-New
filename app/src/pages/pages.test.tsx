@@ -172,7 +172,8 @@ describe('Layanan kamu: tab AI Builder', () => {
 
 describe('Navigasi dan skeleton', () => {
   it('menampilkan skeleton saat membuka dan saat pindah halaman, lalu isi halaman', async () => {
-    app('/', { delay: 40 })
+    // Jeda cukup panjang supaya skeleton belum hilang saat klik berjalan lambat (tes berjalan bersamaan).
+    app('/', { delay: 300 })
     expect(screen.getByRole('status', { name: 'Memuat halaman' })).toBeInTheDocument()
     await screen.findByRole('heading', { level: 1, name: /Dorothy/ })
     expect(screen.queryByRole('status', { name: 'Memuat halaman' })).toBeNull()

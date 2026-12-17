@@ -62,3 +62,6 @@ export function useMengelola(): Akses | undefined {
 const HANYA_PEMILIK = /^\/(akun(\/(kontak|hubungkan|bagikan|keamanan|password|aktivitas|notifikasi|pengaturan-notifikasi|afiliasi)(\/|$)|\/?$)|integrasi|profil)/
 const PERLU_BAYAR = /^\/(akun\/tagihan|tagihan|addon|hosting\/(beli|perpanjang)|domain\/(daftar|transfer|early-renewal)|domain\/[^/]+\/perpanjang|email\/(beli|early-renewal)|vps\/produk|ai-builder\/beli)(\/|$)/
 export const bolehBuka = (path: string, peran: Peran) => !HANYA_PEMILIK.test(path) && (peran === 'admin' || !PERLU_BAYAR.test(path))
+
+/** Dua huruf untuk lingkaran avatar, dari nama atau alamat email. */
+export const inisial = (nama: string) => (nama.includes('@') ? nama.slice(0, 2) : nama.split(' ').map((p) => p[0]).slice(0, 2).join('')).toUpperCase()

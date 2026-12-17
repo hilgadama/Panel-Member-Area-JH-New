@@ -53,21 +53,23 @@ function HostingKosong() {
   )
 }
 
-/** Menu Hosting: tabel layanan hosting yang aktif saja. */
+/** Menu Hosting: tabel layanan hosting yang masih berjalan. */
 export function HostingListPage() {
   const api = useApi()
   const { version } = useApiContext()
   const { data, loading } = useAsync(() => api.listHostings(), [api], version)
   if (loading || !data) return <PageSkeleton />
-  const aktif = data.filter((h) => h.status === 'aktif')
+  // Yang hampir mati masih jalan, jadi ikut tampil dengan statusnya.
+  const aktif = data.filter((h) => h.status === 'aktif' || h.status === 'akan-terminated')
   if (aktif.length === 0) return <HostingKosong />
   return (
     <>
       <PageHeader title="Hosting" description="Layanan hosting yang sedang aktif." actions={<BeliBaru />} />
       <DataList<HostingSummary> rows={aktif} label="Hosting aktif" actionsWidth="12rem"
         columns={[
-          { header: 'Paket', width: 'minmax(0,1.5fr)', primary: true, cell: (r) => <span className="flex items-center gap-2"><Server size={16} aria-hidden="true" className="shrink-0 text-ink-muted" /><span className="truncate">{r.serviceName ?? 'Web Hosting'}</span><Badge tone="brand">{r.plan}</Badge></span> },
-          { header: 'Domain', width: 'minmax(0,1.5fr)', cell: (r) => <span className="truncate">{r.domain}</span> },
+          { header: 'Paket', width: 'minmax(0,2.1fr)', primary: true, cell: (r) => <span className="flex items-center gap-2"><Server size={16} aria-hidden="true" className="shrink-0 text-ink-muted" /><span>Agentic Hosting - {r.plan}</span></span> },
+          { header: 'Domain', width: 'minmax(0,1.4fr)', cell: (r) => <span className="truncate">{r.domain}</span> },
+          { header: 'Status', width: 'minmax(0,1.2fr)', cell: (r) => <Badge tone={r.status === 'aktif' ? 'ok' : 'crit'} dot>{r.statusLabel}</Badge> },
           { header: 'Berlaku sampai', cell: (r) => (r.dueDate ? <span className="tabular-nums">{formatTanggal(r.dueDate)}</span> : <span className="text-ink-muted">-</span>) },
         ]}
         actions={(r) => (

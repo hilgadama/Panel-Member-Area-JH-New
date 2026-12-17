@@ -5,7 +5,7 @@ import { useAsync } from '../../api/useAsync'
 import { Dropdown } from '../ui/Dropdown'
 import { cn } from '../ui/cn'
 import { useNavCounts } from './nav'
-import { useMengelola } from '../../lib/akses'
+import { inisial, useMengelola } from '../../lib/akses'
 import { KB_URL } from '../../pages/account'
 import { ThemeSwitch } from './ThemeSwitch'
 
@@ -18,7 +18,9 @@ export function ProfilMenu({ samping = false }: { samping?: boolean }) {
   const { data: customer } = useAsync(() => api.getCustomer(), [api])
   const unpaid = useNavCounts().tagihan
   const akses = useMengelola()
-  const initials = (customer?.name ?? 'DR').split(' ').map((p) => p[0]).slice(0, 2).join('')
+  // Saat mengelola akun orang lain, identitas di avatar ikut akun itu.
+  const nama = akses ? akses.pemilik ?? customer?.name : customer?.name
+  const initials = inisial(nama ?? 'DR')
   return (
     <Dropdown label={`Menu akun ${customer?.firstName ?? ''}`.trim()} bare={samping} triggerClassName={samping ? 'grid size-9 cursor-pointer place-items-center rounded-pill border-0 bg-transparent p-0 hover:bg-sidebar-hover' : undefined}
       trigger={samping
@@ -26,7 +28,7 @@ export function ProfilMenu({ samping = false }: { samping?: boolean }) {
         : <><span className="grid size-7 place-items-center rounded-pill bg-brand-50 text-caption-strong font-bold text-brand-700">{initials}</span><ChevronDown size={14} aria-hidden="true" className="text-ink-muted" /></>}>
         {(close) => (
           <div className="flex flex-col gap-0.5">
-            <div className="px-2.5 pb-2 pt-1"><b className="block">{customer?.name}</b><span className="text-caption text-ink-muted">{customer?.email}</span></div>
+            <div className="px-2.5 pb-2 pt-1"><b className="block">{nama}</b><span className="text-caption text-ink-muted">{akses ? `Kamu masuk sebagai ${akses.email || customer?.email}` : customer?.email}</span></div>
             {akses?.peran !== 'pengelola' && <Link role="menuitem" to="/akun/tagihan" onClick={close} className={menuItem}><Receipt size={16} aria-hidden="true" className="text-ink-muted" />Tagihan{unpaid > 0 && <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-pill bg-brand-500 px-1.5 text-caption-strong font-bold tabular-nums text-on-brand">{unpaid}</span>}</Link>}
             {!akses && <Link role="menuitem" to="/akun" onClick={close} className={menuItem}><User size={16} aria-hidden="true" className="text-ink-muted" />Informasi akun</Link>}
             {!akses && <Link role="menuitem" to="/akun/keamanan" onClick={close} className={menuItem}><ShieldCheck size={16} aria-hidden="true" className="text-ink-muted" />Keamanan</Link>}

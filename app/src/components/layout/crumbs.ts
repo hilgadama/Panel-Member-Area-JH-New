@@ -39,7 +39,7 @@ const SUB_TITLES: Record<string, string> = {
 
 export function hostingIdFrom(pathname: string): string | undefined {
   const id = pathname.match(/^\/hosting\/([^/]+)/)?.[1]
-  return id && !SUB_TITLES[`hosting/${id}`] ? id : undefined
+  return id && id !== 'daftar' && !SUB_TITLES[`hosting/${id}`] ? id : undefined
 }
 
 const DOMAIN_SECTIONS: Record<string, string> = { '': 'Ringkasan', ...Object.fromEntries(DOMAIN_MENU.map((d) => [d.slug, d.label])) }
