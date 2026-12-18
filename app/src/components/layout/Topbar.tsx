@@ -25,7 +25,8 @@ export function Topbar({ crumbs, onSearch }: { crumbs: Crumb[]; onSearch: () => 
   const markRead = (...ids: string[]) => setRead((x) => new Set([...x, ...ids]))
   const gulir = useGulir()
   return (
-    <header className="flex h-14 flex-none items-center gap-2 px-4 md:px-6">
+    // Saat mengelola akun lain, tab penanda menggantung di tepi atas; beri ruang supaya tidak menimpa jejak dan tombol.
+    <header className={cn('flex h-14 flex-none items-center gap-2 px-4 md:px-6', akses && 'mt-6')}>
       <Link to="/" aria-label="Ke Beranda" className="md:hidden"><Logo variant="mark" className="size-7 rounded-xs" /></Link>
       {/* Halaman tingkat satu sudah punya judul sendiri; jejak hanya untuk halaman yang lebih dalam. */}
       {crumbs.length > 1 && <nav aria-label="Posisi halaman" className="flex min-w-0 items-center gap-1.5 font-semibold">

@@ -1,4 +1,4 @@
-import { Check, Lock, LogOut, X } from 'lucide-react'
+import { Check, ChevronDown, Lock, LogOut, UserRoundCog, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApi } from '../api/ApiProvider'
@@ -41,7 +41,7 @@ function Pulau({ children }: { children: (buka: boolean, alih: () => void) => Re
       onFocus={(e) => e.target.matches(':focus-visible') && setIntip(true)} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setIntip(false)}
       onKeyDown={(e) => { if (e.key === 'Escape') { setTahan(false); setIntip(false) } }}
       className={cn('fixed left-1/2 top-0 z-40 w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 motion-safe:animate-[turun_600ms_cubic-bezier(0.2,0.9,0.3,1.3)_both]', (intip || tahan) && 'pt-2')}>
-      {/* Tertutup: tab tipis di tepi atas. Jarak pt-2 ikut jadi area hover supaya tidak berkedip saat terbuka. */}
+      {/* Tertutup: tab di tepi atas. Jarak pt-2 ikut jadi area hover supaya tidak berkedip saat terbuka. */}
       <div className={cn('flex items-center text-sidebar-ink', (intip || tahan) && 'rounded-pill bg-sidebar p-1 shadow-overlay')}>
         {children(intip || tahan, () => { setTahan((t) => !t); setIntip(false) })}
       </div>
@@ -72,10 +72,14 @@ export function ModeKelola() {
         {(buka, alih) => (
           <>
             <button type="button" aria-expanded={buka} aria-label={`Detail akun ${pemilik}`} onClick={alih}
-              className={cn('flex shrink-0 cursor-pointer items-center border-0', buka ? 'h-9 rounded-pill bg-transparent p-0' : 'h-4.5 rounded-b-sm bg-brand-500 px-3.5 text-caption font-bold leading-none text-on-brand')}>
+              className={cn('flex shrink-0 cursor-pointer items-center border-0', buka ? 'h-9 rounded-pill bg-transparent p-0' : 'h-[2.125rem] gap-2 rounded-b-md bg-brand-500 px-4 text-body font-bold leading-none text-on-brand shadow-overlay hover:bg-brand-600')}>
               {buka
                 ? <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-pill bg-brand-500 text-caption-strong font-bold text-on-brand">{inisial(pemilik)}</span>
-                : <span className="whitespace-nowrap capitalize">Akun {panggilan}</span>}
+                : <>
+                  <UserRoundCog size={18} aria-hidden="true" className="shrink-0" />
+                  <span className="whitespace-nowrap capitalize">Akun {panggilan}</span>
+                  <ChevronDown size={16} aria-hidden="true" className="shrink-0" />
+                </>}
             </button>
             {/* Lebar kolom dianimasikan dari 0 ke isi, supaya pilnya melebar halus. */}
             <div inert={!buka} className={cn('grid min-w-0 transition-[grid-template-columns,opacity] duration-300 ease-out motion-reduce:transition-none', buka ? 'grid-cols-[1fr] opacity-100' : 'h-0 grid-cols-[0fr] opacity-0')}>
