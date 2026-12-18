@@ -37,7 +37,7 @@ export function Sidebar({ collapsed: pinned, peek = false, onToggle }: { collaps
   }
 
   return (
-    <aside data-collapsed={collapsed} className={cn('hidden h-full flex-none flex-col gap-1 overflow-y-auto overflow-x-hidden p-3 text-sidebar-ink transition-[width] duration-300 ease-out motion-reduce:transition-none md:flex', collapsed ? 'w-16 items-center' : 'w-60')}>
+    <aside data-collapsed={collapsed} data-peek={(pinned && peek) || undefined} className={cn('hidden h-full flex-none flex-col gap-1 overflow-y-auto overflow-x-hidden p-3 text-sidebar-ink transition-[width] duration-300 ease-out motion-reduce:transition-none md:flex', collapsed ? 'w-16 items-center' : 'w-60')}>
       <div className={cn('mb-2 flex items-center gap-2', collapsed ? 'min-h-10 flex-col justify-center' : 'h-10 justify-between pl-1')}>
         <Link to="/" aria-label="Jagoan Hosting, ke Beranda" className="flex items-center">
           {collapsed ? <Logo variant="mark" className="size-8 rounded-xs" /> : <Logo variant="dark" className="h-6 w-auto" />}

@@ -100,3 +100,36 @@
 /* Teks menu memudar masuk saat sidebar dilebarkan. */
 @media (prefers-reduced-motion: no-preference) { aside[data-collapsed='false'] [data-nav-item] > span { animation: pudar 300ms ease-out both; } }
 @keyframes pudar { from { opacity: 0; } to { opacity: 1; } }
+
+/* Bila ada menu kedua, menu utama yang aktif menjadi tab yang menyatu dengannya:
+   latarnya sewarna, menempel ke tepi rail, dengan lengkung ke dalam di atas dan bawah.
+   Tidak dipakai saat rail hanya dibuka sementara, karena waktu itu ia menimpa menu kedua. */
+[data-sub] aside:not([data-peek]) [data-tab] {
+  --lengkung: 0.75rem;
+  position: relative;
+  width: calc(100% + 0.75rem);
+  margin-right: -0.75rem;
+  border-radius: var(--lengkung) 0 0 var(--lengkung);
+  background: var(--color-sidebar-raised);
+}
+[data-sub] aside:not([data-peek])[data-collapsed='true'] [data-tab] {
+  width: 3.25rem;
+  padding-right: 0.75rem;
+}
+[data-sub] aside:not([data-peek]) [data-tab]::before,
+[data-sub] aside:not([data-peek]) [data-tab]::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  width: var(--lengkung);
+  height: var(--lengkung);
+  pointer-events: none;
+}
+[data-sub] aside:not([data-peek]) [data-tab]::before {
+  bottom: 100%;
+  background: radial-gradient(circle at 0 0, transparent calc(var(--lengkung) - 0.5px), var(--color-sidebar-raised) var(--lengkung));
+}
+[data-sub] aside:not([data-peek]) [data-tab]::after {
+  top: 100%;
+  background: radial-gradient(circle at 0 100%, transparent calc(var(--lengkung) - 0.5px), var(--color-sidebar-raised) var(--lengkung));
+}

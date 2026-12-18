@@ -93,10 +93,10 @@ export function crumbsFor(pathname: string, hostingName: string | undefined, dom
     return [{ label: 'Domain', href: '/domain' }, { label: domainName ?? '…', href: `/domain/${parts[1]}` }, { label: DOMAIN_SECTIONS[parts[2] ?? ''] ?? 'Ringkasan' }]
   }
   if (root === 'hosting' && parts[1] && parts[2] === 'website' && parts[3]) {
-    return [{ label: 'Website dan Aplikasi', href: '/hosting' }, { label: hostingName ?? '…', href: `/hosting/${parts[1]}/aplikasi` }, { label: siteName ?? '…', href: `/hosting/${parts[1]}/website/${parts[3]}` }, { label: sectionLabel(SITE_SECTIONS, parts.slice(4).join('/')) ?? 'Ringkasan' }]
+    return [{ label: 'Hosting', href: '/hosting/daftar' }, { label: hostingName ?? '…', href: `/hosting/${parts[1]}/aplikasi` }, { label: siteName ?? '…', href: `/hosting/${parts[1]}/website/${parts[3]}` }, { label: sectionLabel(SITE_SECTIONS, parts.slice(4).join('/')) ?? 'Ringkasan' }]
   }
   if (root === 'hosting' && parts[1] && !SUB_TITLES[`hosting/${parts[1]}`]) {
-    const head = [{ label: 'Website dan Aplikasi', href: '/hosting' }, { label: hostingName ?? '…', href: `/hosting/${parts[1]}` }]
+    const head = [{ label: 'Hosting', href: '/hosting/daftar' }, { label: hostingName ?? '…', href: `/hosting/${parts[1]}` }]
     /** Halaman detail dibuka dari Dashboard, jadi Dashboard tetap ada di jejak. */
     if (parts[2] && DASHBOARD_DETAIL[parts[2]] && parts.length === 3) return [...head, { label: 'Dashboard', href: `/hosting/${parts[1]}` }, { label: DASHBOARD_DETAIL[parts[2]] }]
     const section = sectionLabel(HOSTING_SECTIONS, parts.slice(2).join('/')) ?? 'Dashboard'

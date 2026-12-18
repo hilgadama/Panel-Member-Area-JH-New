@@ -2,6 +2,7 @@ import { Cpu, Globe, HardDrive, Home, Mail, Plug, Puzzle, Server, Sparkles, type
 import { useApi, useApiContext } from '../../api/ApiProvider'
 import { useAsync } from '../../api/useAsync'
 import { useMengelola } from '../../lib/akses'
+import { hostingIdFrom } from './crumbs'
 
 export type CountKey = 'hosting' | 'domain' | 'email' | 'tiket' | 'tagihan'
 export type NavChild = { id: string; label: string; to?: string; action?: 'chat'; end?: boolean; match?: (pathname: string) => boolean }
@@ -16,7 +17,7 @@ export const navGroups: NavGroup[] = [
       { id: 'beranda', label: 'Beranda', to: '/', icon: Home, end: true },
       {
         id: 'hosting', label: 'Website dan Aplikasi', icon: Server, to: '/hosting', toLabel: 'Hosting saya', hideSelf: true,
-        match: (p) => p === '/hosting' || (p.startsWith('/hosting/') && !/^\/hosting\/(migrasi|daftar)(\/|$)/.test(p)),
+        match: (p) => p === '/hosting' || (p.startsWith('/hosting/') && !/^\/hosting\/(migrasi|daftar)(\/|$)/.test(p) && !hostingIdFrom(p)),
         children: [
           { id: 'website-cms', label: 'Website Siap Pakai', to: '/website/cms' },
           { id: 'website-aplikasi', label: 'Aplikasi & Tools', to: '/website/aplikasi' },
@@ -24,7 +25,8 @@ export const navGroups: NavGroup[] = [
           { id: 'hosting-migrasi', label: 'Migrasi', to: '/hosting/migrasi' },
         ],
       },
-      { id: 'hosting-aktif', label: 'Hosting', to: '/hosting/daftar', icon: HardDrive },
+      // Halaman kelola satu hosting (beserta website di dalamnya) termasuk menu ini.
+      { id: 'hosting-aktif', label: 'Hosting', to: '/hosting/daftar', icon: HardDrive, match: (p) => p === '/hosting/daftar' || !!hostingIdFrom(p) },
       {
         id: 'domain', label: 'Domain', icon: Globe, to: '/domain', toLabel: 'Domain saya',
         match: (p) => p === '/domain' || (p.startsWith('/domain/') && !/^\/domain\/(daftar|transfer)(\/|$)/.test(p)),

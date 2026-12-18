@@ -28,14 +28,14 @@ export function AppShell({ crumbs, subnav, mobileNav, peran, strip, children }: 
       <div className="flex min-w-0 flex-1">
       {/* Satu kartu gelap melayang: rail menu utama dan, bila ada, menu kedua menempel di sebelahnya tanpa sambungan putih. */}
       <div className="sticky top-0 z-30 hidden h-dvh flex-none p-3 pr-0 md:block">
-        <div className="flex h-full rounded-xl bg-sidebar text-sidebar-ink">
+        <div data-sub={hasSub || undefined} className="flex h-full rounded-xl bg-sidebar text-sidebar-ink">
           {/* Rail yang diringkas membuka sementara (melayang di atas menu kedua) saat kursor di atasnya, lalu menutup lagi saat kursor keluar. */}
           <div className={cn('relative flex-none transition-[width] duration-300 ease-out motion-reduce:transition-none', collapsed ? 'w-16' : 'w-60')} onMouseEnter={() => setPeek(true)} onMouseLeave={() => setPeek(false)}>
             <div className={collapsed && peek ? 'absolute inset-y-0 left-0 z-30 flex rounded-xl bg-sidebar shadow-overlay' : 'flex h-full'}>
               <Sidebar collapsed={collapsed} peek={peek} onToggle={() => { setPeek(false); setOverride(!collapsed) }} />
             </div>
           </div>
-          {subnav && <div className="flex w-58 flex-none flex-col gap-0.5 rounded-r-xl border-l border-sidebar-child bg-sidebar-raised px-2.5 py-3">{subnav}</div>}
+          {subnav && <div className="flex w-58 flex-none flex-col gap-0.5 rounded-r-xl bg-sidebar-raised px-2.5 py-3">{subnav}</div>}
         </div>
       </div>
       <div className="flex min-w-0 flex-1 flex-col">

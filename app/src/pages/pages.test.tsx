@@ -12,8 +12,8 @@ describe('crumbsFor', () => {
   it('menyusun jejak halaman', () => {
     expect(crumbsFor('/', undefined).map((c) => c.label)).toEqual(['Beranda'])
     expect(crumbsFor('/tagihan', undefined).map((c) => c.label)).toEqual(['Tagihan'])
-    expect(crumbsFor('/hosting/h1/database', 'tokobatiksekar.com').map((c) => c.label)).toEqual(['Website dan Aplikasi', 'tokobatiksekar.com', 'MySQL'])
-    expect(crumbsFor('/hosting/h1/aplikasi', 'tokobatiksekar.com')[0].href).toBe('/hosting')
+    expect(crumbsFor('/hosting/h1/database', 'tokobatiksekar.com').map((c) => c.label)).toEqual(['Hosting', 'tokobatiksekar.com', 'MySQL'])
+    expect(crumbsFor('/hosting/h1/aplikasi', 'tokobatiksekar.com')[0].href).toBe('/hosting/daftar')
   })
 })
 

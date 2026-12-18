@@ -31,17 +31,20 @@ describe('pohon menu', () => {
 
 describe('grup aktif', () => {
   it.each([
-    ['/domain/transfer', 'domain'], ['/domain', 'domain'], ['/hosting/h1/database', 'hosting'], ['/hosting/migrasi', 'hosting'],
+    ['/domain/transfer', 'domain'], ['/domain', 'domain'], ['/hosting/migrasi', 'hosting'],
     ['/domain/d1/dns', 'domain'], ['/website/cms', 'hosting'],
   ])('%s membuka grup %s', (path, id) => expect(activeGroupId(path)).toBe(id))
-  it.each(['/', '/akun/tagihan', '/addon', '/integrasi', '/tiket', '/vps', '/email/beli'])('%s tidak membuka grup mana pun', (path) => expect(activeGroupId(path)).toBeUndefined())
+  it.each(['/', '/hosting/h1/database', '/akun/tagihan', '/addon', '/integrasi', '/tiket', '/vps', '/email/beli'])('%s tidak membuka grup mana pun', (path) => expect(activeGroupId(path)).toBeUndefined())
 })
 
 
 describe('menu utama aktif', () => {
-  it('Website aktif untuk daftar dan detail hosting, tetapi tidak untuk Migrasi', () => {
+  it('Website aktif untuk daftar, tetapi tidak untuk Migrasi dan halaman kelola hosting', () => {
     expect(isNodeActive(node('hosting'), '/hosting')).toBe(true)
-    expect(isNodeActive(node('hosting'), '/hosting/h1/aplikasi')).toBe(true)
+    expect(isNodeActive(node('hosting'), '/hosting/h1/aplikasi')).toBe(false)
+    expect(isNodeActive(node('hosting-aktif'), '/hosting/h1/aplikasi')).toBe(true)
+    expect(isNodeActive(node('hosting-aktif'), '/hosting/daftar')).toBe(true)
+    expect(isNodeActive(node('hosting-aktif'), '/hosting/migrasi')).toBe(false)
     expect(isNodeActive(node('hosting'), '/hosting/migrasi')).toBe(false)
     expect(isChildActive(child('hosting-migrasi'), '/hosting/migrasi')).toBe(true)
   })
