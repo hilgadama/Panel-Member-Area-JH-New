@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
@@ -88,7 +89,7 @@ describe('Toast', () => {
 
 describe('Skeleton', () => {
   it('Skeleton disembunyikan dari pembaca layar dan PageSkeleton memberi tahu sedang memuat', () => {
-    const { container } = render(<><Skeleton className="h-4" /><PageSkeleton /></>)
+    const { container } = render(<><Skeleton className="h-4" /><MemoryRouter><PageSkeleton /></MemoryRouter></>)
     expect(container.querySelector('[aria-hidden="true"]')).toBeTruthy()
     expect(screen.getByRole('status', { name: 'Memuat halaman' })).toHaveAttribute('aria-busy', 'true')
   })

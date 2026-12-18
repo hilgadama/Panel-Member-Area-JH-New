@@ -12,12 +12,10 @@ import { Button, LinkButton } from '../components/ui/Button'
 import { Card, CardHeader } from '../components/ui/Card'
 import { DataList } from '../components/ui/DataList'
 import { Dialog } from '../components/ui/Dialog'
-import { Field, TextArea, TextInput } from '../components/ui/Field'
+import { Field, TextArea } from '../components/ui/Field'
 import { PageSkeleton } from '../components/ui/Skeleton'
 import { ProgressBar } from '../components/ui/ProgressBar'
 import { RadioOption } from '../components/ui/RadioOption'
-import { Switch } from '../components/ui/Switch'
-import { UnderlineTabs } from '../components/ui/Tabs'
 import { useToast } from '../components/ui/Toast'
 import { formatRupiah, formatTanggal } from '../lib/format'
 import { METHODS, PayAllDialog } from './invoicePages'
@@ -184,7 +182,8 @@ export function TagihanPage() {
     <ResourcePage<Invoice>
       title="Tagihan" description="Bayar tagihan dan unduh faktur layananmu."
       load={() => api.listInvoices()} deps={[api]} revalidateKey={version}
-      tabs={[{ id: 'semua', label: 'Semua' }, { id: 'belum', label: 'Belum dibayar' }, { id: 'lunas', label: 'Lunas' }]}
+      selectLabel="Status"
+      tabs={[{ id: 'semua', label: 'Semua status' }, { id: 'belum', label: 'Belum dibayar' }, { id: 'lunas', label: 'Lunas' }]}
       filter={(r, t) => t === 'semua' || (t === 'belum' ? r.status === 'belum-dibayar' : r.status === 'lunas')}
       empty={{ kind: 'kosong', title: 'Belum ada tagihan', text: 'Tagihan muncul di sini setelah kamu memesan layanan.' }}
       headerActions={(rows) => {
@@ -301,78 +300,3 @@ export function IntegrasiPage() {
   )
 }
 
-/* ---------------- Profil & keamanan ---------------- */
-
-export function ProfilPage({ tab }: { tab: 'profil' | 'keamanan' | 'aktivitas' }) {
-  const api = useApi()
-  const toast = useToast()
-  const navigate = useNavigate()
-  const { data, loading } = useAsync(async () => ({ customer: await api.getCustomer(), sessions: await api.listSessions(), activity: await api.listActivity() }), [api])
-  const [sessions, setSessions] = useState<{ id: string; device: string; place: string; current: boolean }[] | null>(null)
-  const [twofa, setTwofa] = useState(false)
-  const [pw, setPw] = useState({ old: '', next: '', again: '' })
-  const [pwErr, setPwErr] = useState('')
-  const rows = sessions ?? data?.sessions
-  if (loading || !data || !rows) return <PageSkeleton />
-  const c = data.customer
-  const changePw = () => {
-    if (pw.next.length < 8) return setPwErr('Password minimal 8 karakter.')
-    if (pw.next !== pw.again) return setPwErr('Konfirmasi password belum sama.')
-    setPwErr(''); setPw({ old: '', next: '', again: '' }); toast.show('Password berhasil diubah')
-  }
-  return (
-    <>
-      <PageHeader title="Akun" description="Data akun, keamanan masuk, dan riwayat aktivitas." />
-      <div className="mb-5"><UnderlineTabs label="Bagian profil" value={tab} onChange={(t) => navigate(t === 'profil' ? '/akun' : `/akun/${t}`)} tabs={[{ id: 'profil', label: 'Profil' }, { id: 'keamanan', label: 'Keamanan' }, { id: 'aktivitas', label: 'Aktivitas' }]} /></div>
-
-      {tab === 'profil' && (
-        <Card aria-labelledby="prof-h" className="max-w-2xl">
-          <CardHeader id="prof-h" title="Data diri" />
-          <form className="grid gap-4 border-t border-line p-5 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); toast.show('Perubahan profil tersimpan') }}>
-            <Field id="p-nama" label="Nama lengkap"><TextInput id="p-nama" defaultValue={c.name} autoComplete="name" /></Field>
-            <Field id="p-email" label="Email"><TextInput id="p-email" type="email" defaultValue={c.email} autoComplete="email" /></Field>
-            <Field id="p-wa" label="Nomor WhatsApp" hint="Untuk notifikasi pembayaran dan bantuan CS."><TextInput id="p-wa" type="tel" defaultValue={c.phone} autoComplete="tel-national" /></Field>
-            <Field id="p-usaha" label="Nama usaha" optional><TextInput id="p-usaha" placeholder="contoh: Toko Batik Sekar" /></Field>
-            <div className="sm:col-span-2"><Button type="submit" variant="primary">Simpan perubahan</Button></div>
-          </form>
-        </Card>
-      )}
-
-      {tab === 'keamanan' && (
-        <div className="flex max-w-2xl flex-col gap-4">
-          <Card aria-labelledby="pw-h">
-            <CardHeader id="pw-h" title="Ubah password" />
-            <form className="flex flex-col gap-4 border-t border-line p-5" onSubmit={(e) => { e.preventDefault(); changePw() }}>
-              <Field id="pw-lama" label="Password lama"><TextInput id="pw-lama" type="password" autoComplete="current-password" value={pw.old} onChange={(e) => setPw({ ...pw, old: e.target.value })} /></Field>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field id="pw-baru" label="Password baru" error={pwErr && pw.next.length < 8 ? pwErr : undefined}><TextInput id="pw-baru" type="password" autoComplete="new-password" invalid={!!pwErr && pw.next.length < 8} value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} /></Field>
-                <Field id="pw-ulang" label="Ulangi password baru" error={pwErr && pw.next.length >= 8 ? pwErr : undefined}><TextInput id="pw-ulang" type="password" autoComplete="new-password" invalid={!!pwErr && pw.next.length >= 8} value={pw.again} onChange={(e) => setPw({ ...pw, again: e.target.value })} /></Field>
-              </div>
-              <div><Button type="submit" variant="primary">Ubah password</Button></div>
-            </form>
-          </Card>
-          <Card aria-labelledby="2fa-h" className="flex flex-wrap items-center gap-4 p-5">
-            <div className="min-w-56 flex-1"><h2 id="2fa-h" className="text-title font-semibold">Verifikasi 2 langkah</h2><p className="text-ink-muted">Minta kode dari aplikasi autentikator setiap kali masuk.</p></div>
-            <Switch checked={twofa} label="Verifikasi 2 langkah" onChange={(v) => { setTwofa(v); toast.show(`Verifikasi 2 langkah ${v ? 'diaktifkan' : 'dinonaktifkan'}`) }} />
-          </Card>
-          <Card aria-labelledby="ses-h">
-            <CardHeader id="ses-h" title="Sesi aktif" />
-            {rows.map((s) => (
-              <div key={s.id} className="flex flex-wrap items-center gap-3 row-line px-5 py-3.5">
-                <div className="min-w-48 flex-1"><b className="font-semibold">{s.device}</b><p className="text-caption text-ink-muted">{s.place}</p></div>
-                {s.current ? <Badge tone="ok" dot>Perangkat ini</Badge> : <Button size="sm" variant="secondary" aria-label={`Keluarkan ${s.device}`} onClick={() => { setSessions(rows.filter((x) => x.id !== s.id)); toast.show(`${s.device} dikeluarkan`) }}>Keluarkan</Button>}
-              </div>
-            ))}
-          </Card>
-        </div>
-      )}
-
-      {tab === 'aktivitas' && (
-        <Card aria-labelledby="akt-h" className="max-w-2xl">
-          <CardHeader id="akt-h" title="Aktivitas terbaru" />
-          <ul className="m-0 list-none p-0">{data.activity.map((a) => <li key={a.id} className="flex flex-wrap justify-between gap-x-4 gap-y-1 row-line px-5 py-3.5"><span>{a.text}</span><span className="text-caption text-ink-muted">{a.at}</span></li>)}</ul>
-        </Card>
-      )}
-    </>
-  )
-}

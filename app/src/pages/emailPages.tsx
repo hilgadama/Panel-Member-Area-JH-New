@@ -230,7 +230,7 @@ export function EmailPengaturan() {
     <>
       <h2 className="mb-1 text-title font-semibold">Alias dan penerusan</h2>
       <p className="mb-4 text-ink-muted">Alias meneruskan email ke akun lain tanpa perlu kotak masuk tambahan.</p>
-      <Card className="mb-4 max-w-3xl p-5">
+      <Card className="mb-4 p-5">
         <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-start">
           <Field id="al-name" label="Alias" error={err} hint={`@${sv.domain}`}><TextInput id="al-name" invalid={!!err} value={alias} onChange={(e) => { setAlias(e.target.value); setErr('') }} /></Field>
           <Field id="al-target" label="Teruskan ke"><Select id="al-target" value={to} onChange={(e) => setTarget(e.target.value)}>{accounts.map((a) => <option key={a.id}>{a.address}</option>)}</Select></Field>

@@ -108,7 +108,7 @@ export function DaftarDomainPage() {
           <p className="max-w-md text-ink-secondary">Temukan nama yang pas untuk usahamu dan cek ketersediaannya dalam sekejap.</p>
           <form onSubmit={search} noValidate className="w-full">
             <label htmlFor="cari-domain" className="sr-only">Nama domain</label>
-            <div className="flex h-14 items-center gap-2 rounded-pill border border-line-strong bg-surface pl-5 pr-2 shadow-raised focus-within:border-brand-500">
+            <div className="flex h-14 items-center gap-2 rounded-pill border border-line bg-surface pl-5 pr-2 shadow-raised focus-within:border-brand-500">
               <Search size={18} aria-hidden="true" className="text-ink-muted" />
               <input id="cari-domain" ref={input} value={q} onChange={(e) => { setQ(e.target.value); setError(undefined) }} placeholder="Ketik nama domain, contoh: tokokamu" aria-invalid={!!error} className="h-full min-w-0 flex-1 border-0 bg-transparent text-ink outline-none placeholder:text-ink-muted" />
               <Button type="submit" variant="primary" className="rounded-pill">Cari</Button>

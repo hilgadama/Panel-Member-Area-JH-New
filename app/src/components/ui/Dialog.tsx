@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { IconButton } from './IconButton'
+import { cn } from './cn'
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
 
-export function Dialog({ open, title, description, onClose, children, footer }: { open: boolean; title: string; description?: string; onClose: () => void; children?: ReactNode; footer?: ReactNode }) {
+export function Dialog({ open, title, description, onClose, children, footer, wide }: { wide?: boolean; open: boolean; title: string; description?: string; onClose: () => void; children?: ReactNode; footer?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const titleId = useId()
   // onClose sering berupa fungsi baru tiap render; jangan jalankan ulang efek fokus karenanya.
@@ -32,7 +33,7 @@ export function Dialog({ open, title, description, onClose, children, footer }: 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4 max-md:items-end max-md:p-0" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId}
-        className="flex max-h-full w-full max-w-md flex-col rounded-xl bg-surface shadow-modal max-md:max-w-none max-md:rounded-b-none">
+        className={cn('flex max-h-full w-full flex-col rounded-xl bg-surface shadow-modal max-md:max-w-none max-md:rounded-b-none', wide ? 'max-w-xl' : 'max-w-md')}>
         <div className="flex items-start justify-between gap-4 px-6 pb-2 pt-5">
           <div className="min-w-0"><h2 id={titleId} className="text-heading font-bold">{title}</h2>{description && <p className="mt-1 text-ink-muted">{description}</p>}</div>
           <IconButton label="Tutup" icon={X} onClick={onClose} className="-mr-2" />

@@ -40,6 +40,8 @@ export type ResourcePageProps<T extends { id: string }> = {
   actions?: (row: T, ctx: ResourceCtx<T>) => ReactNode
   tabs?: { id: string; label: string }[]
   defaultTab?: string
+  /** Tampilkan `tabs` sebagai dropdown berlabel ini, bukan deretan tab. */
+  selectLabel?: string
   filter?: (row: T, tab: string) => boolean
   /** Isi pengganti daftar untuk tab tertentu; kembalikan undefined untuk memakai daftar biasa. */
   tabContent?: (tab: string) => ReactNode | undefined
@@ -53,7 +55,7 @@ export type ResourcePageProps<T extends { id: string }> = {
   tableLabel?: string
 }
 
-export function ResourcePage<T extends { id: string }>({ title, description, load, deps = [], columns, empty, create, actions, tabs, defaultTab, filter, tabContent, headerActions, before, after, emptyAction, revalidateKey, onRemove, tableLabel }: ResourcePageProps<T>) {
+export function ResourcePage<T extends { id: string }>({ title, description, load, deps = [], columns, empty, create, actions, tabs, defaultTab, selectLabel, filter, tabContent, headerActions, before, after, emptyAction, revalidateKey, onRemove, tableLabel }: ResourcePageProps<T>) {
   const toast = useToast()
   const { data, loading } = useAsync(load, deps, revalidateKey)
   const [rows, setRows] = useState<T[] | null>(null)
@@ -78,7 +80,11 @@ export function ResourcePage<T extends { id: string }>({ title, description, loa
     <>
       <PageHeader title={title} description={description} actions={<>{typeof headerActions === 'function' ? headerActions(rows) : headerActions}{rows.length > 0 && createButton}</>} />
       {typeof before === 'function' ? before(rows) : before}
-      {tabs && <div className="mb-4"><UnderlineTabs tabs={tabs} value={tab} onChange={setTab} label={title} /></div>}
+      {tabs && (selectLabel ? (
+        <div className="mb-4 w-56 max-w-full">
+          <Field id="filter-daftar" label={selectLabel}><Select id="filter-daftar" value={tab} onChange={(e) => setTab(e.target.value)}>{tabs.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</Select></Field>
+        </div>
+      ) : <div className="mb-4"><UnderlineTabs tabs={tabs} value={tab} onChange={setTab} label={title} /></div>)}
       {tabContent?.(tab) ?? (rows.length === 0 ? (
         <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-line-2 bg-surface px-6 py-12 text-center">
           <div className="w-64 max-w-full"><Illustration kind={empty.kind} /></div>
@@ -86,7 +92,7 @@ export function ResourcePage<T extends { id: string }>({ title, description, loa
           {createButton ?? emptyAction}
         </div>
       ) : visible.length === 0 ? (
-        <div className="rounded-lg border border-line bg-surface px-6 py-10 text-center text-ink-muted">Belum ada yang cocok di tab ini.</div>
+        <div className="rounded-lg border border-line bg-surface px-6 py-10 text-center text-ink-muted">Belum ada yang cocok di pilihan ini.</div>
       ) : (
         <DataList rows={visible} columns={columns} label={tableLabel ?? title} actions={actions ? (r) => actions(r, ctx) : undefined} />
       ))}

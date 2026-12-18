@@ -8,10 +8,10 @@ import { Dropdown } from '../ui/Dropdown'
 import { Skeleton } from '../ui/Skeleton'
 import { cn } from '../ui/cn'
 import { DASHBOARD_DETAIL, HOSTING_SECTIONS, SITE_SECTIONS, leafSections, type Section } from './crumbs'
-import { Archive, ArrowLeft, ChevronDown, ChevronRight, Box, Database, FileText, FolderOpen, Gauge, Link2, Mail, Clock, Lock, ScrollText, Settings, ShieldCheck, Zap, type LucideIcon } from 'lucide-react'
+import { Archive, ArrowLeft, ArrowRightLeft, Globe, ChevronDown, ChevronRight, Box, Database, FileText, FolderOpen, Gauge, Link2, Mail, Clock, Lock, ScrollText, Settings, ShieldCheck, Zap, type LucideIcon } from 'lucide-react'
 
 const ICONS: Record<string, LucideIcon> = { '': Gauge, aplikasi: Box, database: Database, ftp: Link2, webserver: Server, email: Mail, 'file-manager': FolderOpen, backup: Archive, cache: Zap, keamanan: ShieldCheck, pengaturan: Settings }
-const SITE_ICONS: Record<string, LucideIcon> = { '': FileText, 'file-manager': FolderOpen, logs: ScrollText, ssl: Lock, cron: Clock, webserver: Server }
+const SITE_ICONS: Record<string, LucideIcon> = { '': FileText, 'file-manager': FolderOpen, logs: ScrollText, ssl: Lock, cron: Clock, webserver: Server, domain: Globe, migrasi: ArrowRightLeft }
 const to = (id: string, slug: string) => `/hosting/${id}${slug ? `/${slug}` : ''}`
 
 /** Daftar menu yang dipakai kedua sidebar: baris biasa, atau grup berisi submenu yang terbuka otomatis bila halaman di dalamnya aktif. */
@@ -30,12 +30,12 @@ function SectionList({ sections, href, counts }: { sections: Section[]; href: (s
         return (
           <div key={s.slug} className="flex flex-col gap-0.5">
             <button type="button" aria-expanded={expanded} onClick={() => { setOpen({ ...open, [s.slug]: !expanded }); if (!expanded && !inside) navigate(href(s.children![0].slug)) }}
-              className={cn('flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-sm border border-transparent bg-transparent px-2.5 text-left font-medium', inside ? 'font-semibold text-sidebar-ink [&>svg:first-child]:text-brand-500' : 'text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink')}>
+              className={cn('flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-sm border border-transparent bg-transparent px-2.5 text-left font-medium capitalize', inside ? 'font-semibold text-sidebar-ink [&>svg:first-child]:text-brand-500' : 'text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink')}>
               <Icon size={16} aria-hidden="true" />{s.label}<ChevronDown size={16} aria-hidden="true" className={cn('ml-auto transition-transform', expanded && 'rotate-180')} />
             </button>
             {expanded && (
               <div role="group" aria-label={s.label} className="ml-[1.375rem] mt-1 flex flex-col gap-0.5 border-l border-sidebar-child pl-2.5">
-                {s.children.map((c) => <NavLink key={c.slug} to={href(c.slug)} end className={({ isActive }) => cn('flex h-8 items-center rounded-pill px-3 font-medium', isActive ? 'bg-sidebar-child font-semibold text-sidebar-ink' : 'text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink')}>{c.label}</NavLink>)}
+                {s.children.map((c) => <NavLink key={c.slug} to={href(c.slug)} end className={({ isActive }) => cn('flex h-8 items-center rounded-pill px-3 font-medium capitalize', isActive ? 'bg-sidebar-child font-semibold text-sidebar-ink' : 'text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink')}>{c.label}</NavLink>)}
               </div>
             )}
           </div>
@@ -45,7 +45,7 @@ function SectionList({ sections, href, counts }: { sections: Section[]; href: (s
   )
 }
 
-export const row = ({ isActive }: { isActive: boolean }) => cn('flex h-8 items-center gap-2.5 rounded-sm border px-2.5 font-medium', isActive ? 'border-transparent bg-sidebar-active font-semibold text-sidebar-ink [&_svg]:text-brand-500' : 'border-transparent text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink [&_svg]:text-sidebar-muted')
+export const row = ({ isActive }: { isActive: boolean }) => cn('flex h-8 items-center gap-2.5 rounded-sm border px-2.5 font-medium capitalize', isActive ? 'border-transparent bg-sidebar-active font-semibold text-sidebar-ink [&_svg]:text-brand-500' : 'border-transparent text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink [&_svg]:text-sidebar-muted')
 const siteTo = (id: string, appId: string, slug: string) => `/hosting/${id}/website/${appId}${slug ? `/${slug}` : ''}`
 
 function DueCard({ hosting }: { hosting?: { dueDate: string | null } }) {
@@ -147,7 +147,7 @@ function HostingMenu({ id }: { id: string }) {
 export function HostingTabs() {
   const { id = '', appId } = useParams()
   const path = useLocation().pathname
-  const tab = ({ isActive }: { isActive: boolean }) => cn('flex h-9 shrink-0 items-center rounded-pill px-3.5 font-semibold', isActive ? 'bg-brand-50 text-brand-700' : 'text-ink-muted')
+  const tab = ({ isActive }: { isActive: boolean }) => cn('flex h-9 shrink-0 items-center rounded-pill px-3.5 font-semibold capitalize', isActive ? 'bg-brand-50 text-brand-700' : 'text-ink-muted')
   if (appId) {
     return (
       <nav aria-label="Menu website, geser" className="flex gap-1 overflow-x-auto border-b border-line px-3 py-2">

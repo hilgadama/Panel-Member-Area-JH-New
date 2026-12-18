@@ -39,9 +39,9 @@ export function SidebarFlyout({ node, pathname }: { node: NavNode; pathname: str
 
   return (
     <div className="relative">
-      <button ref={trigger} type="button" data-nav-item aria-label={node.label} title={node.label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen((o) => !o)}
+      <button ref={trigger} type="button" data-nav-item data-tab={hasActive || undefined} aria-label={node.label} title={node.label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen((o) => !o)}
         className={cn('grid h-9 w-10 cursor-pointer place-items-center rounded-sm border-0 transition-colors motion-reduce:transition-none', hasActive || open ? rowActive : rowIdle)}>
-        <Icon size={18} aria-hidden="true" />
+        <Icon size={22} aria-hidden="true" />
       </button>
       {open && (
         <FloatingPanel ref={panel} id={id} role="menu" aria-label={node.label} onKeyDown={onPanelKey} style={pos}

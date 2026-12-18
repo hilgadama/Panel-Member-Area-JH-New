@@ -4,11 +4,11 @@ import { AppRoutes } from './routes'
 import { renderApp } from './test/render'
 
 const ROUTES = [
-  '/hosting', '/hosting/migrasi', '/hosting/perpanjang', '/hosting/h1', '/hosting/h1/aplikasi', '/hosting/h1/website/ap1', '/hosting/h1/website/ap1/logs', '/hosting/h1/website/ap1/deployment', '/hosting/h1/website/ap1/file-manager', '/hosting/h1/database', '/hosting/h1/ftp', '/hosting/h1/email',
+  '/hosting', '/hosting/migrasi', '/hosting/perpanjang', '/hosting/h1', '/hosting/h1/aplikasi', '/hosting/h1/website/ap1', '/hosting/h1/website/ap1/logs', '/hosting/h1/website/ap1/domain', '/hosting/h1/website/ap1/domain/redirect', '/hosting/h1/website/ap1/migrasi', '/hosting/h1/website/ap1/deployment', '/hosting/h1/website/ap1/file-manager', '/hosting/h1/database', '/hosting/h1/ftp', '/hosting/h1/email',
   '/hosting/h1/file-manager', '/hosting/h1/keamanan', '/hosting/h1/pengaturan',
   '/domain', '/domain/daftar', '/domain/transfer', '/domain/eksternal', '/domain/early-renewal', '/email/early-renewal', '/domain/d1', '/domain/d1/dns', '/domain/d1/nameserver', '/domain/d1/pengaturan', '/domain/d4/nameserver', '/hosting/h1/backup', '/email/s1', '/email/s1/dns', '/email/s1/pengaturan', '/email/s2', '/vps/v1', '/vps/v1/konsol', '/vps/v1/snapshot', '/vps/v1/firewall', '/vps/v1/jaringan', '/vps/v1/pengaturan', '/vps/v2', '/vps/v2/konsol', '/vps/v2/firewall', '/website/cms', '/website/aplikasi', '/website/source-code', '/domain/dns', '/buat-website/cms?hosting=h1', '/buat-website/docker?hosting=h1', '/buat-website/source-code',
   '/vps', '/vps/produk', '/email', '/email/beli', '/addon', '/ai-builder', '/tiket', '/integrasi',
-  '/akun', '/akun/keamanan', '/akun/aktivitas', '/akun/tagihan', '/akun/notifikasi', '/akun/afiliasi',
+  '/akun', '/akun/keamanan', '/akun/aktivitas', '/akun/tagihan', '/akun/bagikan', '/akun/hubungkan', '/akun/keamanan/sesi', '/akun/aktivitas/masuk', '/akun/tagihan/metode', '/akun/tagihan/penagihan', '/akun/afiliasi/tautan', '/akun/password', '/akun/pengaturan-notifikasi', '/akun/pengumuman', '/akun/pengumuman/a1', '/akun/afiliasi',
 ]
 const CASES: [string, 'aktif' | 'baru'][] = [['/', 'aktif'], ['/', 'baru'], ...ROUTES.map((r): [string, 'aktif'] => [r, 'aktif'])]
 

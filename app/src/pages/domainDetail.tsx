@@ -149,12 +149,12 @@ export function DomainNameserver() {
           <Button variant="secondary" onClick={async () => { const r = await api.checkNameservers(id); toast.show(r.status === 'aktif' ? 'Nameserver sudah aktif' : 'Nameserver belum mengarah ke Jagoan Hosting', r.status === 'aktif' ? 'ok' : 'info') }}>Cek sekarang</Button>
         </Card>
       )}
-      <div role="radiogroup" aria-label="Jenis nameserver" className="flex max-w-2xl flex-col gap-2">
+      <div role="radiogroup" aria-label="Jenis nameserver" className="flex flex-col gap-2">
         <RadioOption checked={current === 'jagoan'} onSelect={() => setMode('jagoan')} title="Nameserver Jagoan Hosting" hint="ns1.jagoanhosting.id dan ns2.jagoanhosting.id" />
         <RadioOption checked={current === 'sendiri'} onSelect={() => setMode('sendiri')} title="Nameserver sendiri" hint="Pakai nameserver dari penyedia lain, 2 sampai 4." />
       </div>
       {current === 'sendiri' && (
-        <div className="mt-4 flex max-w-2xl flex-col gap-3">
+        <div className="mt-4 flex flex-col gap-3">
           {servers.map((s, i) => <Field key={i} id={`ns-${i}`} label={`Nameserver ${i + 1}`}><TextInput id={`ns-${i}`} value={s} onChange={(e) => setServers(servers.map((x, j) => (j === i ? e.target.value : x)))} placeholder="contoh: ns1.penyedia.com" /></Field>)}
           {servers.length < 4 && <div><Button variant="ghost" size="sm" onClick={() => setServers([...servers, ''])}><Plus size={14} aria-hidden="true" />Tambah nameserver</Button></div>}
         </div>
@@ -177,12 +177,12 @@ export function DomainKontak() {
     <>
       <h2 className="mb-1 text-title font-semibold">Informasi kontak</h2>
       <p className="mb-3 text-ink-muted">Data pemilik domain yang tercatat di registri. Pastikan emailnya aktif karena pemberitahuan penting dikirim ke sana.</p>
-      <Card className="max-w-2xl">
-        <form className="flex flex-col gap-4 p-5" onSubmit={(e) => { e.preventDefault(); toast.show('Kontak domain disimpan') }}>
+      <Card>
+        <form className="grid gap-4 p-5 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); toast.show('Kontak domain disimpan') }}>
           <Field id="kontak-nama" label="Nama pemilik"><TextInput id="kontak-nama" value={form.nama} onChange={set('nama')} /></Field>
           <Field id="kontak" label="Email kontak pemilik"><TextInput id="kontak" type="email" value={form.email} onChange={set('email')} /></Field>
           <Field id="kontak-telepon" label="Nomor telepon"><TextInput id="kontak-telepon" type="tel" value={form.telepon} onChange={set('telepon')} /></Field>
-          <div><Button type="submit" variant="primary">Simpan kontak</Button></div>
+          <div className="sm:col-span-2"><Button type="submit" variant="primary">Simpan kontak</Button></div>
         </form>
       </Card>
     </>
@@ -207,8 +207,8 @@ export function DomainForwarding() {
     <>
       <h2 className="mb-1 text-title font-semibold">Forwarding</h2>
       <p className="mb-3 text-ink-muted">Alihkan pengunjung {d.name} ke alamat lain, misalnya ke profil toko di marketplace.</p>
-      <Card className="max-w-2xl">
-        <form className="flex flex-col gap-4 p-5" noValidate onSubmit={(e) => {
+      <Card>
+        <form className="grid gap-4 p-5 sm:grid-cols-2" noValidate onSubmit={(e) => {
           e.preventDefault()
           const err = validateForward(url)
           setError(err)
@@ -218,7 +218,7 @@ export function DomainForwarding() {
         }}>
           <Field id="fwd-url" label="Alihkan ke" error={error}><TextInput id="fwd-url" invalid={!!error} value={url} onChange={(e) => { setUrl(e.target.value); setError(undefined) }} placeholder="https://tokoku.com" /></Field>
           <Field id="fwd-kind" label="Jenis pengalihan"><Select id="fwd-kind" value={kind} onChange={(e) => setKind(e.target.value as '301' | '302')}><option value="301">Permanen (301)</option><option value="302">Sementara (302)</option></Select></Field>
-          <div><Button type="submit" variant="primary">Simpan forwarding</Button></div>
+          <div className="sm:col-span-2"><Button type="submit" variant="primary">Simpan forwarding</Button></div>
         </form>
       </Card>
       {saved && <p role="status" className="mt-3 text-ink-secondary">{d.name} sekarang dialihkan ke <b className="text-ink">{saved.url}</b> ({saved.kind === '301' ? 'permanen' : 'sementara'}).</p>}
@@ -239,7 +239,7 @@ export function DomainTransfer() {
     <>
       <h2 className="mb-1 text-title font-semibold">Transfer domain</h2>
       <p className="mb-3 text-ink-muted">Mau memindahkan {d.name} ke penyedia lain? Buka kunci domain, lalu ambil kode transfer (EPP).</p>
-      <Card className="max-w-2xl">
+      <Card>
         <div className="flex items-center gap-4 px-5 py-4"><div className="min-w-0 flex-1"><b className="font-semibold">Kunci domain</b><p className="text-ink-muted">Mencegah domain dipindahkan tanpa izinmu. Buka kunci hanya saat kamu siap pindah.</p></div>
           <Switch checked={locked} label="Kunci domain" onChange={(v) => set({ ...d, locked: v }, `Kunci domain ${v ? 'diaktifkan' : 'dinonaktifkan'}`)} /></div>
         <div className="flex flex-col items-start gap-3 border-t border-line px-5 py-4">
@@ -265,14 +265,14 @@ export function DomainPerpanjang() {
     <>
       <h2 className="mb-1 text-title font-semibold">Perpanjang domain</h2>
       <p className="mb-3 text-ink-muted">{d.expires ? <>Domain berlaku sampai <b className="text-ink">{formatTanggal(d.expires)}</b> (sisa {daysLeft(d.expires)} hari). Pilih lama perpanjangan.</> : 'Pilih lama perpanjangan.'}</p>
-      <div role="radiogroup" aria-label="Lama perpanjangan" className="flex max-w-2xl flex-col gap-2">
+      <div role="radiogroup" aria-label="Lama perpanjangan" className="flex flex-col gap-2">
         {[1, 2, 3, 4, 5].map((y) => <RadioOption key={y} checked={years === y} onSelect={() => setYears(y)} title={`${y} tahun`} right={<span className="font-semibold tabular-nums">{formatRupiah((d.priceYear ?? 0) * y)}</span>} />)}
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <Button variant="primary" onClick={async () => { await api.renewDomain(id, years); toast.show(`Perpanjangan ${d.name} dibuat. Selesaikan pembayaran di Tagihan.`) }}>Lanjut Perpanjang</Button>
         <Link to="/domain/early-renewal" className="font-bold text-brand-700">Mau perpanjang lebih awal?</Link>
       </div>
-      <Card className="mt-6 max-w-2xl"><div className="flex items-center gap-4 px-5 py-4"><div className="min-w-0 flex-1"><b className="font-semibold">Perpanjang otomatis</b><p className="text-ink-muted">Tagihan dibuat sebelum domain berakhir.</p></div>
+      <Card className="mt-6"><div className="flex items-center gap-4 px-5 py-4"><div className="min-w-0 flex-1"><b className="font-semibold">Perpanjang otomatis</b><p className="text-ink-muted">Tagihan dibuat sebelum domain berakhir.</p></div>
         <Switch checked={d.autoRenew} label="Perpanjang otomatis" onChange={(v) => set({ ...d, autoRenew: v }, `Perpanjang otomatis ${v ? 'diaktifkan' : 'dinonaktifkan'}`)} /></div></Card>
     </>
   )

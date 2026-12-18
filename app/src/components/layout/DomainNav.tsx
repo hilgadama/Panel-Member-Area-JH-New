@@ -59,7 +59,7 @@ export function DomainSubNav() {
 export function DomainTabs() {
   const { id = '' } = useParams()
   const { sections } = useDomainMenu(id)
-  const tab = ({ isActive }: { isActive: boolean }) => cn('flex h-9 shrink-0 items-center rounded-pill px-3.5 font-semibold', isActive ? 'bg-brand-50 text-brand-700' : 'text-ink-muted')
+  const tab = ({ isActive }: { isActive: boolean }) => cn('flex h-9 shrink-0 items-center rounded-pill px-3.5 font-semibold capitalize', isActive ? 'bg-brand-50 text-brand-700' : 'text-ink-muted')
   return (
     <nav aria-label="Menu domain, geser" className="flex gap-1 overflow-x-auto border-b border-line px-3 py-2">
       <Link to="/domain" className="flex h-9 shrink-0 items-center gap-1.5 rounded-pill px-3 font-semibold text-ink-muted"><ArrowLeft size={15} aria-hidden="true" />Kembali</Link>

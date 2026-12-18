@@ -49,16 +49,19 @@ describe('Website', () => {
 })
 
 describe('Domain', () => {
-  it('menu utama menampilkan Domain yang Dibeli dan Domain Eksternal, tanpa harga dan tanpa toggle otomatis', async () => {
+  it('menu utama menampilkan satu tabel Domain (eksternal ditandai), tanpa harga dan tanpa toggle otomatis', async () => {
     app('/domain')
-    expect(await screen.findByRole('table', { name: 'Domain yang Dibeli' })).toHaveTextContent('tokobatiksekar.com')
-    expect(screen.getByRole('table', { name: 'Domain Eksternal' })).toHaveTextContent('tokoku.net')
+    const tabel = await screen.findByRole('table', { name: 'Domain' })
+    expect(tabel).toHaveTextContent('tokobatiksekar.com')
+    expect(tabel).toHaveTextContent('tokoku.net')
+    expect(tabel).toHaveTextContent('Eksternal')
+    expect(screen.queryByRole('table', { name: 'Domain Eksternal' })).toBeNull()
     expect(screen.queryByRole('switch')).toBeNull()
     expect(screen.queryByText(/\/thn/)).toBeNull()
   })
   it('/domain/dns tidak ada lagi, diarahkan ke daftar domain', async () => {
     app('/domain/dns')
-    expect(await screen.findByRole('table', { name: 'Domain yang Dibeli' })).toBeInTheDocument()
+    expect(await screen.findByRole('table', { name: 'Domain' })).toBeInTheDocument()
     expect(screen.getByTestId('where')).toHaveTextContent(/^\/domain$/)
   })
 })

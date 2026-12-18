@@ -8,7 +8,7 @@ const children = navGroups.flatMap((g) => g.items).flatMap((n) => n.children ?? 
 describe('pohon menu', () => {
   it('urutannya sesuai susunan menu pemilik', () => {
     expect(navGroups).toHaveLength(1)
-    expect(navGroups[0].items.map((n) => n.label)).toEqual(['Beranda', 'Website dan Aplikasi', 'Domain', 'AI Builder', 'VPS', 'Email', 'Addon', 'Integrasi'])
+    expect(navGroups[0].items.map((n) => n.label)).toEqual(['Beranda', 'Website dan Aplikasi', 'Hosting', 'Domain', 'AI Builder', 'VPS', 'Email', 'Addon', 'Integrasi'])
   })
   it('anak tiap grup sesuai daftar', () => {
     const labels = (id: string) => navGroups.flatMap((g) => g.items).find((n) => n.id === id)?.children?.map((c) => c.label)
@@ -31,17 +31,20 @@ describe('pohon menu', () => {
 
 describe('grup aktif', () => {
   it.each([
-    ['/domain/transfer', 'domain'], ['/domain', 'domain'], ['/hosting/h1/database', 'hosting'], ['/hosting/migrasi', 'hosting'],
+    ['/domain/transfer', 'domain'], ['/domain', 'domain'], ['/hosting/migrasi', 'hosting'],
     ['/domain/d1/dns', 'domain'], ['/website/cms', 'hosting'],
   ])('%s membuka grup %s', (path, id) => expect(activeGroupId(path)).toBe(id))
-  it.each(['/', '/akun/tagihan', '/addon', '/integrasi', '/tiket', '/vps', '/email/beli'])('%s tidak membuka grup mana pun', (path) => expect(activeGroupId(path)).toBeUndefined())
+  it.each(['/', '/hosting/h1/database', '/akun/tagihan', '/addon', '/integrasi', '/tiket', '/vps', '/email/beli'])('%s tidak membuka grup mana pun', (path) => expect(activeGroupId(path)).toBeUndefined())
 })
 
 
 describe('menu utama aktif', () => {
-  it('Website aktif untuk daftar dan detail hosting, tetapi tidak untuk Migrasi', () => {
+  it('Website aktif untuk daftar, tetapi tidak untuk Migrasi dan halaman kelola hosting', () => {
     expect(isNodeActive(node('hosting'), '/hosting')).toBe(true)
-    expect(isNodeActive(node('hosting'), '/hosting/h1/aplikasi')).toBe(true)
+    expect(isNodeActive(node('hosting'), '/hosting/h1/aplikasi')).toBe(false)
+    expect(isNodeActive(node('hosting-aktif'), '/hosting/h1/aplikasi')).toBe(true)
+    expect(isNodeActive(node('hosting-aktif'), '/hosting/daftar')).toBe(true)
+    expect(isNodeActive(node('hosting-aktif'), '/hosting/migrasi')).toBe(false)
     expect(isNodeActive(node('hosting'), '/hosting/migrasi')).toBe(false)
     expect(isChildActive(child('hosting-migrasi'), '/hosting/migrasi')).toBe(true)
   })

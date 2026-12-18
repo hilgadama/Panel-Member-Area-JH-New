@@ -4,7 +4,7 @@ import { cleanup } from '@testing-library/react'
 
 afterEach(() => {
   cleanup()
-  try { localStorage.clear() } catch { /* ignore */ }
+  try { localStorage.clear(); sessionStorage.clear() } catch { /* ignore */ }
   document.documentElement.removeAttribute('data-theme')
 })
 

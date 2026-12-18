@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ChevronsUpDown, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useMemo, useState, type CSSProperties } from 'react'
 import { useApi, useApiContext } from '../api/ApiProvider'
 import type { HostingApp, SiteItem } from '../api/types'
@@ -11,12 +11,11 @@ import { Card } from '../components/ui/Card'
 import { Select, TextInput } from '../components/ui/Field'
 import { PAGE_SIZES, Pagination } from '../components/ui/Pagination'
 import { ListSkeleton } from '../components/ui/Skeleton'
-import { cn } from '../components/ui/cn'
+import { nextSort, SortHeader, type Sort } from '../components/ui/SortHeader'
 import { CreateWebsite } from './CreateWebsite'
 import { SITE_STATUS, SiteMenu, WpAdminLink } from './siteList'
 
 type SortKey = 'name' | 'domain' | 'jenis' | 'status'
-type Sort = { key: SortKey; dir: 'asc' | 'desc' }
 
 const jenisOf = (r: HostingApp) => r.app ?? r.tech
 const STATUS_ORDER = { aktif: 0, deploy: 1 } as const
@@ -24,20 +23,6 @@ const STATUS_ORDER = { aktif: 0, deploy: 1 } as const
 /** Nama jenis website, tanpa logo. */
 function Jenis({ r }: { r: HostingApp }) {
   return <span className="block truncate text-ink-secondary">{jenisOf(r)}</span>
-}
-
-/** Judul kolom yang bisa diklik untuk mengurutkan. */
-function SortHeader({ label, k, sort, onSort, className }: { label: string; k: SortKey; sort: Sort | null; onSort: (k: SortKey) => void; className?: string }) {
-  const active = sort?.key === k
-  const Icon = !active ? ChevronsUpDown : sort.dir === 'asc' ? ArrowUp : ArrowDown
-  return (
-    <div role="columnheader" aria-sort={active && sort ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'} className={className}>
-      <button type="button" onClick={() => onSort(k)}
-        className={cn('-mx-1.5 inline-flex cursor-pointer items-center gap-1 rounded-xs border-0 bg-transparent px-1.5 py-1 text-caption-strong font-semibold transition-colors hover:bg-hover hover:text-ink motion-reduce:transition-none', active ? 'text-ink' : 'text-ink-muted')}>
-        {label}<Icon size={13} aria-hidden="true" className={active ? 'text-brand-500' : 'opacity-60'} />
-      </button>
-    </div>
-  )
 }
 
 const COLS = { '--cols': 'minmax(0,1.3fr) minmax(0,1.7fr) minmax(0,1fr) minmax(0,0.9fr) 9rem' } as CSSProperties
@@ -49,7 +34,7 @@ export function HostingSites({ hostingId }: { hostingId: string }) {
   const { data, loading } = useAsync(() => api.listApps(hostingId), [api, hostingId], version)
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('semua')
-  const [sort, setSort] = useState<Sort | null>(null)
+  const [sort, setSort] = useState<Sort<SortKey> | null>(null)
   const [page, setPage] = useState(1)
   const [size, setSize] = useState(10)
 
@@ -81,7 +66,7 @@ export function HostingSites({ hostingId }: { hostingId: string }) {
     )
   }
 
-  const onSort = (k: SortKey) => { setSort((s) => (s?.key === k ? { key: k, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key: k, dir: 'asc' })); setPage(1) }
+  const onSort = (k: SortKey) => { setSort((s) => nextSort(s, k)); setPage(1) }
   const pages = Math.max(1, Math.ceil(rows.length / size))
   const current = Math.min(page, pages)
   const shown = rows.slice((current - 1) * size, current * size)
@@ -93,10 +78,10 @@ export function HostingSites({ hostingId }: { hostingId: string }) {
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative min-w-52 flex-1">
           <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
-          <TextInput type="search" aria-label="Cari website" placeholder="Cari nama, domain, atau jenis" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1) }} className="!rounded-pill !border-line-2 !pl-10 hover:!border-line-strong" />
+          <TextInput type="search" aria-label="Cari website" placeholder="Cari nama, domain, atau jenis" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1) }} className="!pl-10" />
         </div>
         <div className="w-44 max-sm:w-full">
-          <Select aria-label="Filter status website" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }} className="!rounded-pill !border-line-2 hover:!border-line-strong">
+          <Select aria-label="Filter status website" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }}>
             <option value="semua">Semua status</option>
             {Object.entries(SITE_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
           </Select>

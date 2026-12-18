@@ -12,8 +12,8 @@ describe('crumbsFor', () => {
   it('menyusun jejak halaman', () => {
     expect(crumbsFor('/', undefined).map((c) => c.label)).toEqual(['Beranda'])
     expect(crumbsFor('/tagihan', undefined).map((c) => c.label)).toEqual(['Tagihan'])
-    expect(crumbsFor('/hosting/h1/database', 'tokobatiksekar.com').map((c) => c.label)).toEqual(['Website dan Aplikasi', 'tokobatiksekar.com', 'MySQL'])
-    expect(crumbsFor('/hosting/h1/aplikasi', 'tokobatiksekar.com')[0].href).toBe('/hosting')
+    expect(crumbsFor('/hosting/h1/database', 'tokobatiksekar.com').map((c) => c.label)).toEqual(['Hosting', 'tokobatiksekar.com', 'MySQL'])
+    expect(crumbsFor('/hosting/h1/aplikasi', 'tokobatiksekar.com')[0].href).toBe('/hosting/daftar')
   })
 })
 
@@ -64,7 +64,7 @@ describe('Ringkasan: sudah punya layanan', () => {
     const items = within(menu).getAllByRole('menuitem').filter((i) => i.tagName === 'A')
     expect(items.length).toBeGreaterThan(1)
     const first = items[0]
-    expect(first.querySelector('b')?.previousElementSibling).toHaveTextContent('Harga')
+    expect(first.querySelector('b')?.previousElementSibling).toHaveTextContent('Tagihan')
     await userEvent.click(within(menu).getByRole('menuitem', { name: 'Tandai sudah dibaca' }))
     expect(within(menu).getByRole('menuitem', { name: 'Tandai sudah dibaca' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Notifikasi, semua sudah dibaca' })).toBeInTheDocument()
@@ -72,33 +72,33 @@ describe('Ringkasan: sudah punya layanan', () => {
   it('pemberitahuan: tertutup dengan label status; dibuka menampilkan keterangan dan tombol, labelnya hilang', async () => {
     app('/')
     expect(await screen.findByRole('heading', { level: 1, name: /Dorothy/ })).toBeInTheDocument()
-    const box = screen.getByRole('region', { name: 'Perlu perhatianmu' })
+    const box = screen.getByRole('region', { name: 'Ada yang perlu kamu cek' })
     expect(within(box).queryByRole('button', { name: 'Tandai semua dibaca' })).toBeNull()
     expect(within(box).getAllByRole('heading', { level: 3 })).toHaveLength(2)
-    await userEvent.click(within(box).getByRole('button', { name: 'Tampilkan 5 pemberitahuan lainnya' }))
+    await userEvent.click(within(box).getByRole('button', { name: 'Lihat 5 lainnya' }))
     const heads = within(box).getAllByRole('heading', { level: 3 }).map((h) => within(h).getByRole('button'))
     expect(heads.map((h) => h.querySelector('[data-title]')?.textContent)).toEqual([
-      '2 tagihan sudah lewat jatuh tempo', 'Paket Web Hosting Icon akan segera berakhir dalam 2 hari', 'Pengiriman email info@tokobatiksekar.com ditahan',
+      'Aktifkan 2FA untuk mengamankan akunmu', '2 tagihanmu sudah lewat jatuh tempo', 'Paket Web Hosting Icon habis 2 hari lagi', 'Email info@tokobatiksekar.com lagi kami tahan',
       'SSL blog.tokobatiksekar.com berakhir 3 hari lagi', 'Storage tokobatiksekar.com hampir penuh', 'rumahkopisekar.id menunggu data pemilik',
-      'Amankan akun Member Area-mu dengan Verifikasi 2 Langkah',
     ])
-    expect(heads[0]).toHaveTextContent('Lewat jatuh tempo')
-    expect(heads[1]).toHaveTextContent('Segera berakhir')
+    expect(heads[0]).toHaveTextContent('Disarankan')
+    expect(heads[1]).toHaveTextContent('Lewat jatuh tempo')
+    expect(heads[2]).toHaveTextContent('Segera berakhir')
     expect(heads.every((h) => h.getAttribute('aria-expanded') === 'false')).toBe(true)
     expect(within(box).queryByText(/Rp 465.350/)).toBeNull()
-    await userEvent.click(heads[0])
+    await userEvent.click(heads[1])
     expect(box).toHaveTextContent('Rp 465.350')
-    expect(heads[0]).not.toHaveTextContent('Lewat jatuh tempo')
+    expect(heads[1]).not.toHaveTextContent('Lewat jatuh tempo')
     expect(within(box).getByRole('link', { name: 'Bayar sekarang' })).toHaveAttribute('href', '/akun/tagihan?bayar=semua')
     expect(within(box).queryByRole('link', { name: 'Lihat tagihan' })).toBeNull()
-    await userEvent.click(heads[6])
-    expect(heads[0]).toHaveAttribute('aria-expanded', 'false')
-    expect(heads[0]).not.toHaveTextContent('Lewat jatuh tempo')
-    expect(within(box).getByRole('link', { name: 'Aktifkan sekarang' })).toHaveAttribute('href', '/akun/keamanan')
+    await userEvent.click(heads[0])
+    expect(heads[1]).toHaveAttribute('aria-expanded', 'false')
+    expect(heads[1]).not.toHaveTextContent('Lewat jatuh tempo')
+    expect(within(box).getByRole('link', { name: 'Aktifkan 2FA' })).toHaveAttribute('href', '/akun/keamanan')
   })
   it('layanan per hosting: status di hosting, website dalam accordion; tab Domain hanya domain; pagination', async () => {
     app('/')
-    const card = await screen.findByRole('region', { name: 'Layanan kamu' })
+    const card = await screen.findByRole('region', { name: 'Layananmu' })
     const rows = within(card).getByRole('list', { name: 'Daftar layanan' }).children
     expect(rows).toHaveLength(5)
     expect(rows[0]).toHaveTextContent('Hosting Kopi Sekar')
@@ -126,18 +126,22 @@ describe('Ringkasan: sudah punya layanan', () => {
     await userEvent.click(within(card).getByRole('button', { name: 'VPS 2' }))
     expect(within(card).getAllByRole('img').map((i) => i.getAttribute('aria-label'))).toEqual(['VPS kantor-win', 'VPS web-prod'])
   })
-  it('pengumuman: paling banyak dua kabar', async () => {
+  it('kabar dari kami: yang terbaru tampil besar, satu lagi kecil, keduanya membuka isinya', async () => {
     app('/')
-    const news = await screen.findByRole('region', { name: 'Pengumuman' })
+    const news = await screen.findByRole('region', { name: 'Kabar dari kami' })
     expect(within(news).getAllByRole('listitem')).toHaveLength(2)
     expect(news).toHaveTextContent('Harga Web Hosting naik mulai 1 Januari 2027')
     expect(news).toHaveTextContent('Pemeliharaan server Singapura')
+    expect(within(news).getByRole('link', { name: /Baca selengkapnya/ })).toHaveAttribute('href', '/akun/pengumuman/a1')
+    expect(within(news).getByRole('link', { name: /Pemeliharaan server Singapura/ })).toHaveAttribute('href', '/akun/pengumuman/a2')
+    await userEvent.click(within(news).getByRole('link', { name: /Lihat semua/ }))
+    expect(screen.getByTestId('where').textContent).toBe('/akun/pengumuman')
   })
-  it('satu pemberitahuan saja tetap tampil di kartu Perlu perhatianmu seperti biasa, bukan banner terpisah', async () => {
+  it('satu pemberitahuan saja tetap tampil di kartu Ada yang perlu kamu cek seperti biasa, bukan banner terpisah', async () => {
     const base = createMockApi('aktif', { delay: 0 })
     const done = { ...(await base.getCustomer()), setup: { emailVerified: true, billing: true, twoFactor: true } }
     app('/', { api: { ...base, getCustomer: async () => done, listAttention: async () => [] } })
-    const kartu = await screen.findByRole('region', { name: 'Perlu perhatianmu' })
+    const kartu = await screen.findByRole('region', { name: 'Ada yang perlu kamu cek' })
     expect(within(kartu).getAllByRole('listitem')).toHaveLength(1)
     await userEvent.click(within(kartu).getByRole('button', { name: /sudah lewat jatuh tempo/ }))
     expect(kartu).toHaveTextContent('Rp 465.350')
@@ -147,9 +151,9 @@ describe('Ringkasan: sudah punya layanan', () => {
     const base = createMockApi('aktif', { delay: 0 })
     const done = { ...(await base.getCustomer()), setup: { emailVerified: true, billing: true, twoFactor: true } }
     app('/', { api: { ...base, getCustomer: async () => done, listInvoices: async () => [], listAttention: async () => [] } })
-    await screen.findByRole('region', { name: 'Layanan kamu' })
+    await screen.findByRole('region', { name: 'Layananmu' })
     expect(screen.queryByRole('alert')).toBeNull()
-    expect(screen.queryByRole('region', { name: 'Perlu perhatianmu' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Ada yang perlu kamu cek' })).toBeNull()
   })
 })
 
@@ -168,7 +172,8 @@ describe('Layanan kamu: tab AI Builder', () => {
 
 describe('Navigasi dan skeleton', () => {
   it('menampilkan skeleton saat membuka dan saat pindah halaman, lalu isi halaman', async () => {
-    app('/', { delay: 40 })
+    // Jeda cukup panjang supaya skeleton belum hilang saat klik berjalan lambat (tes berjalan bersamaan).
+    app('/', { delay: 300 })
     expect(screen.getByRole('status', { name: 'Memuat halaman' })).toBeInTheDocument()
     await screen.findByRole('heading', { level: 1, name: /Dorothy/ })
     expect(screen.queryByRole('status', { name: 'Memuat halaman' })).toBeNull()
@@ -320,7 +325,7 @@ describe('Detail hosting', () => {
   })
   it('halaman selain Ringkasan tidak memuat kartu pemakaian', async () => {
     app('/hosting/h1/database')
-    expect(await screen.findByText('tokobatik_wp')).toBeInTheDocument()
+    expect(await screen.findByRole('table', { name: 'Daftar database MySQL' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Pemakaian Resource' })).toBeNull()
   })
   it('meringkas sidebar otomatis, memberi peringatan storage, dan menu kedua membuka halaman lain', async () => {
@@ -480,19 +485,36 @@ describe('Cloud VPS, Email, AI Builder, Integrasi, Profil', () => {
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cabut akses' }))
     expect(screen.queryByText('ical-token')).toBeNull()
   })
-  it('Profil: menyimpan profil, memvalidasi password baru, dan mengeluarkan sesi lain', async () => {
+  it('Profil: menyimpan profil', async () => {
     app('/profil')
-    expect(await screen.findByLabelText('Nama lengkap')).toHaveValue('Dorothy Rodriguez')
+    expect(await screen.findByLabelText('Nama depan')).toHaveValue('Dorothy')
     await userEvent.click(screen.getByRole('button', { name: 'Simpan perubahan' }))
     expect(await screen.findByText('Perubahan profil tersimpan')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('tab', { name: 'Keamanan' }))
-    await userEvent.type(screen.getByLabelText('Password baru'), 'abc')
+  })
+  it('Keamanan: memvalidasi password baru', async () => {
+    app('/akun/keamanan')
+    await userEvent.type(await screen.findByLabelText('Password baru'), 'abc')
     await userEvent.click(screen.getByRole('button', { name: 'Ubah password' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Password minimal 8 karakter.')
-    await userEvent.click(screen.getByRole('button', { name: 'Keluarkan Safari · iPhone' }))
+    // Syarat lain dijelaskan satu per satu, dan simbol hanya anjuran.
+    const baru = screen.getByLabelText('Password baru')
+    await userEvent.clear(baru); await userEvent.type(baru, 'abcdefgh')
+    await userEvent.click(screen.getByRole('button', { name: 'Ubah password' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Tambahkan huruf besar dan huruf kecil.')
+    await userEvent.clear(baru); await userEvent.type(baru, 'Abcdefgh')
+    await userEvent.click(screen.getByRole('button', { name: 'Ubah password' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Tambahkan minimal satu angka.')
+    await userEvent.clear(baru); await userEvent.type(baru, 'Abcdefg1')
+    await userEvent.type(screen.getByLabelText('Ulangi password baru'), 'Abcdefg1')
+    expect(within(screen.getByRole('list', { name: 'Syarat password' })).getAllByRole('listitem')).toHaveLength(6)
+    await userEvent.click(screen.getByRole('button', { name: 'Ubah password' }))
+    expect(await screen.findByText('Password berhasil diubah')).toBeInTheDocument()
+  })
+  it('Riwayat masuk: mengeluarkan sesi lain dan menawarkan ubah password', async () => {
+    app('/akun/aktivitas/masuk')
+    await userEvent.click(await screen.findByRole('button', { name: 'Keluarkan Safari · iPhone' }))
     expect(screen.queryByText('Safari · iPhone')).toBeNull()
-    await userEvent.click(screen.getByRole('tab', { name: 'Aktivitas' }))
-    expect(screen.getByText('SSL tokobatiksekar.com diperpanjang otomatis')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ubah password' })).toHaveAttribute('href', '/akun/password')
   })
 })
 

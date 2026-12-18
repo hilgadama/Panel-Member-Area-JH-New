@@ -1,4 +1,4 @@
-import { Database, ExternalLink, KeyRound, Link2, Link2Off, MoreHorizontal, Plus, Power, RefreshCw, Terminal, Trash2, Wrench, X, type LucideIcon } from 'lucide-react'
+import { Database, ExternalLink, KeyRound, Link2, Link2Off, MoreHorizontal, Plus, Power, RefreshCw, Search, Terminal, Trash2, Wrench, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { PageHeader } from '../components/layout/Page'
 import { Badge } from '../components/ui/Badge'
@@ -9,7 +9,6 @@ import { Dialog } from '../components/ui/Dialog'
 import { Dropdown } from '../components/ui/Dropdown'
 import { Field, Select, TextInput } from '../components/ui/Field'
 import { IconButton } from '../components/ui/IconButton'
-import { ProgressBar } from '../components/ui/ProgressBar'
 import { UnderlineTabs } from '../components/ui/Tabs'
 import { useToast } from '../components/ui/Toast'
 import { cn } from '../components/ui/cn'
@@ -25,8 +24,7 @@ type Param = { id: string; key: string; value: string }
 
 const PREFIX = 'tokobatik_'
 const IP = '103.150.197.24'
-/** Kuota contoh penyimpanan database per mesin. */
-const QUOTA_MB = 1024
+const SEGMEN = ['bg-brand-500', 'bg-info', 'bg-warning', 'bg-success']
 
 const ENGINE: Record<Engine, {
   name: string; port: number; privileges: string[]; params: { key: string; value: string; hint: string }[]
@@ -137,9 +135,9 @@ export function HostingPostgres() {
         ) : (
           <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
             <span className="grid size-14 place-items-center rounded-pill bg-info-subtle text-info"><Database size={26} aria-hidden="true" /></span>
-            <div className="flex max-w-md flex-col gap-1">
-              <h2 className="text-title font-semibold">PostgreSQL belum aktif</h2>
-              <p className="text-ink-muted">Aktifkan PostgreSQL di hosting ini untuk membuat database, user, dan mengatur konfigurasinya. Tanpa biaya tambahan dan bisa dipakai bersama MySQL.</p>
+            <div className="flex max-w-xl flex-col gap-1">
+              <h2 className="text-title font-semibold">Siap pakai PostgreSQL di hosting ini</h2>
+              <p className="text-ink-muted text-pretty">Aktifkan sekarang untuk membuat database, user, dan mengatur konfigurasinya. Gratis dan bisa dipakai bersama MySQL.</p>
             </div>
             <Button variant="primary" onClick={() => { setPct(0); setBusy(true) }}>
               <Power size={16} aria-hidden="true" />Aktifkan PostgreSQL
@@ -181,8 +179,10 @@ function DbList({ engine, dbs, setDbs, users, setUsers }: { engine: Engine; dbs:
   const [detail, setDetail] = useState<Db | 'umum' | null>(null)
   const [remove, setRemove] = useState<Db | null>(null)
   const [remote, setRemote] = useState(false)
+  const [q, setQ] = useState('')
   const [hosts, setHosts] = useState<string[]>(['36.72.18.40'])
   const usedMb = dbs.reduce((a, d) => a + d.sizeMb, 0)
+  const shown = dbs.filter((d) => d.name.toLowerCase().includes(q.trim().toLowerCase()))
   const linked = (d: Db) => users.filter((u) => u.dbs.includes(d.name))
 
   const submit = () => {
@@ -196,34 +196,60 @@ function DbList({ engine, dbs, setDbs, users, setUsers }: { engine: Engine; dbs:
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex w-full max-w-xs flex-col gap-1.5">
-          <div className="flex items-baseline justify-between gap-3 text-ink-muted"><span>Terpakai</span><b className="font-semibold tabular-nums text-ink">{sizeLabel(usedMb)} <span className="font-medium text-ink-muted">dari {sizeLabel(QUOTA_MB)}</span></b></div>
-          <ProgressBar label={`Penyimpanan ${cfg.name}`} value={(usedMb / QUOTA_MB) * 100} tone={usedMb / QUOTA_MB > 0.9 ? 'crit' : usedMb / QUOTA_MB > 0.75 ? 'warn' : 'brand'} />
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {engine === 'mysql'
-            ? <Button onClick={() => toast.show('phpMyAdmin dibuka di tab baru (contoh)')}>Buka phpMyAdmin<ExternalLink size={15} aria-hidden="true" /></Button>
-            : <Button onClick={() => setDetail('umum')}><Link2 size={16} aria-hidden="true" />Koneksi Database</Button>}
-          <Button variant="primary" onClick={() => { setName(''); setErr(''); setCreate(true) }}><Plus size={16} strokeWidth={2.2} aria-hidden="true" />Buat Database</Button>
-          <Dots label={`Menu lain ${cfg.name}`}>
-            {(close) => (
-              <>
-                <Item icon={Link2} onClick={() => { close(); setRemote(true) }}>Remote database</Item>
-                <Item icon={Terminal} onClick={() => { close(); toast.show(`Terminal ${cfg.name} dibuka di tab baru (contoh)`) }}>Terminal</Item>
-              </>
+      <Card className="mb-4 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="flex flex-wrap items-baseline gap-x-2"><b className="text-display-mobile font-bold tabular-nums tracking-tight">{sizeLabel(usedMb)}</b><span className="text-ink-muted">dipakai {dbs.length} database</span></p>
+            <p className="mt-0.5 text-caption text-ink-muted">Berbagi ruang disk dengan file website di hosting ini.</p>
+            {usedMb > 0 && (
+              <div role="img" aria-label={`Perbandingan ukuran database ${cfg.name}`} className="mt-3 flex h-3 w-full max-w-xs gap-0.5">
+                {dbs.filter((d) => d.sizeMb > 0).map((d, i) => (
+                  <span key={d.id} tabIndex={0} className={cn('group relative h-full min-w-1 outline-none first:rounded-l-pill last:rounded-r-pill hover:brightness-110 focus-visible:ring-2 focus-visible:ring-ink', SEGMEN[i % SEGMEN.length])} style={{ width: `${(d.sizeMb / usedMb) * 100}%` }}>
+                    <span role="tooltip" className="pointer-events-none invisible absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-sm bg-card-dark px-2.5 py-1.5 text-caption text-on-card-dark opacity-0 shadow-raised transition-opacity duration-100 group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100">
+                      <b className="font-mono font-semibold">{d.name}</b><span className="ml-2 tabular-nums opacity-80">{sizeLabel(d.sizeMb)}</span>
+                    </span>
+                  </span>
+                ))}
+              </div>
             )}
-          </Dots>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {engine === 'mysql'
+              ? <Button onClick={() => toast.show('phpMyAdmin dibuka di tab baru (contoh)')}>Buka phpMyAdmin<ExternalLink size={15} aria-hidden="true" /></Button>
+              : <Button onClick={() => setDetail('umum')}><Link2 size={16} aria-hidden="true" />Koneksi Database</Button>}
+            <Button variant="primary" onClick={() => { setName(''); setErr(''); setCreate(true) }}><Plus size={16} strokeWidth={2.2} aria-hidden="true" />Buat Database</Button>
+            <Dots label={`Menu lain ${cfg.name}`}>
+              {(close) => (
+                <>
+                  <Item icon={Link2} onClick={() => { close(); setRemote(true) }}>Remote database</Item>
+                  <Item icon={Terminal} onClick={() => { close(); toast.show(`Terminal ${cfg.name} dibuka di tab baru (contoh)`) }}>Terminal</Item>
+                </>
+              )}
+            </Dots>
+          </div>
         </div>
-      </div>
+      </Card>
+
+      {dbs.length > 0 && (
+        <div className="mb-4 flex h-10 max-w-sm items-center gap-2 rounded-pill border border-line bg-surface px-4 focus-within:border-brand-500">
+          <Search size={16} aria-hidden="true" className="text-ink-muted" />
+          <label htmlFor={`cari-db-${engine}`} className="sr-only">Cari database</label>
+          <input id={`cari-db-${engine}`} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari database…" className="min-w-0 flex-1 border-0 bg-transparent text-ink outline-none placeholder:text-ink-muted" />
+        </div>
+      )}
 
       {dbs.length === 0 ? (
         <div className="rounded-xl border border-dashed border-line-2 bg-surface px-6 py-12 text-center">
           <h2 className="text-title font-semibold">Belum ada database</h2>
           <p className="mt-1 text-ink-muted">Buat database pertamamu untuk website atau aplikasi.</p>
         </div>
+      ) : shown.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-line-2 bg-surface px-6 py-10 text-center">
+          <h2 className="text-title font-semibold">Database tidak ditemukan</h2>
+          <p className="mt-1 text-ink-muted">Coba kata kunci lain, atau hapus pencarian untuk melihat semua database.</p>
+        </div>
       ) : (
-        <DataList label={`Daftar database ${cfg.name}`} rows={dbs} actionsWidth="9rem"
+        <DataList label={`Daftar database ${cfg.name}`} rows={shown} actionsWidth="9rem"
           columns={[
             { header: 'Nama', width: 'minmax(0,2fr)', primary: true, cell: (d) => <span className="font-mono text-mono">{d.name}</span> },
             { header: 'Ukuran', cell: (d) => <span className="tabular-nums">{sizeLabel(d.sizeMb)}</span> },
@@ -253,7 +279,7 @@ function DbList({ engine, dbs, setDbs, users, setUsers }: { engine: Engine; dbs:
         <form className="pb-1" onSubmit={(e) => { e.preventDefault(); submit() }}>
           <Field id="db-name" label="Nama database" error={err} hint={`Nama lengkap: ${PREFIX}${name.trim().toLowerCase() || 'nama'}`}>
             <div className="flex items-stretch">
-              <span className="flex items-center rounded-l-sm border border-r-0 border-line-strong bg-surface-subtle px-3 font-mono text-mono text-ink-muted">{PREFIX}</span>
+              <span className="flex items-center rounded-l-pill border border-r-0 border-line bg-surface-subtle px-3 font-mono text-mono text-ink-muted">{PREFIX}</span>
               <TextInput id="db-name" className="rounded-l-none" value={name} invalid={!!err} placeholder="toko_utama" onChange={(e) => { setName(e.target.value); setErr('') }} />
             </div>
           </Field>

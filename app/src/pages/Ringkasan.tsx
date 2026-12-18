@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { ChevronDown, ChevronRight, ShieldCheck } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useApi, useApiContext } from '../api/ApiProvider'
@@ -19,7 +19,7 @@ import { sapaanAktif } from '../lib/sapaan'
 import { groupServices, sortByUrgency, statusOf, type ServiceGroup } from '../lib/serviceGroups'
 import { Pagination } from '../components/ui/Pagination'
 import { HomeBaru } from './HomeBaru'
-import { AnnouncementCard, fromAttention, NoticeStack, overdueIcon, twoFactorNotice, type Notice } from './HomeNotices'
+import { AnnouncementCard, fromAttention, NoticeStack, overdueIcon, type Notice } from './HomeNotices'
 import { PromoCarousel } from './PromoCarousel'
 import { saranIntro, saranLayanan } from '../lib/saranLayanan'
 import { SaranSlider } from './HomeSaran'
@@ -153,13 +153,17 @@ function HomeAktif({ data }: { data: HomeData }) {
   const twoFa = accountProgress(data.customer.setup).steps.find((st) => st.id === '2fa')
 
   const notices: Notice[] = [
+    ...(twoFa && !twoFa.done ? [{
+      id: '2fa', tone: 'brand' as const, icon: ShieldCheck, category: 'Keamanan', tag: 'Disarankan', title: 'Aktifkan 2FA untuk mengamankan akunmu', sorot: true,
+      body: 'Cukup 1 menit, dan hanya kamu yang bisa masuk ke akunmu.',
+      action: { label: 'Aktifkan 2FA', to: twoFa.to, primary: true },
+    }] : []),
     ...(overdue.length > 0 ? [{
-      id: 'tagihan', tone: 'crit' as const, icon: overdueIcon, category: 'Tagihan', tag: 'Lewat jatuh tempo', title: `${overdue.length} tagihan sudah lewat jatuh tempo`,
-      body: <>Total {unpaid.length} tagihan belum dibayar <b className="text-ink tabular-nums">{formatRupiah(total)}</b>. Bayar sekarang supaya layananmu tidak dihentikan sementara.</>,
+      id: 'tagihan', tone: 'crit' as const, icon: overdueIcon, category: 'Tagihan', tag: 'Lewat jatuh tempo', title: `${overdue.length} tagihanmu sudah lewat jatuh tempo`,
+      body: <>Ada {unpaid.length} tagihan yang belum dibayar, totalnya <b className="text-ink tabular-nums">{formatRupiah(total)}</b>. Yuk bayar sekarang biar layananmu tetap jalan.</>,
       action: { label: 'Bayar sekarang', to: '/akun/tagihan?bayar=semua', primary: true },
     }] : []),
     ...data.attention.map(fromAttention),
-    ...(twoFa && !twoFa.done ? [twoFactorNotice(twoFa.to)] : []),
   ]
 
   const groups = groupServices(data.services, data.apps)
@@ -179,7 +183,7 @@ function HomeAktif({ data }: { data: HomeData }) {
       <div className="grid items-start gap-4 xl:grid-cols-3">
         <Card aria-labelledby="svc-h" className="xl:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-            <h2 id="svc-h" className="text-title font-semibold">Layanan kamu</h2>
+            <h2 id="svc-h" className="text-title font-semibold">Layananmu</h2>
             <SegmentedTabs label="Filter layanan" value={tab} onChange={(v) => { setTab(v); setPage(1) }}
               tabs={TABS.filter((t) => t.id === 'all' || counts[t.id] > 0).map((t) => ({ id: t.id, label: t.label, count: counts[t.id] }))} />
           </div>

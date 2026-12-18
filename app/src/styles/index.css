@@ -41,9 +41,95 @@
 @keyframes sc-dash { to { stroke-dashoffset: -24; } }
 @keyframes sc-needle { from { transform: rotate(-70deg); } 60% { transform: rotate(62deg); } to { transform: rotate(55deg); } }
 
+/* Pengumuman: isi muncul dari kanan, dan memudar saat ganti pengumuman. */
+@keyframes kabar-masuk { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes kabar-pudar { from { opacity: 0; } to { opacity: 1; } }
+
 /* Titik mengetik di tombol chat (ChatWidget) */
 .chat-fab .chat-dot { transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: no-preference) {
   .chat-fab:hover .chat-dot { animation: chat-dot 0.9s ease-in-out infinite; }
 }
 @keyframes chat-dot { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-2.5px); } }
+
+/* Mengelola akun orang lain sebagai Pengelola: tautan yang berujung pembayaran disembunyikan. */
+[data-peran='pengelola'] :is(a[href^='/akun/tagihan'], a[href$='/perpanjang'], a[href*='/perpanjang?'], a[href*='early-renewal'], a[href$='/beli'], a[href*='/beli?'], a[href^='/domain/daftar'], a[href^='/domain/transfer'], a[href^='/pilih-paket'], a[href^='/buat-website']) {
+  display: none;
+}
+
+/* Item menu popup: latar oranye transparan, teks bergeser sedikit ke kanan saat di-hover. */
+[role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'] {
+  transition: padding-left 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+}
+[role='menuitem']:hover, [role='menuitemradio']:hover, [role='menuitemcheckbox']:hover {
+  background-color: color-mix(in oklab, var(--color-brand-500) 12%, transparent);
+  padding-left: calc(0.625rem + 2px);
+}
+:is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox']):not([class*='text-critical']):hover { color: var(--color-brand-700); }
+@media (prefers-reduced-motion: reduce) {
+  [role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'] { transition: none; }
+  [role='menuitem']:hover, [role='menuitemradio']:hover, [role='menuitemcheckbox']:hover { padding-left: 0.625rem; }
+}
+
+/* Kartu mengambang di halaman masuk. */
+@keyframes melayang { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes isi-slide { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Panel visual halaman masuk: dasar #282828 dengan cahaya oranye. */
+.panel-gelap {
+  background:
+    radial-gradient(110% 65% at 0% 112%, rgb(236 101 42 / 0.8), transparent 65%),
+    radial-gradient(80% 55% at 100% -8%, rgb(124 77 214 / 0.55), transparent 68%),
+    radial-gradient(70% 45% at 100% 100%, rgb(37 65 150 / 0.6), transparent 70%),
+    #282828;
+}
+@keyframes putar { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes kedip { 0%, 100% { opacity: 0.15; transform: scale(0.8); } 50% { opacity: 0.9; transform: scale(1.3); } }
+
+@keyframes masuk-profil { 0% { opacity: 0; transform: translateY(28px) scale(0.3); } 45% { opacity: 1; transform: translateY(-14px) scale(1.25); } 65% { transform: translateY(4px) scale(0.92); } 82% { transform: translateY(-4px) scale(1.06); } 100% { opacity: 1; transform: none; } }
+@keyframes denyut-cincin { from { box-shadow: 0 0 0 0 rgb(236 101 42 / 0.55); } to { box-shadow: 0 0 0 12px rgb(236 101 42 / 0); } }
+
+/* Mode kelola akun: bingkai berpendar di sekeliling layar. */
+.bingkai-kelola { box-shadow: inset 0 0 36px 7px rgb(236 101 42 / 0.55); }
+@media (prefers-reduced-motion: no-preference) { .bingkai-kelola { animation: napas-bingkai 5s ease-in-out infinite; } }
+@keyframes napas-bingkai { 50% { box-shadow: inset 0 0 46px 10px rgb(236 101 42 / 0.68); } }
+@keyframes turun { from { opacity: 0; transform: translateY(-140%); } to { opacity: 1; transform: none; } }
+.layar-masuk { animation: layar-hilang 1400ms ease-in forwards; }
+@keyframes layar-hilang { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Teks menu memudar masuk saat sidebar dilebarkan. */
+@media (prefers-reduced-motion: no-preference) { aside[data-collapsed='false'] [data-nav-item] > span { animation: pudar 300ms ease-out both; } }
+@keyframes pudar { from { opacity: 0; } to { opacity: 1; } }
+
+/* Bila ada menu kedua, menu utama yang aktif menjadi tab yang menyatu dengannya:
+   latarnya sewarna, menempel ke tepi rail, dengan lengkung ke dalam di atas dan bawah.
+   Tidak dipakai saat rail hanya dibuka sementara, karena waktu itu ia menimpa menu kedua. */
+[data-sub] aside:not([data-peek]) [data-tab] {
+  --lengkung: 0.75rem;
+  position: relative;
+  width: calc(100% + 0.75rem);
+  margin-right: -0.75rem;
+  border-radius: var(--lengkung) 0 0 var(--lengkung);
+  background: var(--color-sidebar-raised);
+}
+[data-sub] aside:not([data-peek])[data-collapsed='true'] [data-tab] {
+  width: 3.25rem;
+  padding-right: 0.75rem;
+}
+[data-sub] aside:not([data-peek]) [data-tab]::before,
+[data-sub] aside:not([data-peek]) [data-tab]::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  width: var(--lengkung);
+  height: var(--lengkung);
+  pointer-events: none;
+}
+[data-sub] aside:not([data-peek]) [data-tab]::before {
+  bottom: 100%;
+  background: radial-gradient(circle at 0 0, transparent calc(var(--lengkung) - 0.5px), var(--color-sidebar-raised) var(--lengkung));
+}
+[data-sub] aside:not([data-peek]) [data-tab]::after {
+  top: 100%;
+  background: radial-gradient(circle at 0 100%, transparent calc(var(--lengkung) - 0.5px), var(--color-sidebar-raised) var(--lengkung));
+}
